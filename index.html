@@ -1,788 +1,1258 @@
-<!-- ... existing code ... -->
-      <div class="flex items-center gap-1 bg-slate-200/70 dark:bg-obsidian-850 p-1 rounded-xl">
-        <button data-tab="sheet" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-obsidian-700 shadow text-amber-600 dark:text-gold-400">
-          Основной лист
-        </button>
-        <button data-tab="spells" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-          Заклинания
-        </button>
-        <button data-tab="adventure" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-          Приключение
-        </button>
-      </div>
-<!-- ... existing code ... -->
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-0.5">Уровень</label>
-                <div id="f_levelDisplay" title="Изменяется только через кнопку «▲ Уровень»" class="w-full rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-200/70 dark:bg-obsidian-800 px-2.5 py-1.5 text-sm font-bold text-center select-none cursor-not-allowed">
-                  1
-                </div>
-              </div>
-              <div>
-                <label class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-0.5">Бонус маст.</label>
-                <div id="profBonusDisplay" class="w-full rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-gold-400 px-2.5 py-1.5 text-sm font-bold text-center">
-                  +2
-                </div>
-              </div>
-            </div>
-<!-- ... existing code ... -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2.5">
-              <div class="text-[10px] uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">Снаряжение и монеты</div>
-              <div class="grid grid-cols-4 gap-1.5 text-center">
-                <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
-                  <div class="text-[9px] font-bold text-orange-700 dark:text-orange-400">ММ</div>
-                  <input id="c_cp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
-                </div>
-                <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
-                  <div class="text-[9px] font-bold text-slate-500 dark:text-slate-300">СМ</div>
-                  <input id="c_sp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
-                </div>
-                <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
-                  <div class="text-[9px] font-bold text-amber-600 dark:text-gold-400">ЗМ</div>
-                  <input id="c_gp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
-                </div>
-                <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
-                  <div class="text-[9px] font-bold text-purple-600 dark:text-purple-300">ПМ</div>
-                  <input id="c_pp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
-                </div>
-              </div>
-              <textarea id="t_equipment" data-resize="equipment" placeholder="Оружие, доспехи, зелья, инструменты..." class="resizable-box w-full rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
-            </div>
-<!-- ... existing code ... -->
-        <div id="spellsListContainer" class="space-y-2"></div>
-      </section>
-    </div>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D&D 5e (2014) — Лист персонажа</title>
+  <style>
+    :root {
+      --bg: #121318;
+      --panel: #1b1d24;
+      --panel-2: #232630;
+      --text: #eef0f6;
+      --muted: #9aa2b8;
+      --accent: #e0a82e;
+      --check: #e0a82e;
+      --pip: #49b675;
+      --border: #323746;
+      --danger: #e05252;
+      --radius: 12px;
+    }
+    body.light {
+      --bg: #f3f4f7;
+      --panel: #ffffff;
+      --panel-2: #eef0f5;
+      --text: #171921;
+      --muted: #5a6275;
+      --border: #d4d8e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    button {
+      cursor: pointer;
+      transition: transform .06s ease, border-color .15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button:active { transform: scale(.98); }
+    button.primary {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.active {
+      outline: 2px solid var(--accent);
+    }
+    .tabs button.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(6, minmax(95px, 1fr)); gap: 8px; }
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-mod { font-size: 22px; font-weight: 700; color: var(--accent); cursor: pointer; }
+    .hp-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .hp-cell { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+    .pips { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .pip {
+      width: 18px; height: 18px; border-radius: 4px;
+      border: 1.5px solid var(--pip);
+      background: var(--pip);
+      cursor: pointer;
+    }
+    .pip.spent { background: transparent; opacity: .45; }
+    input[type="checkbox"] { accent-color: var(--check); width: 16px; height: 16px; cursor: pointer; }
+    textarea.resizable { width: 100%; min-height: 90px; resize: vertical; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 6px; text-align: left; }
+    .portrait {
+      width: 84px; height: 84px; border-radius: 10px;
+      object-fit: cover; border: 1px solid var(--border); background: var(--panel-2);
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 50;
+      background: var(--panel); border: 2px solid var(--accent);
+      border-radius: 12px; padding: 12px 14px; max-width: 360px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.65);
+      display: none; align-items: center; justify-content: center; z-index: 40; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto;
+    }
+    .hidden { display: none !important; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); font-size: 12px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="row tabs">
+    <button data-tab="sheet" class="active">Лист персонажа</button>
+    <button data-tab="spells">Заклинания</button>
+    <button data-tab="adventure">Приключение</button>
+    <button data-tab="dice">Кубы</button>
+  </div>
+  <div class="row">
+    <select id="charSelect"></select>
+    <button class="primary" id="btnCreator">+ Быстрый создатель</button>
+    <button id="btnLevelUp">▲ Уровень</button>
+    <button id="btnColors">Цвета</button>
+    <button id="btnTheme">Светлая/Тёмная</button>
+    <button id="btnExport">Экспорт JSON</button>
+    <button id="btnImport">Импорт JSON</button>
+    <input type="file" id="importFile" accept=".json" class="hidden" />
+  </div>
+</header>
 
-    <!-- ==================== TAB 3: ADVENTURE ==================== -->
-    <div id="tab-adventure" class="hidden space-y-4">
-      <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-serif font-bold text-amber-600 dark:text-gold-400">Заметки о приключении</h2>
-          <span class="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider">Сессии, НПС, квесты, лут</span>
-        </div>
-        <textarea id="t_adventureNotes" data-resize="adventureNotes" placeholder="Записывайте важные события, имена НПС, зацепки, долги и планы партии..." class="resizable-box w-full min-h-[180px] rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
-      </section>
-
-      <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-serif font-bold text-amber-600 dark:text-gold-400">История жизни персонажа</h2>
-          <span class="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider">Предыстория и мотивация</span>
-        </div>
-        <textarea id="t_backstory" data-resize="backstory" placeholder="Откуда родом ваш герой, что пережило его прошлое и почему он отправился в приключение..." class="resizable-box w-full min-h-[220px] rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
-      </section>
-    </div>
-  </main>
-<!-- ... existing code ... -->
+<main id="tab-sheet">
+  <section class="card">
+    <div class="row" style="justify-content:space-between; align-items:flex-start;">
+      <div class="row" style="gap:14px;">
+        <img id="portraitImg" class="portrait" alt="Портрет" />
         <div>
-          <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Предыстория (из PHB)</label>
-          <select id="cr_bg" class="w-full mt-1 rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-2 text-sm font-semibold"></select>
-        </div>
-      </div>
-
-      <!-- Background Details & Choices -->
-      <div id="cr_bgInfoBox" class="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3 space-y-2 text-xs"></div>
-
-      <!-- Ability Scores -->
-<!-- ... existing code ... -->
-      <!-- Level 1 Subclass Selection (for Cleric, Sorcerer, Warlock) -->
-      <div id="cr_subclassSection" class="hidden space-y-2 border-t border-slate-200 dark:border-obsidian-700 pt-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-gold-400">
-            Выбор подкласса на 1 уровне (обязательно)
-          </label>
-          <span id="cr_subclassWarn" class="text-[11px] font-semibold text-red-500 dark:text-red-400">Выберите один из подклассов</span>
-        </div>
-        <div id="cr_subclassGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1"></div>
-      </div>
-<!-- ... existing code ... -->
-      <div class="flex justify-end gap-2 pt-2">
-        <button data-close="creatorModal" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-obsidian-700 text-sm">Отмена</button>
-        <button id="btnCrSubmit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-obsidian-950 font-bold text-sm shadow disabled:opacity-40 disabled:cursor-not-allowed">
-          Создать лист персонажа
-        </button>
-      </div>
-<!-- ... existing code ... -->
-        <!-- Subclass Picker -->
-        <div id="lu_subclassSection" class="hidden space-y-2 border-t border-slate-200 dark:border-obsidian-700 pt-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-gold-400">
-              Выберите официальный подкласс (обязательно)
-            </div>
-            <span id="lu_subclassWarn" class="text-[11px] font-semibold text-red-500 dark:text-red-400">Выберите один из подклассов</span>
+          <div class="row">
+            <input id="charName" placeholder="Имя персонажа" style="font-size:18px;font-weight:700;width:220px;" />
+            <span class="pill">Уровень: <strong id="lvlBadge">1</strong></span>
+            <span class="pill">Мастерство: <strong id="profBadge">+2</strong></span>
           </div>
-          <div id="lu_subclassGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
-        </div>
-<!-- ... existing code ... -->
-      <div class="flex justify-end gap-2 pt-2">
-        <button data-close="levelUpModal" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-obsidian-700 text-sm">Отмена</button>
-        <button id="btnLuConfirm" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow disabled:opacity-40 disabled:cursor-not-allowed">
-          Подтвердить уровень
-        </button>
-      </div>
-<!-- ... existing code ... -->
-    // ============================================================
-    // 1. D&D 5e (2014) REFERENCE DATA: WEAPONS, BACKGROUNDS, FEATS, 13 CLASSES
-    // ============================================================
-    const SIMPLE_WEAPONS = [
-      { name: 'Дубинка', dice: '1d4', dmgType: 'дробящий', stat: 'str', props: 'Лёгкое' },
-      { name: 'Кинжал', dice: '1d4', dmgType: 'колющий', stat: 'dex', props: 'Фехтовальное, лёгкое, метат. (20/60)' },
-      { name: 'Палица', dice: '1d8', dmgType: 'дробящий', stat: 'str', props: 'Двуручное' },
-      { name: 'Ручной топор', dice: '1d6', dmgType: 'рубящий', stat: 'str', props: 'Лёгкое, метат. (20/60)' },
-      { name: 'Метательное копьё', dice: '1d6', dmgType: 'колющий', stat: 'str', props: 'Метательное (30/120)' },
-      { name: 'Лёгкий молот', dice: '1d4', dmgType: 'дробящий', stat: 'str', props: 'Лёгкое, метат. (20/60)' },
-      { name: 'Булава', dice: '1d6', dmgType: 'дробящий', stat: 'str', props: '' },
-      { name: 'Боевой посох', dice: '1d6', dmgType: 'дробящий', stat: 'str', props: 'Универсальное (1d8)', versatileDice: '1d8' },
-      { name: 'Серп', dice: '1d4', dmgType: 'рубящий', stat: 'str', props: 'Лёгкое' },
-      { name: 'Копьё', dice: '1d6', dmgType: 'колющий', stat: 'str', props: 'Универсальное (1d8), метат. (20/60)', versatileDice: '1d8' },
-      { name: 'Лёгкий арбалет', dice: '1d8', dmgType: 'колющий', stat: 'dex', props: 'Боеприпасы (80/320), перезарядка, двуручное' },
-      { name: 'Короткий лук', dice: '1d6', dmgType: 'колющий', stat: 'dex', props: 'Боеприпасы (80/320), двуручное' },
-      { name: 'Праща', dice: '1d4', dmgType: 'дробящий', stat: 'dex', props: 'Боеприпасы (30/120)' }
-    ];
-
-    const MARTIAL_WEAPONS = [
-      { name: 'Боевой топор', dice: '1d8', dmgType: 'рубящий', stat: 'str', props: 'Универсальное (1d10)', versatileDice: '1d10' },
-      { name: 'Цеп', dice: '1d8', dmgType: 'дробящий', stat: 'str', props: '' },
-      { name: 'Глефа', dice: '1d10', dmgType: 'рубящий', stat: 'str', props: 'Тяжёлое, досягаемость, двуручное' },
-      { name: 'Секира', dice: '1d12', dmgType: 'рубящий', stat: 'str', props: 'Тяжёлое, двуручное' },
-      { name: 'Двуручный меч', dice: '2d6', dmgType: 'рубящий', stat: 'str', props: 'Тяжёлое, двуручное' },
-      { name: 'Алебарда', dice: '1d10', dmgType: 'рубящий', stat: 'str', props: 'Тяжёлое, досягаемость, двуручное' },
-      { name: 'Длинный меч', dice: '1d8', dmgType: 'рубящий', stat: 'str', props: 'Универсальное (1d10)', versatileDice: '1d10' },
-      { name: 'Молот (двуручный)', dice: '2d6', dmgType: 'дробящий', stat: 'str', props: 'Тяжёлое, двуручное' },
-      { name: 'Моргенштерн', dice: '1d8', dmgType: 'колющий', stat: 'str', props: '' },
-      { name: 'Пика', dice: '1d10', dmgType: 'колющий', stat: 'str', props: 'Тяжёлое, досягаемость, двуручное' },
-      { name: 'Рапира', dice: '1d8', dmgType: 'колющий', stat: 'dex', props: 'Фехтовальное' },
-      { name: 'Скимитар', dice: '1d6', dmgType: 'рубящий', stat: 'dex', props: 'Фехтовальное, лёгкое' },
-      { name: 'Короткий меч', dice: '1d6', dmgType: 'колющий', stat: 'dex', props: 'Фехтовальное, лёгкое' },
-      { name: 'Трезубец', dice: '1d6', dmgType: 'колющий', stat: 'str', props: 'Универсальное (1d8), метат. (20/60)', versatileDice: '1d8' },
-      { name: 'Боевая кирка', dice: '1d8', dmgType: 'колющий', stat: 'str', props: '' },
-      { name: 'Боевой молот', dice: '1d8', dmgType: 'дробящий', stat: 'str', props: 'Универсальное (1d10)', versatileDice: '1d10' },
-      { name: 'Кнут', dice: '1d4', dmgType: 'рубящий', stat: 'dex', props: 'Фехтовальное, досягаемость' },
-      { name: 'Ручной арбалет', dice: '1d6', dmgType: 'колющий', stat: 'dex', props: 'Боеприпасы (30/120), лёгкое, перезарядка' },
-      { name: 'Тяжёлый арбалет', dice: '1d10', dmgType: 'колющий', stat: 'dex', props: 'Боеприпасы (100/400), тяжёлое, перезарядка, двуручное' },
-      { name: 'Длинный лук', dice: '1d8', dmgType: 'колющий', stat: 'dex', props: 'Боеприпасы (150/600), тяжёлое, двуручное' }
-    ];
-
-    const BACKGROUNDS_PHB = {
-      'Аколит': {
-        skills: ['insight', 'religion'],
-        profs: 'Два языка на выбор.',
-        equip: 'Священный символ, молитвенник, 5 благовоний, ряса, обычная одежда, 15 зм.',
-        gp: 15,
-        feature: 'Приют для верующих: вы и ваши спутники можете бесплатно лечиться и получать уход в храмах вашей веры.'
-      },
-      'Артист': {
-        skills: ['acrobatics', 'performance'],
-        profs: 'Набор для грима, один музыкальный инструмент.',
-        equip: 'Музыкальный инструмент, сувенир от поклонника, костюм, 15 зм.',
-        gp: 15,
-        choiceLabel: 'Музыкальный инструмент',
-        choices: ['Лютня', 'Флейта', 'Лира', 'Барабан', 'Волынка', 'Скрипка'],
-        feature: 'По требованию: вы всегда найдёте место для выступления, где вам обеспечат скромный кров и пищу.'
-      },
-      'Беспризорник': {
-        skills: ['sleight', 'stealth'],
-        profs: 'Набор для грима, воровские инструменты.',
-        equip: 'Маленький нож, карта родного города, ручная мышь, сувенир от родителей, обычная одежда, 10 зм.',
-        gp: 10,
-        feature: 'Городские тайны: вы знаете секретные проходы и перемещаетесь по городу вдвое быстрее.'
-      },
-      'Благородный': {
-        skills: ['history', 'persuasion'],
-        profs: 'Один игровой набор, один язык на выбор.',
-        equip: 'Изысканная одежда, перстень с печаткой, свиток с родословной, кошелёк с 25 зм.',
-        gp: 25,
-        choiceLabel: 'Игровой набор',
-        choices: ['Кости', 'Игральные карты', 'Драконьи шахматы', 'Трехдраконовые ставки'],
-        feature: 'Привилегированное положение: вас охотно принимают в высшем обществе и оказывают почести.'
-      },
-      'Гильдейский ремесленник': {
-        skills: ['insight', 'persuasion'],
-        profs: 'Один набор инструментов ремесленника, один язык на выбор.',
-        equip: 'Инструменты ремесленника, рекомендательное письмо гильдии, одежда путешественника, 15 зм.',
-        gp: 15,
-        choiceLabel: 'Инструменты ремесленника',
-        choices: ['Инструменты кузнеца', 'Инструменты алхимика', 'Инструменты плотника', 'Инструменты ювелира', 'Инструменты кожевника', 'Инструменты повара'],
-        feature: 'Членство в гильдии: гильдия предоставляет ночлег, еду и правовую защиту в городах.'
-      },
-      'Моряк': {
-        skills: ['athletics', 'perception'],
-        profs: 'Инструменты навигатора, водный транспорт.',
-        equip: 'Дубинка (боцманский свисток), 50 фт. шёлковой верёвки, талисман на удачу, обычная одежда, 10 зм.',
-        gp: 10,
-        feature: 'Корабельный проход: вы можете обеспечить себе и спутникам бесплатное место на парусном судне.'
-      },
-      'Мудрец': {
-        skills: ['arcana', 'history'],
-        profs: 'Два языка на выбор.',
-        equip: 'Бутылочка чёрных чернил, перо, маленький нож, письмо от коллеги с вопросом, обычная одежда, 10 зм.',
-        gp: 10,
-        feature: 'Исследователь: если вы не знаете ответа на вопрос, вы знаете, где и у кого его можно найти.'
-      },
-      'Народный герой': {
-        skills: ['animal', 'survival'],
-        profs: 'Один набор инструментов ремесленника, наземный транспорт.',
-        equip: 'Инструменты ремесленника, лопата, железный горшок, обычная одежда, 10 зм.',
-        gp: 10,
-        choiceLabel: 'Инструменты ремесленника',
-        choices: ['Инструменты кузнеца', 'Инструменты плотника', 'Инструменты сапожника', 'Инструменты повара', 'Инструменты гончара'],
-        feature: 'Деревенское гостеприимство: простые люди охотно прячут вас и делятся с вами едой и кровом.'
-      },
-      'Отшельник': {
-        skills: ['medicine', 'religion'],
-        profs: 'Набор травника, один язык на выбор.',
-        equip: 'Свиток с записями исследований, зимнее одеяло, набор травника, обычная одежда, 5 зм.',
-        gp: 5,
-        feature: 'Открытие: за время уединения вы совершили важное духовное или научное открытие.'
-      },
-      'Преступник': {
-        skills: ['deception', 'stealth'],
-        profs: 'Один игровой набор, воровские инструменты.',
-        equip: 'Ломик, тёмная обычная одежда с капюшоном, 15 зм.',
-        gp: 15,
-        choiceLabel: 'Игровой набор',
-        choices: ['Кости', 'Игральные карты', 'Драконьи шахматы'],
-        feature: 'Связи в преступном мире: у вас есть надёжный контакт, передающий сообщения через криминальную сеть.'
-      },
-      'Солдат': {
-        skills: ['athletics', 'intimidation'],
-        profs: 'Один игровой набор, наземный транспорт.',
-        equip: 'Знак отличия, трофей с поля боя, игровой набор, обычная одежда, 10 зм.',
-        gp: 10,
-        choiceLabel: 'Игровой набор',
-        choices: ['Кости', 'Игральные карты', 'Драконьи шахматы'],
-        feature: 'Воинское звание: солдаты вашей бывшей армии признают ваш авторитет и оказывают содействие.'
-      },
-      'Чужеземец': {
-        skills: ['athletics', 'survival'],
-        profs: 'Один музыкальный инструмент, один язык на выбор.',
-        equip: 'Посох, капкан, охотничий трофей, одежда путешественника, 10 зм.',
-        gp: 10,
-        choiceLabel: 'Музыкальный инструмент',
-        choices: ['Флейта', 'Барабан', 'Рог', 'Волынка'],
-        feature: 'Странник: отличная память на карты и местность; всегда находите еду и воду для себя и 5 спутников.'
-      },
-      'Шарлатан': {
-        skills: ['deception', 'sleight'],
-        profs: 'Набор для грима, набор для фальсификации.',
-        equip: 'Изысканная одежда, набор для грима, инструменты для обмана (краплёные карты/поддельные монеты), 15 зм.',
-        gp: 15,
-        feature: 'Ложная личность: у вас есть вторая подтверждённая документами личность и связи.'
-      }
-    };
-
-    const ABILITIES = [
-<!-- ... existing code ... -->
-    const FEATS_DATA = [
-      { name: 'Бдительный (Alert)', src: 'PHB', desc: '+5 к инициативе; нельзя застать врасплох, пока в сознании; скрытые существа не получают преимущество.' },
-      { name: 'Боевой заклинатель (War Caster)', src: 'PHB', desc: 'Преимущество на спасброски ТЕЛ для концентрации; соматика с оружием/щитом; заклинание как провоцированная атака.' },
-      { name: 'Везунчик (Lucky)', src: 'PHB', desc: '3 очка удачи в день: можно перебросить любой свой d20 или атаку врага по вам.' },
-      { name: 'Мастер большого оружия (Great Weapon Master)', src: 'PHB', desc: 'Доп. атака бонусным действием при крите/убийстве; -5 к атаке для +10 к урону тяжёлым оружием.' },
-      { name: 'Меткий стрелок (Sharpshooter)', src: 'PHB', desc: 'Нет помехи на дальней дистанции, игнор укрытий 1/2 и 3/4; -5 к атаке для +10 к урону дальнобойным оружием.' },
-      { name: 'Мастер щитов (Shield Master)', src: 'PHB', desc: 'Толчок щитом бонусным действием; бонус щита к спасброскам ЛОВ; 0 урона при успехе вместо половины.' },
-      { name: 'Страж (Sentinel)', src: 'PHB', desc: 'Скорость цели = 0 при попадании провоцированной атакой; реакция на атаку врага по союзнику.' },
-      { name: 'Подвижный (Mobile)', src: 'PHB', desc: '+10 фт. к скорости; Рывок игнорирует трудную местность; цель вашей атаки не может бить вас провоцированной.' },
-      { name: 'Мастер древкового оружия (Polearm Master)', src: 'PHB', desc: 'Бонусная атака древком (1к4); провоцированная атака при входе врага в вашу досягаемость.' },
-      { name: 'Живучий (Tough)', src: 'PHB', desc: 'Максимум хитов увеличивается на +2 за каждый текущий и будущий уровень.' },
-      { name: 'Эксперт в арбалетах (Crossbow Expert)', src: 'PHB', desc: 'Игнор перезарядки; нет помехи вблизи; бонусная атака ручным арбалетом.' },
-      { name: 'Устойчивый (Resilient)', src: 'PHB', desc: '+1 к выбранной характеристике и владение её спасбросками.' },
-      { name: 'Убийца магов (Mage Slayer)', src: 'PHB', desc: 'Реакция на каст в 5 фт., помеха на концентрацию от вашего урона.' },
-      { name: 'Воодушевляющий лидер (Inspiring Leader)', src: 'PHB', desc: '10-минутная речь даёт 6 союзникам временные ХП = уровень + мод. ХАР.' },
-      { name: 'Посвящённый в магию (Magic Initiate)', src: 'PHB', desc: '2 заговора и 1 заклинание 1 круга выбранного класса (1/длинный отдых).' },
-      { name: 'Коснувшийся фей (Fey Touched)', src: 'TCoE', desc: '+1 ИНТ/МДР/ХАР; Туманный шаг и 1 заклинание 1 круга (Прорицание/Очарование).' },
-      { name: 'Коснувшийся теней (Shadow Touched)', src: 'TCoE', desc: '+1 ИНТ/МДР/ХАР; Невидимость и 1 заклинание 1 круга (Иллюзия/Некромантия).' },
-      { name: 'Телекинетик (Telekinetic)', src: 'TCoE', desc: '+1 ИНТ/МДР/ХАР; невидимая Волшебная рука; толчок на 5 фт. бонусным действием.' }
-    ];
-<!-- ... existing code ... -->
-          { label: 'Основное оружие', options: [
-            { text: 'Длинный меч (1d8/1d10 универс.) + щит (+2 КД)', shieldOverride: true, weapons: [W('Длинный меч', '1d8', 'рубящий', 'str', 'Универсальное', '1d10')] },
-            { text: 'Любое воинское оружие + щит (+2 КД)', shieldOverride: true, weaponPicker: 'martial' },
-            { text: 'Любое простое оружие + щит (+2 КД)', shieldOverride: true, weaponPicker: 'simple' },
-            { text: 'Двуручный меч (2d6 рубящий)', weapons: [W('Двуручный меч', '2d6', 'рубящий', 'str', 'Двуручное, тяжёлое')] },
-            { text: 'Два коротких меча (1d6 колющий, фехт.)', weapons: [W('Короткий меч', '1d6', 'колющий', 'dex', 'Фехтовальное, лёгкое')] }
-          ]},
-<!-- ... existing code ... -->
-    function monkMartialArtsDie(lvl) {
-      if (lvl >= 17) return '1d10';
-      if (lvl >= 11) return '1d8';
-      if (lvl >= 5) return '1d6';
-      return '1d4';
-    }
-
-    function createEmptyChar(name = 'Новый персонаж') {
-      return {
-        id: uid(),
-        name,
-        playerName: '',
-        className: 'Воин',
-        subclass: '',
-        level: 1,
-        race: '',
-        background: '',
-        alignment: '',
-        xp: 0,
-        inspiration: false,
-        portrait: '',
-        appearance: '',
-        abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
-        saveProf: { str: false, dex: false, con: false, int: false, wis: false, cha: false },
-        skillProf: {},
-        armor: { name: '', type: 'none', baseAC: 10, hasShield: false },
-        initiativeBonus: 0,
-        speed: '30 фт.',
-        hpMax: 10,
-        hpCurrent: 10,
-        hpTemp: 0,
-        hitDieType: 'd10',
-        hitDiceTotal: 1,
-        hitDiceSpent: 0,
-        deathSuccess: 0,
-        deathFail: 0,
-        attacks: [],
-        counters: [],
-        feats: [],
-        racialTraits: '',
-        classFeatures: '',
-        traits: '',
-        ideals: '',
-        bonds: '',
-        flaws: '',
-        coins: { cp: 0, sp: 0, gp: 0, pp: 0 },
-        equipment: '',
-        proficiencies: '',
-        adventureNotes: '',
-        backstory: '',
-        customBlocks: [],
-        spellSlots: Array.from({ length: 9 }, () => ({ max: 0, used: 0 })),
-        spells: [],
-        boxHeights: {}
-      };
-    }
-<!-- ... existing code ... -->
-      setVal('f_name', ch.name);
-      setVal('f_playerName', ch.playerName || '');
-      setVal('f_className', ch.className);
-      document.getElementById('f_levelDisplay').textContent = ch.level;
-      setVal('f_subclass', ch.subclass);
-      setVal('f_race', ch.race);
-      setVal('f_background', ch.background);
-<!-- ... existing code ... -->
-      const textMap = {
-        t_appearance: 'appearance', t_racialTraits: 'racialTraits', t_classFeatures: 'classFeatures',
-        t_traits: 'traits', t_ideals: 'ideals', t_bonds: 'bonds', t_flaws: 'flaws',
-        t_equipment: 'equipment', t_proficiencies: 'proficiencies',
-        t_adventureNotes: 'adventureNotes', t_backstory: 'backstory'
-      };
-      for (const [elId, prop] of Object.entries(textMap)) {
-        const el = document.getElementById(elId);
-        if (el) {
-          el.value = ch[prop] || '';
-          const rk = el.dataset.resize;
-          if (rk && ch.boxHeights && ch.boxHeights[rk]) el.style.height = ch.boxHeights[rk] + 'px';
-        }
-      }
-
-      ['cp','sp','gp','pp'].forEach(k => setVal(`c_${k}`, ch.coins?.[k] ?? 0));
-<!-- ... existing code ... -->
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeTab = btn.dataset.tab;
-        document.getElementById('tab-sheet').classList.toggle('hidden', activeTab !== 'sheet');
-        document.getElementById('tab-spells').classList.toggle('hidden', activeTab !== 'spells');
-        document.getElementById('tab-adventure').classList.toggle('hidden', activeTab !== 'adventure');
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          const act = b.dataset.tab === activeTab;
-          b.className = act
-            ? 'tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-obsidian-700 shadow text-amber-600 dark:text-gold-400'
-            : 'tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
-        });
-      });
-    });
-<!-- ... existing code ... -->
-    [['f_xp','xp'],['f_initiative','initiativeBonus'],['f_hpMax','hpMax'],['f_hpTemp','hpTemp'],['f_hpCurrent','hpCurrent'],['f_hitDiceTotal','hitDiceTotal']]
-    .forEach(([id, prop]) => {
-      document.getElementById(id).addEventListener('input', (e) => {
-        curChar()[prop] = parseInt(e.target.value || '0', 10); saveState();
-        if (id === 'f_hitDiceTotal') renderAll();
-      });
-    });
-<!-- ... existing code ... -->
-    // Textareas
-    const textProps = {
-      t_appearance: 'appearance', t_racialTraits: 'racialTraits', t_classFeatures: 'classFeatures',
-      t_traits: 'traits', t_ideals: 'ideals', t_bonds: 'bonds', t_flaws: 'flaws',
-      t_equipment: 'equipment', t_proficiencies: 'proficiencies',
-      t_adventureNotes: 'adventureNotes', t_backstory: 'backstory'
-    };
-    Object.entries(textProps).forEach(([id, prop]) => {
-      document.getElementById(id).addEventListener('input', (e) => { curChar()[prop] = e.target.value; saveState(); });
-    });
-
-    ['cp','sp','gp','pp'].forEach(k => {
-      document.getElementById(`c_${k}`).addEventListener('input', (e) => {
-        curChar().coins[k] = parseInt(e.target.value || '0', 10); saveState();
-      });
-    });
-<!-- ... existing code ... -->
-    // ============================================================
-    // 6. QUICK CHARACTER CREATOR (BACKGROUNDS + WEAPON PICKER + MANDATORY SUBCLASS)
-    // ============================================================
-    const bgNames = Object.keys(BACKGROUNDS_PHB);
-    document.getElementById('cr_bg').innerHTML = bgNames.map(n => `<option value="${n}">${n}</option>`).join('');
-
-    function updateCreatorBgInfo() {
-      const bgName = document.getElementById('cr_bg').value;
-      const bg = BACKGROUNDS_PHB[bgName];
-      const box = document.getElementById('cr_bgInfoBox');
-      if (!bg) { box.innerHTML = ''; return; }
-      const skillNames = bg.skills.map(sk => {
-        for (const ab of ABILITIES) {
-          const found = ab.skills.find(s => s.key === sk);
-          if (found) return found.name;
-        }
-        return sk;
-      }).join(', ');
-      let choiceHtml = '';
-      if (bg.choices && bg.choices.length) {
-        choiceHtml = `
-          <div class="pt-1 flex flex-wrap items-center gap-2">
-            <label class="font-bold text-indigo-600 dark:text-indigo-300">${bg.choiceLabel}:</label>
-            <select id="cr_bgChoice" class="rounded-lg border border-indigo-400/50 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-semibold">
-              ${bg.choices.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-            </select>
-          </div>`;
-      }
-      box.innerHTML = `
-        <div><b>Навыки:</b> ${skillNames} | <b>Золото:</b> +${bg.gp} зм</div>
-        <div><b>Умение:</b> ${escapeHtml(bg.feature)}</div>
-        ${choiceHtml}
-      `;
-    }
-    document.getElementById('cr_bg').addEventListener('change', updateCreatorBgInfo);
-
-    function formatFeaturesList(arr) {
-      if (!arr || !arr.length) return '';
-      return arr.map(f => `• ${f.name}: ${f.desc}`).join('\n');
-    }
-
-    function updateCreatorSubmitState() {
-      const cls = CLASSES_DATA[document.getElementById('cr_class').value];
-      const needSub = cls && cls.subclassLevel === 1;
-      const ok = !needSub || !!selectedCrSubclass;
-      document.getElementById('btnCrSubmit').disabled = !ok;
-      const warn = document.getElementById('cr_subclassWarn');
-      if (warn) warn.classList.toggle('hidden', ok);
-    }
-
-    function updateCreatorClassInfo() {
-      const clsName = document.getElementById('cr_class').value;
-      const cls = CLASSES_DATA[clsName];
-      if (!cls) return;
-      selectedCrSubclass = null;
-
-      // Combinatorial equipment groups + open weapon pickers
-      const packBox = document.getElementById('cr_packBox');
-      packBox.innerHTML = (cls.equipGroups || []).map((g, gi) => {
-        if (g.fixed) {
-          return `<div class="p-2 rounded-xl border border-dashed border-slate-300 dark:border-obsidian-700 bg-slate-50/70 dark:bg-obsidian-850/70 text-xs">
-            <span class="font-bold text-slate-500 dark:text-slate-400">${g.label}:</span> ${g.text}
-          </div>`;
-        }
-        return `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 space-y-1.5">
-          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">${g.label}</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            ${g.options.map((opt, oi) => {
-              let pickerHtml = '';
-              if (opt.weaponPicker) {
-                const list = opt.weaponPicker === 'martial' ? MARTIAL_WEAPONS : SIMPLE_WEAPONS;
-                pickerHtml = `<select id="cr_wpick_${gi}_${oi}" class="mt-1 w-full rounded-lg border border-amber-500/40 bg-white dark:bg-obsidian-900 px-1.5 py-1 text-[11px]">
-                  ${list.map((w, wi) => `<option value="${wi}">${w.name} (${w.dice} ${w.dmgType}${w.props ? ', ' + w.props : ''})</option>`).join('')}
-                </select>`;
-              }
-              return `
-              <label class="flex flex-col gap-1 p-1.5 rounded-lg border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 text-xs cursor-pointer">
-                <div class="flex items-start gap-2">
-                  <input type="radio" name="cr_grp_${gi}" value="${oi}" ${oi === 0 ? 'checked' : ''} class="mt-0.5 accent-amber-500" />
-                  <span>${opt.text}</span>
-                </div>
-                ${pickerHtml}
-              </label>`;
-            }).join('')}
+          <div class="row" style="margin-top:6px;">
+            <input id="classField" placeholder="Класс и подкласс" />
+            <input id="raceField" placeholder="Раса (вручную)" />
+            <input id="bgField" placeholder="Предыстория" />
           </div>
-        </div>`;
-      }).join('');
+          <div class="row" style="margin-top:6px;">
+            <label class="muted">Портрет: <input type="file" id="portraitInput" accept="image/*" /></label>
+            <input id="appearanceField" placeholder="Кратко о внешности" style="min-width:260px;" />
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="muted">Броски:</span>
+        <button class="roll-mode active" data-mode="normal">Обычный</button>
+        <button class="roll-mode" data-mode="adv">Преим.</button>
+        <button class="roll-mode" data-mode="dis">Помеха</button>
+      </div>
+    </div>
+  </section>
 
-      document.getElementById('cr_goldBox').textContent = `Вместо снаряжения персонаж получит ${cls.startGold} ЗМ (среднее стартовое золото класса ${clsName}).`;
+  <section class="card">
+    <h3>Характеристики (клик по модификатору — бросок)</h3>
+    <div class="stats-grid" id="statsGrid"></div>
+  </section>
 
-      // Level 1 Subclass picker (Cleric, Sorcerer, Warlock)
-      const scSec = document.getElementById('cr_subclassSection');
-      const scGrid = document.getElementById('cr_subclassGrid');
-      if (cls.subclassLevel === 1) {
-        scSec.classList.remove('hidden');
-        scGrid.innerHTML = cls.subclasses.map((sc, i) => `
-          <button type="button" data-cr-sc="${i}" class="cr-sc-card text-left rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 hover:border-amber-500 transition space-y-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="font-bold text-xs">${escapeHtml(sc.name)}</span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-obsidian-700 font-semibold">${sc.src}</span>
-            </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">${escapeHtml(sc.desc)}</div>
-          </button>
-        `).join('');
-        scGrid.querySelectorAll('.cr-sc-card').forEach(btn => {
-          btn.addEventListener('click', () => {
-            selectedCrSubclass = cls.subclasses[parseInt(btn.dataset.crSc, 10)];
-            scGrid.querySelectorAll('.cr-sc-card').forEach(b => b.classList.remove('border-amber-500', 'ring-2', 'ring-amber-500/50'));
-            btn.classList.add('border-amber-500', 'ring-2', 'ring-amber-500/50');
-            updateCreatorSubmitState();
-          });
-        });
-      } else {
-        scSec.classList.add('hidden');
-      }
-      updateCreatorSubmitState();
+  <div class="grid-3">
+    <section class="card">
+      <h3>Здоровье, КД и кости хитов</h3>
+      <div class="row">
+        <label class="muted">КД: <input id="acField" type="number" style="width:68px;" /></label>
+        <label class="muted">Инициатива: <strong id="initBadge">+0</strong></label>
+        <label class="muted">Скорость: <input id="speedField" type="number" style="width:68px;" /></label>
+        <label class="muted">Макс. ХП: <input id="hpMaxField" type="number" style="width:74px;" /></label>
+      </div>
+      <div class="hp-box">
+        <div class="hp-cell">
+          <div class="muted">Временные ХП</div>
+          <input id="hpTempField" type="number" style="width:100%;text-align:center;font-size:20px;font-weight:700;" />
+        </div>
+        <div class="hp-cell">
+          <div class="muted">Текущие ХП</div>
+          <input id="hpCurField" type="number" style="width:100%;text-align:center;font-size:20px;font-weight:700;" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <input id="dmgHealInput" type="number" placeholder="Число урона (+) или лечения (-)" style="flex:1;" />
+        <button id="btnApplyDamage">Урон</button>
+        <button id="btnApplyHeal">Лечение</button>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="row" style="justify-content:space-between;">
+          <span class="muted">Кости хитов (<span id="hdDieLabel">d8</span>, всего <span id="hdTotalLabel">1</span>)</span>
+          <button id="btnRollHitDie">Бросить и потратить 1</button>
+        </div>
+        <div class="pips" id="hdPips" style="margin-top:6px;"></div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="muted">Броня (для авто-расчёта защиты без доспехов)</div>
+        <div class="row" style="margin-top:4px;">
+          <input id="armorName" placeholder="Название брони" style="flex:1;" />
+          <select id="armorType">
+            <option value="none">Без брони</option>
+            <option value="light">Лёгкая</option>
+            <option value="medium">Средняя</option>
+            <option value="heavy">Тяжёлая</option>
+          </select>
+          <input id="armorBaseAc" type="number" placeholder="Баз. КД" style="width:74px;" />
+          <label class="muted"><input type="checkbox" id="shieldCheck" /> Щит</label>
+        </div>
+      </div>
+    </section>
 
-      document.getElementById('cr_preview').innerHTML = `
-        <div><b>Кость хитов:</b> d${cls.hitDie} | <b>Подкласс на:</b> ${cls.subclassLevel} уровне</div>
-        <div><b>Спасброски:</b> ${cls.saves.map(s => ABILITIES.find(a => a.key === s).name).join(', ')}</div>
-      `;
+    <section class="card">
+      <h3>Спасброски и навыки (по характеристикам)</h3>
+      <div id="skillsContainer" style="max-height:440px;overflow:auto;"></div>
+    </section>
+
+    <section class="card">
+      <h3>Ресурсы (шкалы справа налево)</h3>
+      <div id="resourcesList"></div>
+      <div class="row" style="margin-top:8px;">
+        <input id="resNameInput" placeholder="Название (Ярость, Ци...)" style="flex:1;" />
+        <input id="resMaxInput" type="number" min="1" max="20" value="3" style="width:70px;" />
+        <button id="btnAddResource">+ Счётчик</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h3>
+      <span>Атаки и заклинания</span>
+      <button id="btnAddAttack">+ Добавить строку</button>
+    </h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Название</th><th>Бонус</th><th>Урон / Вид</th><th>Хват</th><th>Свойства</th><th>Действия</th>
+        </tr>
+      </thead>
+      <tbody id="attacksBody"></tbody>
+    </table>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h3>Особенности расы</h3>
+      <textarea id="raceFeatures" class="resizable" data-resize="raceFeatures"></textarea>
+    </section>
+    <section class="card">
+      <h3>Умения класса и подкласса</h3>
+      <div id="classFeaturesList"></div>
+      <textarea id="classFeaturesExtra" class="resizable" data-resize="classFeaturesExtra" placeholder="Доп. заметки по умениям..." style="margin-top:8px;"></textarea>
+    </section>
+  </div>
+
+  <div class="grid-3">
+    <section class="card"><h3>Черты характера</h3><textarea id="traits" class="resizable" data-resize="traits"></textarea></section>
+    <section class="card"><h3>Снаряжение (без ЭМ)</h3>
+      <div class="row" style="margin-bottom:8px;">
+        <label class="muted">ММ <input id="coinCp" type="number" style="width:68px;" /></label>
+        <label class="muted">СМ <input id="coinSp" type="number" style="width:68px;" /></label>
+        <label class="muted">ЗМ <input id="coinGp" type="number" style="width:68px;" /></label>
+        <label class="muted">ПМ <input id="coinPp" type="number" style="width:68px;" /></label>
+      </div>
+      <textarea id="equipment" class="resizable" data-resize="equipment"></textarea>
+    </section>
+    <section class="card">
+      <h3>Свои блоки <button id="btnAddCustomBlock">+ Блок</button></h3>
+      <div id="customBlocks"></div>
+    </section>
+  </div>
+</main>
+
+<main id="tab-spells" class="hidden">
+  <section class="card">
+    <h3>Ячейки заклинаний (расход справа налево)</h3>
+    <div id="spellSlotsGrid" class="grid-3"></div>
+  </section>
+  <section class="card">
+    <h3>Список заклинаний</h3>
+    <div class="row" style="margin-bottom:10px;">
+      <input id="spellName" placeholder="Название" style="flex:1;" />
+      <input id="spellLevel" type="number" min="0" max="9" value="1" style="width:74px;" />
+      <button id="btnAddSpell">+ Добавить</button>
+    </div>
+    <table>
+      <thead><tr><th>Подг.</th><th>Круг</th><th>Название</th><th></th></tr></thead>
+      <tbody id="spellsBody"></tbody>
+    </table>
+  </section>
+</main>
+
+<main id="tab-adventure" class="hidden">
+  <div class="grid-2">
+    <section class="card">
+      <h3>Заметки приключения</h3>
+      <textarea id="adventureNotes" class="resizable" data-resize="adventureNotes" style="min-height:260px;"></textarea>
+    </section>
+    <section class="card">
+      <h3>История жизни персонажа</h3>
+      <textarea id="backstoryNotes" class="resizable" data-resize="backstoryNotes" style="min-height:260px;"></textarea>
+    </section>
+  </div>
+</main>
+
+<main id="tab-dice" class="hidden">
+  <section class="card">
+    <h3>Бросатель дайсов (например: d8+2d6+3)</h3>
+    <div class="row">
+      <input id="diceFormula" value="d8+2d6" style="flex:1;" />
+      <button class="primary" id="btnRollFormula">Бросить</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <button data-add-die="1d4">+1d4</button>
+      <button data-add-die="1d6">+1d6</button>
+      <button data-add-die="1d8">+1d8</button>
+      <button data-add-die="1d10">+1d10</button>
+      <button data-add-die="1d12">+1d12</button>
+      <button data-add-die="1d20">+1d20</button>
+      <button id="btnClearFormula">Очистить</button>
+    </div>
+    <div id="diceHistory" style="margin-top:12px;"></div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+const STATS = [
+  { key: 'str', name: 'Сила', short: 'СИЛ' },
+  { key: 'dex', name: 'Ловкость', short: 'ЛОВ' },
+  { key: 'con', name: 'Телосложение', short: 'ТЕЛ' },
+  { key: 'int', name: 'Интеллект', short: 'ИНТ' },
+  { key: 'wis', name: 'Мудрость', short: 'МДР' },
+  { key: 'cha', name: 'Харизма', short: 'ХАР' }
+];
+
+const SKILLS = [
+  { id: 'ath', name: 'Атлетика', stat: 'str' },
+  { id: 'acr', name: 'Акробатика', stat: 'dex' },
+  { id: 'slt', name: 'Ловкость рук', stat: 'dex' },
+  { id: 'ste', name: 'Скрытность', stat: 'dex' },
+  { id: 'arc', name: 'Магия', stat: 'int' },
+  { id: 'his', name: 'История', stat: 'int' },
+  { id: 'inv', name: 'Анализ', stat: 'int' },
+  { id: 'nat', name: 'Природа', stat: 'int' },
+  { id: 'rel', name: 'Религия', stat: 'int' },
+  { id: 'ani', name: 'Уход за животными', stat: 'wis' },
+  { id: 'ins', name: 'Проницательность', stat: 'wis' },
+  { id: 'med', name: 'Медицина', stat: 'wis' },
+  { id: 'prc', name: 'Внимательность', stat: 'wis' },
+  { id: 'sur', name: 'Выживание', stat: 'wis' },
+  { id: 'dec', name: 'Обман', stat: 'cha' },
+  { id: 'itm', name: 'Запугивание', stat: 'cha' },
+  { id: 'prf', name: 'Выступление', stat: 'cha' },
+  { id: 'per', name: 'Убеждение', stat: 'cha' }
+];
+
+const WEAPONS_DB = [
+  { name: 'Длинный меч', dmg: '1d8', versatile: '1d10', type: 'рубящий', props: 'Универсальное', martial: true, mod: 'str' },
+  { name: 'Рапира', dmg: '1d8', versatile: '', type: 'колющий', props: 'Фехтовальное', martial: true, mod: 'dex' },
+  { name: 'Двуручный меч', dmg: '2d6', versatile: '', type: 'рубящий', props: 'Тяжёлое, двуручное', martial: true, mod: 'str' },
+  { name: 'Боевой молот', dmg: '1d8', versatile: '1d10', type: 'дробящий', props: 'Универсальное', martial: true, mod: 'str' },
+  { name: 'Короткий лук', dmg: '1d6', versatile: '', type: 'колющий', props: 'Боеприпасы, двуручное', martial: false, mod: 'dex' },
+  { name: 'Кинжал', dmg: '1d4', versatile: '', type: 'колющий', props: 'Фехтовальное, лёгкое, метательное', martial: false, mod: 'dex' }
+];
+
+const CLASSES_DB = {
+  barbarian: { name: 'Варвар', hd: 12, subLevel: 3, unarmored: 'barb', subclasses: {
+    berzerker: { name: 'Путь берсерка (PHB)', desc: 'Ярость берсерка: бонусное действие на доп. атаку ценой усталости.' },
+    totem: { name: 'Путь тотемного воина (PHB)', desc: 'Сопротивление почти всему урону в ярости (кроме психического).' },
+    zealot: { name: 'Путь ревнителя (Xanathar)', desc: 'Доп. урон сиянием или некротикой при первом попадании.' }
+  }},
+  bard: { name: 'Бард', hd: 8, subLevel: 3, subclasses: {
+    lore: { name: 'Коллегия знаний (PHB)', desc: 'Доп. навыки и Порез слов для снижения бросков врагов.' },
+    valor: { name: 'Коллегия доблести (PHB)', desc: 'Средняя броня, щиты и вдохновение на КД/урон.' },
+    eloquence: { name: 'Коллегия красноречия (Tasha)', desc: 'Минимум 10 на проверках Убеждения и Обмана.' }
+  }},
+  cleric: { name: 'Жрец', hd: 8, subLevel: 1, subclasses: {
+    life: { name: 'Домен жизни (PHB)', desc: 'Тяжёлая броня и усиленное лечение.' },
+    light: { name: 'Домен света (PHB)', desc: 'Огненные заклинания и вспышка света.' },
+    twilight: { name: 'Домен сумерек (Tasha)', desc: 'Тёмное зрение 300 футов и временные хиты союзникам.' }
+  }},
+  druid: { name: 'Друид', hd: 8, subLevel: 2, subclasses: {
+    moon: { name: 'Круг Луны (PHB)', desc: 'Боевой дикий облик с повышенным CR.' },
+    stars: { name: 'Круг звёзд (Tasha)', desc: 'Звёздная форма с эффектами Лучника, Чаши или Дракона.' }
+  }},
+  fighter: { name: 'Воин', hd: 10, subLevel: 3, subclasses: {
+    champion: { name: 'Мастер боевых искусств (PHB)', desc: 'Крит на 19–20 и бонусы к атлетике.' },
+    battlemaster: { name: 'Мастер боевых маневров (PHB)', desc: 'Кости превосходства и тактические приёмы.' },
+    echo: { name: 'Рыцарь эха (Wildemount)', desc: 'Создание проекции для атак и перемещения.' }
+  }},
+  monk: { name: 'Монах', hd: 8, subLevel: 3, unarmored: 'monk', subclasses: {
+    openhand: { name: 'Путь открытой ладони (PHB)', desc: 'Опрокидывание, отбрасывание или запрет реакций.' },
+    shadow: { name: 'Путь тени (PHB)', desc: 'Теневые заклинания и телепортация в темноте.' },
+    mercy: { name: 'Путь милосердия (Tasha)', desc: 'Рука исцеления и рука нанесения урона.' }
+  }},
+  paladin: { name: 'Паладин', hd: 10, subLevel: 3, subclasses: {
+    devotion: { name: 'Клятва преданности (PHB)', desc: 'Священное оружие и защита от очарования.' },
+    vengeance: { name: 'Клятва мести (PHB)', desc: 'Клятва вражды с преимуществом на атаки.' }
+  }},
+  ranger: { name: 'Следопыт', hd: 10, subLevel: 3, subclasses: {
+    hunter: { name: 'Охотник (PHB)', desc: 'Бой с ордами, колоссальный убийца.' },
+    gloom: { name: 'Сумрачный охотник (Xanathar)', desc: 'Невидимость в темноте и доп. атака в 1-м раунде.' }
+  }},
+  rogue: { name: 'Плут', hd: 8, subLevel: 3, subclasses: {
+    thief: { name: 'Вор (PHB)', desc: 'Быстрые руки и использование предметов бонусным действием.' },
+    arcane: { name: 'Мистический ловкач (PHB)', desc: 'Заклинания волшебника (иллюзии/очарование).' }
+  }},
+  sorcerer: { name: 'Чародей', hd: 6, subLevel: 1, unarmored: 'draconic', subclasses: {
+    draconic: { name: 'Драконья кровь (PHB)', desc: '+1 ХП/уровень и защита без доспехов 13+ЛОВ.' },
+    clockwork: { name: 'Механическая душа (Tasha)', desc: 'Защита от преимущества/помехи и доп. магия.' }
+  }},
+  warlock: { name: 'Колдун', hd: 8, subLevel: 1, subclasses: {
+    fiend: { name: 'Исчадие (PHB)', desc: 'Временные хиты за убийства и огненный урон.' },
+    hexblade: { name: 'Карающий клинок (Xanathar)', desc: 'Средняя броня, щиты и атаки от Харизмы.' }
+  }},
+  wizard: { name: 'Волшебник', hd: 6, subLevel: 2, subclasses: {
+    evocation: { name: 'Школа воплощения (PHB)', desc: 'Скульптор заклинаний защищает союзников.' },
+    bladesinging: { name: 'Песнь клинка (Tasha)', desc: 'Бонус ИНТ к КД и концентрации в стойке.' }
+  }},
+  artificer: { name: 'Изобретатель', hd: 8, subLevel: 3, subclasses: {
+    armorer: { name: 'Бронеход (Tasha)', desc: 'Магическая силовая броня и особые атаки.' },
+    artillerist: { name: 'Артиллерист (Tasha)', desc: 'Боевой канон с бонусным действием.' }
+  }}
+};
+
+const BACKGROUNDS_DB = {
+  acolyte: { name: 'Прислужник (PHB)', skills: ['ins', 'rel'], feature: 'Приют верующих', eq: 'Священный символ, молитвенник, 5 благовоний', gp: 15 },
+  noble: { name: 'Благородный (PHB)', skills: ['his', 'per'], feature: 'Положение в обществе', eq: 'Нарядная одежда, перстень', gp: 25, choice: 'Выберите игровой набор: шахматы / кости / карты' },
+  criminal: { name: 'Преступник (PHB)', skills: ['dec', 'ste'], feature: 'Преступные связи', eq: 'Лом, тёмная одежда с капюшоном', gp: 15 },
+  soldier: { name: 'Солдат (PHB)', skills: ['ath', 'itm'], feature: 'Воинское звание', eq: 'Знак отличия, трофей, игральные кости', gp: 10 },
+  sage: { name: 'Мудрец (PHB)', skills: ['arc', 'his'], feature: 'Исследователь', eq: 'Чернильница, перо, нож, письмо', gp: 10 }
+};
+
+const FEATS_DB = [
+  { id: 'tough', name: 'Живучий (Tough)', desc: '+2 макс. ХП за каждый уровень (включая будущие).' },
+  { id: 'alert', name: 'Бдительный (Alert)', desc: '+5 к инициативе.' },
+  { id: 'mobile', name: 'Подвижный (Mobile)', desc: '+10 к скорости.' }
+];
+
+const STORAGE_KEY = 'dnd5e_custom_sheet_v1';
+
+function defaultChar(name = 'Новый герой') {
+  return {
+    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+    name,
+    level: 1,
+    classKey: 'fighter',
+    subclassKey: '',
+    classLabel: 'Воин 1',
+    race: '',
+    background: 'Солдат (PHB)',
+    appearance: '',
+    portrait: '',
+    stats: { str: 16, dex: 14, con: 14, int: 10, wis: 12, cha: 10 },
+    saves: {},
+    skills: {},
+    feats: [],
+    hpMax: 12,
+    hpCur: 12,
+    hpTemp: 0,
+    hdUsed: 0,
+    speed: 30,
+    armor: { name: 'Кольчуга', type: 'heavy', baseAc: 16, shield: false },
+    attacks: [
+      { name: 'Длинный меч', mod: 'str', dmg: '1d8', versatile: '1d10', useVersatile: false, dmgType: 'рубящий', props: 'Универсальное', notes: '' }
+    ],
+    resources: [{ name: 'Второе дыхание', max: 1, used: 0 }],
+    classFeatures: [{ title: 'Боевой стиль / Второе дыхание', desc: 'Восстанавливаете 1к10 + уровень хитов бонусным действием.' }],
+    raceFeatures: '',
+    classFeaturesExtra: '',
+    traits: '',
+    coins: { cp: 0, sp: 0, gp: 10, pp: 0 },
+    equipment: 'Рюкзак, спальник, рацион на 10 дней',
+    customBlocks: [],
+    spellSlots: Array.from({ length: 9 }, (_, i) => ({ level: i + 1, max: 0, used: 0 })),
+    spells: [],
+    adventureNotes: '',
+    backstoryNotes: '',
+    resizes: {}
+  };
+}
+
+let state = loadState();
+let rollMode = 'normal';
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && Array.isArray(raw.chars) && raw.chars.length) return raw;
+  } catch {}
+  const c = defaultChar('Герой 1');
+  return {
+    theme: 'dark',
+    colors: { accent: '#e0a82e', check: '#e0a82e', pip: '#49b675', border: '#323746' },
+    activeId: c.id,
+    chars: [c],
+    diceHistory: []
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function currentChar() {
+  return state.chars.find(c => c.id === state.activeId) || state.chars[0];
+}
+
+function mod(score) {
+  return Math.floor((Number(score || 10) - 10) / 2);
+}
+function fmtMod(n) {
+  return (n >= 0 ? '+' : '') + n;
+}
+function profBonus(level) {
+  return Math.ceil(level / 4) + 1;
+}
+function monkDie(level) {
+  if (level >= 17) return '1d10';
+  if (level >= 11) return '1d8';
+  if (level >= 5) return '1d6';
+  return '1d4';
+}
+
+function applyThemeAndColors() {
+  document.body.classList.toggle('light', state.theme === 'light');
+  const root = document.documentElement.style;
+  root.setProperty('--accent', state.colors.accent);
+  root.setProperty('--check', state.colors.check);
+  root.setProperty('--pip', state.colors.pip);
+  root.setProperty('--border', state.colors.border);
+}
+
+function rollDie(sides) {
+  return Math.floor(Math.random() * sides) + 1;
+}
+
+function rollD20WithMode() {
+  const a = rollDie(20);
+  const b = rollDie(20);
+  if (rollMode === 'adv') return { val: Math.max(a, b), detail: `adv(${a},${b})` };
+  if (rollMode === 'dis') return { val: Math.min(a, b), detail: `dis(${a},${b})` };
+  return { val: a, detail: `${a}` };
+}
+
+function showToast(title, text) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<div style="font-weight:700;color:var(--accent)">${title}</div><div>${text}</div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+function computeAC(c) {
+  const dexM = mod(c.stats.dex);
+  const wisM = mod(c.stats.wis);
+  const conM = mod(c.stats.con);
+  const shieldBonus = c.armor.shield ? 2 : 0;
+  const cls = CLASSES_DB[c.classKey];
+  let ac = 10 + dexM + shieldBonus;
+  if (c.armor.type === 'light') ac = Number(c.armor.baseAc || 11) + dexM + shieldBonus;
+  else if (c.armor.type === 'medium') ac = Number(c.armor.baseAc || 13) + Math.min(2, dexM) + shieldBonus;
+  else if (c.armor.type === 'heavy') ac = Number(c.armor.baseAc || 16) + shieldBonus;
+  else if (cls?.unarmored === 'barb') ac = Math.max(ac, 10 + dexM + conM + shieldBonus);
+  else if (cls?.unarmored === 'monk' && !c.armor.shield) ac = Math.max(ac, 10 + dexM + wisM);
+  else if (cls?.unarmored === 'draconic') ac = Math.max(ac, 13 + dexM + shieldBonus);
+  return ac;
+}
+
+function renderPips(container, total, used, onToggleIndex) {
+  container.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    // Расход справа налево: потраченные занимают правые позиции
+    const isSpent = i >= total - used;
+    const pip = document.createElement('div');
+    pip.className = 'pip' + (isSpent ? ' spent' : '');
+    pip.title = isSpent ? 'Восстановить' : 'Потратить';
+    pip.onclick = () => onToggleIndex(i, isSpent);
+    container.appendChild(pip);
+  }
+}
+
+function renderAll() {
+  applyThemeAndColors();
+  const c = currentChar();
+  const pb = profBonus(c.level);
+
+  // Selector
+  const sel = document.getElementById('charSelect');
+  sel.innerHTML = state.chars.map(ch => `<option value="${ch.id}" ${ch.id === c.id ? 'selected' : ''}>${ch.name} (${ch.classLabel || ch.classKey})</option>`).join('');
+
+  // Header & meta
+  document.getElementById('charName').value = c.name;
+  document.getElementById('lvlBadge').textContent = c.level;
+  document.getElementById('profBadge').textContent = fmtMod(pb);
+  document.getElementById('classField').value = c.classLabel || '';
+  document.getElementById('raceField').value = c.race || '';
+  document.getElementById('bgField').value = c.background || '';
+  document.getElementById('appearanceField').value = c.appearance || '';
+  document.getElementById('portraitImg').src = c.portrait || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84"><rect width="84" height="84" fill="%23232630"/><text x="42" y="47" fill="%239aa2b8" font-size="12" text-anchor="middle">Аватар</text></svg>';
+
+  // Stats
+  const statsGrid = document.getElementById('statsGrid');
+  statsGrid.innerHTML = STATS.map(s => {
+    const val = c.stats[s.key] ?? 10;
+    const m = mod(val);
+    return `<div class="stat-box">
+      <div class="muted">${s.name}</div>
+      <div class="stat-mod" data-roll-stat="${s.key}">${fmtMod(m)}</div>
+      <input type="number" data-stat="${s.key}" value="${val}" style="width:64px;text-align:center;" />
+    </div>`;
+  }).join('');
+
+  // AC & Init
+  const featAlert = (c.feats || []).includes('alert') ? 5 : 0;
+  const featMobile = (c.feats || []).includes('mobile') ? 10 : 0;
+  const autoAc = computeAC(c);
+  document.getElementById('acField').value = autoAc;
+  document.getElementById('initBadge').textContent = fmtMod(mod(c.stats.dex) + featAlert);
+  document.getElementById('speedField').value = (c.speed || 30) + featMobile;
+
+  // HP & HD
+  document.getElementById('hpMaxField').value = c.hpMax;
+  document.getElementById('hpTempField').value = c.hpTemp;
+  document.getElementById('hpCurField').value = c.hpCur;
+  const hdDie = CLASSES_DB[c.classKey]?.hd || 8;
+  document.getElementById('hdDieLabel').textContent = 'd' + hdDie;
+  document.getElementById('hdTotalLabel').textContent = c.level;
+  renderPips(document.getElementById('hdPips'), c.level, c.hdUsed || 0, () => {
+    c.hdUsed = (c.hdUsed || 0) < c.level ? (c.hdUsed || 0) + 1 : 0;
+    saveState(); renderAll();
+  });
+
+  // Armor
+  document.getElementById('armorName').value = c.armor.name || '';
+  document.getElementById('armorType').value = c.armor.type || 'none';
+  document.getElementById('armorBaseAc').value = c.armor.baseAc || 10;
+  document.getElementById('shieldCheck').checked = !!c.armor.shield;
+
+  // Saves & Skills grouped by stat
+  const skillsEl = document.getElementById('skillsContainer');
+  skillsEl.innerHTML = STATS.map(s => {
+    const saveProf = !!c.saves[s.key];
+    const saveBonus = mod(c.stats[s.key]) + (saveProf ? pb : 0);
+    const list = SKILLS.filter(sk => sk.stat === s.key).map(sk => {
+      const prof = !!c.skills[sk.id];
+      const bonus = mod(c.stats[sk.stat]) + (prof ? pb : 0);
+      return `<div class="row" style="justify-content:space-between;padding:2px 0;">
+        <label class="row" style="gap:6px;"><input type="checkbox" data-skill="${sk.id}" ${prof ? 'checked' : ''} /> ${sk.name}</label>
+        <button data-roll-skill="${sk.id}" style="padding:2px 8px;">${fmtMod(bonus)}</button>
+      </div>`;
+    }).join('');
+    return `<div style="border-bottom:1px solid var(--border);padding:6px 0;">
+      <div class="row" style="justify-content:space-between;">
+        <label class="row" style="gap:6px;font-weight:600;"><input type="checkbox" data-save="${s.key}" ${saveProf ? 'checked' : ''} /> Спасбросок (${s.short})</label>
+        <button data-roll-save="${s.key}" style="padding:2px 8px;">${fmtMod(saveBonus)}</button>
+      </div>
+      ${list}
+    </div>`;
+  }).join('');
+
+  // Resources
+  const resEl = document.getElementById('resourcesList');
+  resEl.innerHTML = (c.resources || []).map((r, idx) => `
+    <div style="margin-bottom:10px;">
+      <div class="row" style="justify-content:space-between;">
+        <strong>${r.name}</strong>
+        <button data-del-res="${idx}" style="padding:2px 6px;">✕</button>
+      </div>
+      <div class="pips" id="resPips_${idx}" style="margin-top:4px;"></div>
+    </div>
+  `).join('');
+  (c.resources || []).forEach((r, idx) => {
+    renderPips(document.getElementById('resPips_' + idx), r.max, r.used || 0, () => {
+      r.used = (r.used || 0) < r.max ? (r.used || 0) + 1 : 0;
+      saveState(); renderAll();
+    });
+  });
+
+  // Attacks
+  const atkBody = document.getElementById('attacksBody');
+  atkBody.innerHTML = (c.attacks || []).map((a, i) => {
+    const isMonkArt = a.monkMartial && c.classKey === 'monk';
+    const baseDie = isMonkArt ? monkDie(c.level) : (a.useVersatile && a.versatile ? a.versatile : a.dmg);
+    const atkBonus = mod(c.stats[a.mod || 'str']) + pb;
+    const dmgBonus = mod(c.stats[a.mod || 'str']);
+    return `<tr>
+      <td><input value="${a.name}" data-atk-name="${i}" /></td>
+      <td><button data-roll-atk="${i}">${fmtMod(atkBonus)}</button></td>
+      <td><button data-roll-dmg="${i}">${baseDie} ${fmtMod(dmgBonus)} ${a.dmgType || ''}</button></td>
+      <td>${a.versatile ? `<button data-toggle-vers="${i}">${a.useVersatile ? '2H' : '1H'}</button>` : '—'}</td>
+      <td><input value="${a.props || ''}" data-atk-props="${i}" /></td>
+      <td><button data-del-atk="${i}">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  // Features & texts
+  document.getElementById('raceFeatures').value = c.raceFeatures || '';
+  document.getElementById('classFeaturesExtra').value = c.classFeaturesExtra || '';
+  document.getElementById('classFeaturesList').innerHTML = (c.classFeatures || []).map(f =>
+    `<div style="background:var(--panel-2);padding:8px;border-radius:8px;margin-bottom:6px;">
+      <strong>${f.title}</strong><div class="muted">${f.desc || ''}</div>
+    </div>`
+  ).join('');
+  document.getElementById('traits').value = c.traits || '';
+  document.getElementById('equipment').value = c.equipment || '';
+  document.getElementById('coinCp').value = c.coins.cp || 0;
+  document.getElementById('coinSp').value = c.coins.sp || 0;
+  document.getElementById('coinGp').value = c.coins.gp || 0;
+  document.getElementById('coinPp').value = c.coins.pp || 0;
+
+  // Custom blocks
+  document.getElementById('customBlocks').innerHTML = (c.customBlocks || []).map((b, i) => `
+    <div style="margin-bottom:8px;">
+      <div class="row" style="justify-content:space-between;"><strong>${b.title}</strong><button data-del-block="${i}">✕</button></div>
+      <textarea class="resizable" data-block-text="${i}">${b.text || ''}</textarea>
+    </div>
+  `).join('');
+
+  // Adventure
+  document.getElementById('adventureNotes').value = c.adventureNotes || '';
+  document.getElementById('backstoryNotes').value = c.backstoryNotes || '';
+
+  // Spells
+  document.getElementById('spellSlotsGrid').innerHTML = c.spellSlots.map((s, i) => `
+    <div class="stat-box">
+      <div class="muted">${s.level} круг</div>
+      <div class="row" style="justify-content:center;margin:4px 0;">
+        <button data-slot-max="${i}" data-delta="-1">-</button>
+        <strong>${s.max}</strong>
+        <button data-slot-max="${i}" data-delta="1">+</button>
+      </div>
+      <div class="pips" id="slotPips_${i}" style="justify-content:center;"></div>
+    </div>
+  `).join('');
+  c.spellSlots.forEach((s, i) => {
+    renderPips(document.getElementById('slotPips_' + i), s.max, s.used || 0, () => {
+      s.used = (s.used || 0) < s.max ? (s.used || 0) + 1 : 0;
+      saveState(); renderAll();
+    });
+  });
+
+  document.getElementById('spellsBody').innerHTML = (c.spells || []).map((sp, i) => `
+    <tr>
+      <td><input type="checkbox" data-spell-prep="${i}" ${sp.prep ? 'checked' : ''} /></td>
+      <td>${sp.level}</td>
+      <td>${sp.name}</td>
+      <td><button data-del-spell="${i}">✕</button></td>
+    </tr>
+  `).join('');
+
+  // Dice history
+  document.getElementById('diceHistory').innerHTML = (state.diceHistory || []).slice(0, 15).map(h =>
+    `<div class="muted" style="padding:4px 0;border-bottom:1px solid var(--border);">${h}</div>`
+  ).join('');
+
+  // Apply saved heights
+  document.querySelectorAll('textarea[data-resize]').forEach(ta => {
+    const h = c.resizes?.[ta.dataset.resize];
+    if (h) ta.style.height = h;
+  });
+
+  bindEvents();
+}
+
+function bindEvents() {
+  const c = currentChar();
+
+  document.getElementById('charSelect').onchange = e => { state.activeId = e.target.value; saveState(); renderAll(); };
+  document.getElementById('charName').oninput = e => { c.name = e.target.value; saveState(); };
+  document.getElementById('classField').oninput = e => { c.classLabel = e.target.value; saveState(); };
+  document.getElementById('raceField').oninput = e => { c.race = e.target.value; saveState(); };
+  document.getElementById('bgField').oninput = e => { c.background = e.target.value; saveState(); };
+  document.getElementById('appearanceField').oninput = e => { c.appearance = e.target.value; saveState(); };
+
+  document.querySelectorAll('input[data-stat]').forEach(inp => {
+    inp.onchange = () => { c.stats[inp.dataset.stat] = Number(inp.value || 10); saveState(); renderAll(); };
+  });
+  document.querySelectorAll('[data-roll-stat]').forEach(el => {
+    el.onclick = () => {
+      const k = el.dataset.rollStat;
+      const r = rollD20WithMode();
+      const m = mod(c.stats[k]);
+      showToast(`Проверка: ${k.toUpperCase()}`, `${r.detail} ${fmtMod(m)} = <strong>${r.val + m}</strong>`);
+    };
+  });
+  document.querySelectorAll('input[data-save]').forEach(cb => {
+    cb.onchange = () => { c.saves[cb.dataset.save] = cb.checked; saveState(); renderAll(); };
+  });
+  document.querySelectorAll('input[data-skill]').forEach(cb => {
+    cb.onchange = () => { c.skills[cb.dataset.skill] = cb.checked; saveState(); renderAll(); };
+  });
+  document.querySelectorAll('[data-roll-skill]').forEach(btn => {
+    btn.onclick = () => {
+      const sk = SKILLS.find(x => x.id === btn.dataset.rollSkill);
+      const bonus = mod(c.stats[sk.stat]) + (c.skills[sk.id] ? profBonus(c.level) : 0);
+      const r = rollD20WithMode();
+      showToast(`Навык: ${sk.name}`, `${r.detail} ${fmtMod(bonus)} = <strong>${r.val + bonus}</strong>`);
+    };
+  });
+  document.querySelectorAll('[data-roll-save]').forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.rollSave;
+      const bonus = mod(c.stats[k]) + (c.saves[k] ? profBonus(c.level) : 0);
+      const r = rollD20WithMode();
+      showToast(`Спасбросок: ${k.toUpperCase()}`, `${r.detail} ${fmtMod(bonus)} = <strong>${r.val + bonus}</strong>`);
+    };
+  });
+
+  // HP
+  document.getElementById('hpMaxField').onchange = e => { c.hpMax = Number(e.target.value || 0); saveState(); };
+  document.getElementById('hpTempField').onchange = e => { c.hpTemp = Number(e.target.value || 0); saveState(); };
+  document.getElementById('hpCurField').onchange = e => { c.hpCur = Number(e.target.value || 0); saveState(); };
+  document.getElementById('btnApplyDamage').onclick = () => {
+    let dmg = Math.abs(Number(document.getElementById('dmgHealInput').value || 0));
+    const fromTemp = Math.min(c.hpTemp, dmg);
+    c.hpTemp -= fromTemp;
+    dmg -= fromTemp;
+    c.hpCur = Math.max(0, c.hpCur - dmg);
+    saveState(); renderAll();
+  };
+  document.getElementById('btnApplyHeal').onclick = () => {
+    const heal = Math.abs(Number(document.getElementById('dmgHealInput').value || 0));
+    c.hpCur = Math.min(c.hpMax, c.hpCur + heal);
+    saveState(); renderAll();
+  };
+  document.getElementById('btnRollHitDie').onclick = () => {
+    if ((c.hdUsed || 0) >= c.level) return showToast('Кости хитов', 'Все кости потрачены.');
+    const die = CLASSES_DB[c.classKey]?.hd || 8;
+    const roll = rollDie(die) + mod(c.stats.con);
+    c.hdUsed = (c.hdUsed || 0) + 1;
+    c.hpCur = Math.min(c.hpMax, c.hpCur + Math.max(1, roll));
+    saveState(); renderAll();
+    showToast('Кость хитов', `d${die} + ТЕЛ = <strong>${Math.max(1, roll)}</strong> ХП восстановлено`);
+  };
+
+  // Armor
+  document.getElementById('armorName').onchange = e => { c.armor.name = e.target.value; saveState(); };
+  document.getElementById('armorType').onchange = e => { c.armor.type = e.target.value; saveState(); renderAll(); };
+  document.getElementById('armorBaseAc').onchange = e => { c.armor.baseAc = Number(e.target.value || 10); saveState(); renderAll(); };
+  document.getElementById('shieldCheck').onchange = e => { c.armor.shield = e.target.checked; saveState(); renderAll(); };
+
+  // Resources
+  document.getElementById('btnAddResource').onclick = () => {
+    const name = document.getElementById('resNameInput').value.trim();
+    const max = Math.max(1, Math.min(20, Number(document.getElementById('resMaxInput').value || 1)));
+    if (!name) return;
+    c.resources.push({ name, max, used: 0 });
+    document.getElementById('resNameInput').value = '';
+    saveState(); renderAll();
+  };
+  document.querySelectorAll('[data-del-res]').forEach(b => b.onclick = () => {
+    c.resources.splice(Number(b.dataset.delRes), 1); saveState(); renderAll();
+  });
+
+  // Attacks
+  document.getElementById('btnAddAttack').onclick = () => {
+    c.attacks.push({ name: 'Новое оружие', mod: 'str', dmg: '1d6', versatile: '', useVersatile: false, dmgType: '', props: '' });
+    saveState(); renderAll();
+  };
+  document.querySelectorAll('[data-toggle-vers]').forEach(b => b.onclick = () => {
+    const a = c.attacks[Number(b.dataset.toggleVers)];
+    a.useVersatile = !a.useVersatile; saveState(); renderAll();
+  });
+  document.querySelectorAll('[data-roll-atk]').forEach(b => b.onclick = () => {
+    const a = c.attacks[Number(b.dataset.rollAtk)];
+    const r = rollD20WithMode();
+    const bonus = mod(c.stats[a.mod || 'str']) + profBonus(c.level);
+    showToast(`Атака: ${a.name}`, `${r.detail} ${fmtMod(bonus)} = <strong>${r.val + bonus}</strong>`);
+  });
+  document.querySelectorAll('[data-roll-dmg]').forEach(b => b.onclick = () => {
+    const a = c.attacks[Number(b.dataset.rollDmg)];
+    const dieStr = (a.monkMartial && c.classKey === 'monk') ? monkDie(c.level) : (a.useVersatile && a.versatile ? a.versatile : a.dmg);
+    const res = evalDiceFormula(`${dieStr}${fmtMod(mod(c.stats[a.mod || 'str']))}`);
+    showToast(`Урон: ${a.name}`, `${res.detail} = <strong>${res.total}</strong>`);
+  });
+  document.querySelectorAll('[data-del-atk]').forEach(b => b.onclick = () => {
+    c.attacks.splice(Number(b.dataset.delAtk), 1); saveState(); renderAll();
+  });
+
+  // Texts & resizes
+  ['raceFeatures', 'classFeaturesExtra', 'traits', 'equipment', 'adventureNotes', 'backstoryNotes'].forEach(id => {
+    const el = document.getElementById(id);
+    el.oninput = () => { c[id] = el.value; saveState(); };
+  });
+  document.querySelectorAll('textarea[data-resize]').forEach(ta => {
+    new ResizeObserver(() => {
+      c.resizes = c.resizes || {};
+      c.resizes[ta.dataset.resize] = ta.style.height;
+      saveState();
+    }).observe(ta);
+  });
+  document.getElementById('coinCp').onchange = e => { c.coins.cp = Number(e.target.value || 0); saveState(); };
+  document.getElementById('coinSp').onchange = e => { c.coins.sp = Number(e.target.value || 0); saveState(); };
+  document.getElementById('coinGp').onchange = e => { c.coins.gp = Number(e.target.value || 0); saveState(); };
+  document.getElementById('coinPp').onchange = e => { c.coins.pp = Number(e.target.value || 0); saveState(); };
+
+  document.getElementById('btnAddCustomBlock').onclick = () => {
+    const title = prompt('Название блока:');
+    if (!title) return;
+    c.customBlocks.push({ title, text: '' }); saveState(); renderAll();
+  };
+  document.querySelectorAll('[data-block-text]').forEach(ta => {
+    ta.oninput = () => { c.customBlocks[Number(ta.dataset.blockText)].text = ta.value; saveState(); };
+  });
+  document.querySelectorAll('[data-del-block]').forEach(b => b.onclick = () => {
+    c.customBlocks.splice(Number(b.dataset.delBlock), 1); saveState(); renderAll();
+  });
+
+  // Spells
+  document.querySelectorAll('[data-slot-max]').forEach(b => b.onclick = () => {
+    const s = c.spellSlots[Number(b.dataset.slotMax)];
+    s.max = Math.max(0, Math.min(9, s.max + Number(b.dataset.delta)));
+    s.used = Math.min(s.used, s.max);
+    saveState(); renderAll();
+  });
+  document.getElementById('btnAddSpell').onclick = () => {
+    const name = document.getElementById('spellName').value.trim();
+    const level = Number(document.getElementById('spellLevel').value || 0);
+    if (!name) return;
+    c.spells.push({ name, level, prep: false });
+    document.getElementById('spellName').value = '';
+    saveState(); renderAll();
+  };
+  document.querySelectorAll('input[data-spell-prep]').forEach(cb => {
+    cb.onchange = () => { c.spells[Number(cb.dataset.spellPrep)].prep = cb.checked; saveState(); };
+  });
+  document.querySelectorAll('[data-del-spell]').forEach(b => b.onclick = () => {
+    c.spells.splice(Number(b.dataset.delSpell), 1); saveState(); renderAll();
+  });
+}
+
+// Mixed dice evaluator: d8+2d6+3
+function evalDiceFormula(formula) {
+  const clean = formula.replace(/\s+/g, '').replace(/-/g, '+-');
+  const parts = clean.split('+').filter(Boolean);
+  let total = 0;
+  const details = [];
+  for (const p of parts) {
+    const m = p.match(/^(-)?(\d*)d(\d+)$/i);
+    if (m) {
+      const sign = m[1] ? -1 : 1;
+      const count = Math.max(1, Number(m[2] || 1));
+      const sides = Number(m[3]);
+      const rolls = Array.from({ length: count }, () => rollDie(sides));
+      const sum = sign * rolls.reduce((a, b) => a + b, 0);
+      total += sum;
+      details.push(`${sign < 0 ? '-' : ''}[${rolls.join(',')}]`);
+    } else {
+      const num = Number(p);
+      if (!Number.isNaN(num)) { total += num; details.push(String(num)); }
     }
+  }
+  return { total, detail: details.join(' + ') };
+}
 
-    document.getElementById('btnOpenCreator').addEventListener('click', () => {
-      renderCreatorStats(); updateCreatorClassInfo(); updateCreatorBgInfo();
-      document.getElementById('creatorModal').classList.remove('hidden');
-    });
-    document.getElementById('cr_class').addEventListener('change', updateCreatorClassInfo);
-    document.getElementById('btnCrStandard').addEventListener('click', renderCreatorStats);
-    document.querySelectorAll('input[name="cr_equipMode"]').forEach(r => {
-      r.addEventListener('change', () => {
-        const mode = document.querySelector('input[name="cr_equipMode"]:checked').value;
-        document.getElementById('cr_packBox').classList.toggle('hidden', mode !== 'pack');
-        document.getElementById('cr_goldBox').classList.toggle('hidden', mode !== 'gold');
-      });
-    });
+// Tabs
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('main').forEach(m => m.classList.add('hidden'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+  };
+});
 
-    document.getElementById('btnCrSubmit').addEventListener('click', () => {
-      const clsName = document.getElementById('cr_class').value;
-      const cls = CLASSES_DATA[clsName];
-      if (cls.subclassLevel === 1 && !selectedCrSubclass) {
-        showToast('Выберите подкласс', 'Для этого класса необходимо выбрать подкласс на 1 уровне.', 'error');
-        return;
+// Roll mode
+document.querySelectorAll('.roll-mode').forEach(b => {
+  b.onclick = () => {
+    rollMode = b.dataset.mode;
+    document.querySelectorAll('.roll-mode').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  };
+});
+
+// Dice tray
+document.querySelectorAll('[data-add-die]').forEach(b => {
+  b.onclick = () => {
+    const inp = document.getElementById('diceFormula');
+    inp.value = inp.value.trim() ? `${inp.value.trim()}+${b.dataset.addDie}` : b.dataset.addDie;
+  };
+});
+document.getElementById('btnClearFormula').onclick = () => { document.getElementById('diceFormula').value = ''; };
+document.getElementById('btnRollFormula').onclick = () => {
+  const f = document.getElementById('diceFormula').value;
+  const r = evalDiceFormula(f);
+  const line = `${f} → ${r.detail} = ${r.total}`;
+  state.diceHistory.unshift(line);
+  saveState(); renderAll();
+  showToast('Бросок', line);
+};
+
+// Portrait compression
+document.getElementById('portraitInput').onchange = e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    const size = 180;
+    canvas.width = size; canvas.height = size;
+    canvas.getContext('2d').drawImage(img, 0, 0, size, size);
+    currentChar().portrait = canvas.toDataURL('image/jpeg', 0.8);
+    saveState(); renderAll();
+  };
+  img.src = URL.createObjectURL(file);
+};
+
+// Colors modal
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalContent = document.getElementById('modalContent');
+function openModal(html) { modalContent.innerHTML = html; modalBackdrop.classList.add('open'); }
+modalBackdrop.onclick = e => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('open'); };
+
+document.getElementById('btnColors').onclick = () => {
+  openModal(`
+    <h3>Цвета интерфейса</h3>
+    <div class="grid-2">
+      <label>Главный акцент: <input type="color" id="cAccent" value="${state.colors.accent}" /></label>
+      <label>Цвет галочек: <input type="color" id="cCheck" value="${state.colors.check}" /></label>
+      <label>Цвет шкал: <input type="color" id="cPip" value="${state.colors.pip}" /></label>
+      <label>Цвет рамок: <input type="color" id="cBorder" value="${state.colors.border}" /></label>
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <button class="primary" id="saveColors">Сохранить</button>
+      <button id="resetColors">Сброс</button>
+    </div>
+  `);
+  document.getElementById('saveColors').onclick = () => {
+    state.colors = {
+      accent: document.getElementById('cAccent').value,
+      check: document.getElementById('cCheck').value,
+      pip: document.getElementById('cPip').value,
+      border: document.getElementById('cBorder').value
+    };
+    saveState(); renderAll(); modalBackdrop.classList.remove('open');
+  };
+  document.getElementById('resetColors').onclick = () => {
+    state.colors = { accent: '#e0a82e', check: '#e0a82e', pip: '#49b675', border: '#323746' };
+    saveState(); renderAll(); modalBackdrop.classList.remove('open');
+  };
+};
+
+// Quick Creator
+document.getElementById('btnCreator').onclick = () => {
+  const classOpts = Object.entries(CLASSES_DB).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+  const bgOpts = Object.entries(BACKGROUNDS_DB).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+  const weaponOpts = WEAPONS_DB.map((w, i) => `<option value="${i}">${w.name} (${w.dmg})</option>`).join('');
+  openModal(`
+    <h3>Быстрый создатель персонажа</h3>
+    <div class="grid-2">
+      <label>Имя <input id="crName" value="Новый герой" /></label>
+      <label>Раса (вручную) <input id="crRace" placeholder="Полуэльф / Тифлинг..." /></label>
+      <label>Класс <select id="crClass">${classOpts}</select></label>
+      <label>Предыстория <select id="crBg">${bgOpts}</select></label>
+      <label>Стартовое оружие <select id="crWeapon">${weaponOpts}</select></label>
+      <label>Экипировка или золото
+        <select id="crEqMode"><option value="eq">Набор снаряжения</option><option value="gold">Только стартовое золото</option></select>
+      </label>
+    </div>
+    <div id="crSubWrap" style="margin-top:10px;"></div>
+    <div class="row" style="margin-top:14px;">
+      <button class="primary" id="crCreate">Создать лист</button>
+    </div>
+  `);
+  const updateSub = () => {
+    const cls = CLASSES_DB[document.getElementById('crClass').value];
+    if (cls.subLevel === 1) {
+      const subs = Object.entries(cls.subclasses).map(([k, s]) =>
+        `<label class="card" style="display:block;margin-bottom:6px;"><input type="radio" name="crSub" value="${k}" /> <strong>${s.name}</strong><div class="muted">${s.desc}</div></label>`
+      ).join('');
+      document.getElementById('crSubWrap').innerHTML = `<div><strong>Обязательный выбор подкласса (1 ур.):</strong></div>${subs}`;
+    } else {
+      document.getElementById('crSubWrap').innerHTML = `<div class="muted">Подкласс выбирается на ${cls.subLevel} уровне.</div>`;
+    }
+  };
+  document.getElementById('crClass').onchange = updateSub;
+  updateSub();
+
+  document.getElementById('crCreate').onclick = () => {
+    const clsKey = document.getElementById('crClass').value;
+    const cls = CLASSES_DB[clsKey];
+    let subKey = '';
+    if (cls.subLevel === 1) {
+      const checked = document.querySelector('input[name="crSub"]:checked');
+      if (!checked) return alert('Выберите подкласс для этого класса!');
+      subKey = checked.value;
+    }
+    const bgKey = document.getElementById('crBg').value;
+    const bg = BACKGROUNDS_DB[bgKey];
+    const w = WEAPONS_DB[Number(document.getElementById('crWeapon').value)];
+    const eqMode = document.getElementById('crEqMode').value;
+
+    const ch = defaultChar(document.getElementById('crName').value || 'Герой');
+    ch.classKey = clsKey;
+    ch.subclassKey = subKey;
+    ch.race = document.getElementById('crRace').value;
+    ch.background = bg.name;
+    ch.hpMax = cls.hd + mod(ch.stats.con);
+    ch.hpCur = ch.hpMax;
+    ch.classLabel = `${cls.name}${subKey ? ' — ' + cls.subclasses[subKey].name : ''} 1`;
+    bg.skills.forEach(sk => ch.skills[sk] = true);
+    ch.classFeatures = [{ title: bg.feature, desc: bg.choice || 'Умение предыстории' }];
+    if (subKey) ch.classFeatures.push({ title: cls.subclasses[subKey].name, desc: cls.subclasses[subKey].desc });
+    ch.attacks = [{ name: w.name, mod: w.mod, dmg: w.dmg, versatile: w.versatile, useVersatile: false, dmgType: w.type, props: w.props, monkMartial: clsKey === 'monk' }];
+    ch.equipment = eqMode === 'eq' ? bg.eq : `Стартовое золото: ${bg.gp} ЗМ`;
+    ch.coins.gp = eqMode === 'gold' ? bg.gp : 0;
+    if (cls.unarmored) ch.armor = { name: 'Без брони', type: 'none', baseAc: 10, shield: false };
+
+    state.chars.push(ch);
+    state.activeId = ch.id;
+    saveState(); renderAll(); modalBackdrop.classList.remove('open');
+  };
+};
+
+// Level up (only way to change level)
+document.getElementById('btnLevelUp').onclick = () => {
+  const c = currentChar();
+  if (c.level >= 20) return alert('Максимальный уровень — 20.');
+  const nextLvl = c.level + 1;
+  const cls = CLASSES_DB[c.classKey];
+  const needSub = !c.subclassKey && cls && nextLvl >= cls.subLevel;
+  const isAsi = [4, 8, 12, 16, 19].includes(nextLvl);
+
+  const subHtml = needSub ? `
+    <div style="margin-top:10px;">
+      <strong>Обязательный выбор подкласса:</strong>
+      ${Object.entries(cls.subclasses).map(([k, s]) =>
+        `<label class="card" style="display:block;margin-top:6px;"><input type="radio" name="lvlSub" value="${k}" /> <strong>${s.name}</strong><div class="muted">${s.desc}</div></label>`
+      ).join('')}
+    </div>` : '';
+
+  const featHtml = isAsi ? `
+    <div style="margin-top:10px;">
+      <strong>Повышение характеристик или черта:</strong>
+      <select id="lvlChoice">
+        <option value="asi_str">+1 к Силе</option>
+        <option value="asi_dex">+1 к Ловкости</option>
+        <option value="asi_con">+1 к Телосложению</option>
+        ${FEATS_DB.map(f => `<option value="feat_${f.id}">Черта: ${f.name} — ${f.desc}</option>`).join('')}
+      </select>
+    </div>` : '';
+
+  openModal(`
+    <h3>Повышение уровня: ${c.level} → ${nextLvl}</h3>
+    <div class="muted">Кость хитов: d${cls?.hd || 8} + ТЕЛ (${fmtMod(mod(c.stats.con))})</div>
+    ${subHtml}
+    ${featHtml}
+    <div class="row" style="margin-top:14px;"><button class="primary" id="confirmLvl">Подтвердить</button></div>
+  `);
+
+  document.getElementById('confirmLvl').onclick = () => {
+    if (needSub) {
+      const picked = document.querySelector('input[name="lvlSub"]:checked');
+      if (!picked) return alert('Сначала выберите подкласс.');
+      c.subclassKey = picked.value;
+      const sub = cls.subclasses[picked.value];
+      c.classFeatures.push({ title: sub.name, desc: sub.desc });
+    }
+    if (isAsi) {
+      const val = document.getElementById('lvlChoice').value;
+      if (val.startsWith('asi_')) {
+        const k = val.replace('asi_', '');
+        c.stats[k] = (c.stats[k] || 10) + 1;
+      } else if (val.startsWith('feat_')) {
+        const fId = val.replace('feat_', '');
+        c.feats = c.feats || [];
+        c.feats.push(fId);
+        const fObj = FEATS_DB.find(x => x.id === fId);
+        if (fObj) c.classFeatures.push({ title: fObj.name, desc: fObj.desc });
       }
-      const name = document.getElementById('cr_name').value.trim() || `${clsName} 1 ур.`;
-      const ch = createEmptyChar(name);
-      ch.className = clsName;
-      ch.race = document.getElementById('cr_race').value.trim();
+    }
+    c.level = nextLvl;
+    const hpGain = Math.max(1, Math.floor((cls?.hd || 8) / 2) + 1 + mod(c.stats.con));
+    const toughBonus = (c.feats || []).includes('tough') ? 2 : 0;
+    c.hpMax += hpGain + toughBonus;
+    c.hpCur = Math.min(c.hpMax, c.hpCur + hpGain + toughBonus);
+    c.classLabel = `${cls?.name || c.classKey}${c.subclassKey ? ' — ' + cls.subclasses[c.subclassKey].name : ''} ${c.level}`;
+    saveState(); renderAll(); modalBackdrop.classList.remove('open');
+  };
+};
 
-      // Apply PHB Background
-      const bgName = document.getElementById('cr_bg').value;
-      const bg = BACKGROUNDS_PHB[bgName];
-      ch.background = bgName;
-      ch.level = 1;
-      ch.hitDieType = `d${cls.hitDie}`;
-      ch.hitDiceTotal = 1; ch.hitDiceSpent = 0;
-      document.querySelectorAll('[data-cr-stat]').forEach(inp => { ch.abilities[inp.dataset.crStat] = parseInt(inp.value || '10', 10); });
-      cls.saves.forEach(s => ch.saveProf[s] = true);
-      ch.initiativeBonus = modOf(ch.abilities.dex);
-      ch.hpMax = Math.max(1, cls.hitDie + modOf(ch.abilities.con));
-      ch.hpCurrent = ch.hpMax;
-      ch.proficiencies = cls.proficiencies;
-      ch.classFeatures = `=== Уровень 1 ===\n${formatFeaturesList(cls.features[1])}`;
+// Theme, Export, Import
+document.getElementById('btnTheme').onclick = () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  saveState(); renderAll();
+};
+document.getElementById('btnExport').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dnd5e-chars.json';
+  a.click();
+};
+document.getElementById('btnImport').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (Array.isArray(parsed.chars)) { state = parsed; saveState(); renderAll(); }
+    } catch { alert('Некорректный JSON'); }
+  };
+  reader.readAsText(file);
+};
 
-      if (bg) {
-        (bg.skills || []).forEach(sk => { if (!ch.skillProf[sk]) ch.skillProf[sk] = 1; });
-        const bgChoiceEl = document.getElementById('cr_bgChoice');
-        const bgChoiceText = bgChoiceEl ? ` (Выбор: ${bgChoiceEl.value})` : '';
-        ch.proficiencies += `\nПредыстория (${bgName}): ${bg.profs}${bgChoiceText}`;
-        ch.classFeatures += `\n• Предыстория (${bgName}): ${bg.feature}`;
-        ch.coins.gp = (ch.coins.gp || 0) + (bg.gp || 0);
-      }
-
-      if (selectedCrSubclass) {
-        ch.subclass = selectedCrSubclass.name;
-        ch.classFeatures += `\n\n=== Подкласс: ${selectedCrSubclass.name} (${selectedCrSubclass.src}) ===\n${selectedCrSubclass.desc}`;
-        if (clsName === 'Чародей' && selectedCrSubclass.name.toLowerCase().includes('дракон')) {
-          ch.hpMax += 1; ch.hpCurrent = ch.hpMax;
-        }
-      }
-      ch.counters = cls.resources(1).map(r => ({ id: uid(), ...r, used: 0 }));
-
-      // Combinatorial Equipment & Starting Weapons (including open pickers)
-      const pb = profBonusOf(1);
-      const equipMode = document.querySelector('input[name="cr_equipMode"]:checked').value;
-      const chosenTexts = [];
-      const chosenWeapons = [];
-      if (equipMode === 'pack') {
-        (cls.equipGroups || []).forEach((g, gi) => {
-          const pickedIdx = parseInt(document.querySelector(`input[name="cr_grp_${gi}"]:checked`)?.value || '0', 10);
-          const picked = g.fixed ? g : g.options[pickedIdx];
-          if (!picked) return;
-          if (picked.text) chosenTexts.push(picked.text);
-          if (picked.items) chosenTexts.push(picked.items);
-          if (picked.armor) {
-            ch.armor.name = picked.armor.name;
-            ch.armor.type = picked.armor.type;
-            ch.armor.baseAC = picked.armor.baseAC;
-            if (picked.armor.shield) ch.armor.hasShield = true;
-          }
-          if (picked.shieldOverride) ch.armor.hasShield = true;
-          if (picked.weaponPicker) {
-            const list = picked.weaponPicker === 'martial' ? MARTIAL_WEAPONS : SIMPLE_WEAPONS;
-            const wSel = document.getElementById(`cr_wpick_${gi}_${pickedIdx}`);
-            const chosenW = list[parseInt(wSel?.value || '0', 10)];
-            if (chosenW) { chosenWeapons.push(chosenW); chosenTexts.push(`Выбранное оружие: ${chosenW.name}`); }
-          } else if (picked.weapons) {
-            picked.weapons.forEach(w => chosenWeapons.push(w));
-          }
-        });
-        if (bg?.equip) chosenTexts.push(`Предыстория: ${bg.equip}`);
-        ch.equipment = chosenTexts.join('\n');
-        ch.attacks = chosenWeapons.map(w => {
-          const statMod = modOf(ch.abilities[w.stat || 'str']);
-          const hitBonus = statMod + pb;
-          return {
-            id: uid(),
-            name: w.name,
-            bonus: fmtMod(hitBonus),
-            damage: `${w.dice}${statMod ? (statMod > 0 ? `+${statMod}` : `${statMod}`) : ''} ${w.dmgType}`,
-            versatileDamage: w.versatileDice ? `${w.versatileDice}${statMod ? (statMod > 0 ? `+${statMod}` : `${statMod}`) : ''} ${w.dmgType}` : '',
-            grip: '1h',
-            props: w.props || '',
-            notes: w.notes || '',
-            expanded: false
-          };
-        });
-      } else {
-        ch.coins.gp = (ch.coins.gp || 0) + cls.startGold;
-        ch.equipment = '(Взято стартовое золото — добавьте оружие и броню вручную)' + (bg?.equip ? `\nПредыстория: ${bg.equip}` : '');
-      }
-
-      applyCasterSlots(ch, cls, 1);
-
-      state.characters.push(ch);
-      state.activeCharId = ch.id;
-      saveState();
-      document.getElementById('creatorModal').classList.add('hidden');
-      renderAll();
-      showToast('Персонаж создан!', `${ch.name} — ${clsName} 1 уровня (${bgName}) готов к игре.`);
-    });
-<!-- ... existing code ... -->
-      // Subclass picker (mandatory if needed)
-      const subSec = document.getElementById('lu_subclassSection');
-      const subGrid = document.getElementById('lu_subclassGrid');
-      const needSub = !!(cls && !ch.subclass && nextLvl >= cls.subclassLevel);
-      const updateLuBtn = () => {
-        const ok = !needSub || !!selectedSubclassInModal;
-        document.getElementById('btnLuConfirm').disabled = !ok;
-        const warn = document.getElementById('lu_subclassWarn');
-        if (warn) warn.classList.toggle('hidden', ok);
-      };
-      if (needSub) {
-        subSec.classList.remove('hidden');
-        subGrid.innerHTML = cls.subclasses.map((sc, i) => `
-          <button type="button" data-sc-idx="${i}" class="sc-card text-left rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 hover:border-amber-500 transition space-y-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="font-bold text-xs">${escapeHtml(sc.name)}</span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-obsidian-700 font-semibold">${sc.src}</span>
-            </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">${escapeHtml(sc.desc)}</div>
-          </button>
-        `).join('');
-        subGrid.querySelectorAll('.sc-card').forEach(btn => {
-          btn.addEventListener('click', () => {
-            selectedSubclassInModal = cls.subclasses[parseInt(btn.dataset.scIdx, 10)];
-            subGrid.querySelectorAll('.sc-card').forEach(b => b.classList.remove('border-amber-500', 'ring-2', 'ring-amber-500/50'));
-            btn.classList.add('border-amber-500', 'ring-2', 'ring-amber-500/50');
-            updateLuBtn();
-          });
-        });
-      } else {
-        subSec.classList.add('hidden');
-      }
-      updateLuBtn();
-<!-- ... existing code ... -->
-    document.getElementById('btnLuConfirm').addEventListener('click', () => {
-      const ch = curChar();
-      const cls = CLASSES_DATA[ch.className];
-      const nextLvl = ch.level + 1;
-      if (cls && !ch.subclass && nextLvl >= cls.subclassLevel && !selectedSubclassInModal) {
-        showToast('Выберите подкласс', 'Необходимо выбрать подкласс для повышения уровня.', 'error');
-        return;
-      }
-      const die = cls ? cls.hitDie : parseInt((ch.hitDieType || 'd8').slice(1), 10);
-      const conMod = modOf(ch.abilities.con);
-      const hpMode = document.querySelector('input[name="lu_hpMode"]:checked').value;
-
-      let gain = hpMode === 'avg' ? Math.max(1, (Math.floor(die / 2) + 1) + conMod) : Math.max(1, rollDie(die) + conMod);
-      if (!Array.isArray(ch.feats)) ch.feats = [];
-      // Tough feat grants +2 max HP on every subsequent level-up
-      if (ch.feats.some(n => n.includes('Живучий'))) gain += 2;
-
-      ch.level = nextLvl;
-      ch.hitDiceTotal = nextLvl;
-      ch.hpMax = (ch.hpMax || 0) + gain;
-      ch.hpCurrent = (ch.hpCurrent || 0) + gain;
-
-      if (cls) {
-        const featsArr = cls.features[nextLvl];
-        if (featsArr) ch.classFeatures = (ch.classFeatures ? ch.classFeatures + '\n\n' : '') + `=== Уровень ${nextLvl} ===\n${formatFeaturesList(featsArr)}`;
-        if (selectedSubclassInModal) {
-          ch.subclass = selectedSubclassInModal.name;
-          ch.classFeatures += `\n\n=== Подкласс: ${selectedSubclassInModal.name} (${selectedSubclassInModal.src}) ===\n${selectedSubclassInModal.desc}`;
-        }
-        cls.resources(nextLvl).forEach(res => {
-          const ex = ch.counters.find(c => c.name === res.name);
-          if (ex) { ex.max = res.max; ex.rest = res.rest; }
-          else ch.counters.push({ id: uid(), ...res, used: 0 });
-        });
-        applyCasterSlots(ch, cls, nextLvl);
-      }
-
-      // Monk Martial Arts die scaling in Attacks & Spells
-      if (ch.className === 'Монах') {
-        const newDie = monkMartialArtsDie(nextLvl);
-        ch.attacks.forEach(a => {
-          if (a.name.toLowerCase().includes('безоруж')) {
-            const mod = modOf(ch.abilities.dex);
-            a.damage = `${newDie}${mod ? (mod > 0 ? `+${mod}` : `${mod}`) : ''} дробящий`;
-            a.props = `Боевые искусства (${newDie})`;
-          }
-        });
-      }
-
-      // Apply ASI / Feat with mechanical effects
-      const asiSec = document.getElementById('lu_asiSection');
-      if (!asiSec.classList.contains('hidden')) {
-        const m = document.querySelector('input[name="lu_asiMode"]:checked').value;
-        if (m === 'asi') {
-          const k1 = asi1.value;
-          const k2 = asi2.value;
-          if (k1) ch.abilities[k1] = Math.min(20, (ch.abilities[k1] || 10) + 1);
-          if (k2 && k2 !== 'none') ch.abilities[k2] = Math.min(20, (ch.abilities[k2] || 10) + 1);
-          else ch.abilities[k1] = Math.min(20, (ch.abilities[k1] || 10) + 1);
-        } else {
-          const f = FEATS_DATA[parseInt(featSelect.value || '0', 10)];
-          if (f) {
-            ch.feats.push(f.name);
-            ch.classFeatures += `\n• Черта (${f.src}): ${f.name} — ${f.desc}`;
-            if (f.name.includes('Живучий')) {
-              const toughBonus = nextLvl * 2;
-              ch.hpMax += toughBonus; ch.hpCurrent += toughBonus;
-              showToast('Черта «Живучий»', `Максимум хитов увеличен на +${toughBonus}!`);
-            } else if (f.name.includes('Бдительный')) {
-              ch.initiativeBonus = (Number(ch.initiativeBonus) || 0) + 5;
-              showToast('Черта «Бдительный»', 'Инициатива увеличена на +5!');
-            } else if (f.name.includes('Подвижный')) {
-              const spd = parseInt(String(ch.speed).replace(/\D/g, ''), 10) || 30;
-              ch.speed = `${spd + 10} фт.`;
-              showToast('Черта «Подвижный»', `Скорость увеличена до ${ch.speed}!`);
-            }
-          }
-        }
-      }
-
-      saveState();
-      document.getElementById('levelUpModal').classList.add('hidden');
-      renderAll();
-      showToast(`Уровень ${nextLvl}!`, `Макс. ХП увеличено на +${gain}.`);
-    });
-<!-- ... existing code ... -->
+renderAll();
+</script>
+</body>
+</html>
