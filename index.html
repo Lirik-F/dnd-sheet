@@ -1487,7 +1487,7 @@
         saveProf: { str: false, dex: false, con: false, int: false, wis: false, cha: false },
         skillProf: {},
         armor: { name: '', type: 'none', baseAC: 10, hasShield: false, extraSources: [] },
-        initiativeBonus: 0,
+        initiativeBonus: ch.abilities.dex,
         speed: '30 фт.',
         hpMax: 10,
         hpCurrent: 10,
@@ -2362,7 +2362,7 @@
     // Initiative & Hit Dice
     document.getElementById('btnRollInit').addEventListener('click', () => {
       const ch = curChar();
-      rollD20Check('Инициатива', modOf(ch.abilities.dex) + (ch.initiativeBonus || 0));
+      rollD20Check('Инициатива', modOf(ch.abilities.dex));
     });
     document.getElementById('btnSpendHitDie').addEventListener('click', () => {
       const ch = curChar();
