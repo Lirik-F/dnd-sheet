@@ -40,7 +40,7 @@
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 163, 70, 0.65); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--ui-accent, rgba(212, 163, 70, 0.65)); }
 
     textarea.resizable-box {
       resize: vertical;
@@ -63,6 +63,27 @@
     .fantasy-border {
       box-shadow: 0 4px 24px -8px rgba(0, 0, 0, 0.45);
     }
+
+    /* Компактный выбор цвета для каждого счётчика */
+    input[type="color"].counter-color-picker {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      padding: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      overflow: hidden;
+      cursor: pointer;
+      background: transparent;
+    }
+    input[type="color"].counter-color-picker::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"].counter-color-picker::-webkit-color-swatch {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 9999px;
+    }
   </style>
   <!-- Динамические пользовательские цвета -->
   <style id="dynamic-theme-colors"></style>
@@ -75,7 +96,7 @@
       <!-- Brand + Character Switcher -->
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-red-700 flex items-center justify-center shadow text-white font-serif font-bold text-sm">
+          <div class="w-8 h-8 rounded-lg ui-brand-badge flex items-center justify-center shadow text-white font-serif font-bold text-sm">
             d20
           </div>
           <span class="font-serif font-bold tracking-wide text-sm sm:text-base hidden sm:inline dark:text-gold-400">
@@ -85,7 +106,7 @@
 
         <select id="characterSelect" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-800 px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold-500 max-w-[170px] sm:max-w-[220px]"></select>
 
-        <button id="btnOpenCreator" class="rounded-lg bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-obsidian-950 font-semibold text-xs sm:text-sm px-3 py-1.5 shadow transition flex items-center gap-1.5">
+        <button id="btnOpenCreator" class="rounded-lg ui-accent-btn font-semibold text-xs sm:text-sm px-3 py-1.5 shadow transition flex items-center gap-1.5">
           <span>+ Новый</span>
         </button>
 
@@ -142,7 +163,7 @@
       <div class="flex items-center gap-1.5 text-xs">
         <span class="text-slate-500 dark:text-slate-400 hidden sm:inline">Режим броска:</span>
         <div class="inline-flex rounded-lg border border-slate-300 dark:border-obsidian-700 overflow-hidden bg-white dark:bg-obsidian-850">
-          <button data-rollmode="normal" class="rollmode-btn px-2.5 py-1 font-medium bg-amber-500 text-obsidian-950">Обычный</button>
+          <button data-rollmode="normal" class="rollmode-btn px-2.5 py-1 font-medium ui-accent-btn">Обычный</button>
           <button data-rollmode="adv" class="rollmode-btn px-2.5 py-1 font-medium hover:bg-slate-100 dark:hover:bg-obsidian-700">Преимущ.</button>
           <button data-rollmode="dis" class="rollmode-btn px-2.5 py-1 font-medium hover:bg-slate-100 dark:hover:bg-obsidian-700">Помеха</button>
         </div>
@@ -158,7 +179,7 @@
       <div class="flex flex-col md:flex-row gap-4 items-start">
         <!-- Portrait Block -->
         <div class="flex flex-col items-center gap-2 w-full md:w-36 shrink-0">
-          <div class="relative w-28 h-28 md:w-36 md:h-36 rounded-2xl overflow-hidden border-2 border-amber-500/50 bg-slate-200 dark:bg-obsidian-800 flex items-center justify-center">
+          <div class="relative w-28 h-28 md:w-36 md:h-36 rounded-2xl overflow-hidden border-2 ui-accent-border bg-slate-200 dark:bg-obsidian-800 flex items-center justify-center">
             <img id="portraitImg" alt="Портрет персонажа" class="w-full h-full object-cover hidden" />
             <div id="portraitPlaceholder" class="text-center p-2 text-slate-500 dark:text-slate-400 text-xs">
               <div class="text-2xl mb-1">🧙</div>
@@ -201,7 +222,7 @@
               </div>
               <div>
                 <label class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-0.5">Бонус маст.</label>
-                <div id="profBonusDisplay" class="w-full rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-gold-400 px-2.5 py-1.5 text-sm font-bold text-center">
+                <div id="profBonusDisplay" class="w-full rounded-xl border ui-accent-soft px-2.5 py-1.5 text-sm font-bold text-center">
                   +2
                 </div>
               </div>
@@ -234,8 +255,8 @@
               <label class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Опыт</label>
               <input id="f_xp" type="number" min="0" class="w-24 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
             </div>
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1 rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 hover:border-amber-500 transition">
-              <input id="f_inspiration" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1 rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 hover:border-gold-500 transition">
+              <input id="f_inspiration" type="checkbox" class="w-4 h-4 rounded" />
               <span class="text-xs font-semibold">Вдохновение</span>
             </label>
             <div class="flex items-center gap-2 ml-auto text-xs">
@@ -274,17 +295,17 @@
               <div class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2.5 text-center">
                 <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Иниц.</div>
                 <div class="flex items-center justify-center gap-1 mt-1">
-                  <input id="f_initiative" type="number" class="w-10 bg-transparent text-2xl font-bold text-center focus:outline-none focus:text-amber-500" />
-                  <button id="btnRollInit" title="Бросить инициативу" class="text-xs px-1.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-600 dark:text-gold-400">🎲</button>
+                  <input id="f_initiative" type="number" class="w-10 bg-transparent text-2xl font-bold text-center focus:outline-none focus:text-gold-400" />
+                  <button id="btnRollInit" title="Бросить инициативу" class="text-xs px-1.5 py-1 rounded-lg ui-accent-soft">🎲</button>
                 </div>
               </div>
               <div class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2.5 text-center">
                 <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Скорость</div>
-                <input id="f_speed" type="text" class="w-full mt-1 bg-transparent text-lg font-bold text-center focus:outline-none focus:text-amber-500" />
+                <input id="f_speed" type="text" class="w-full mt-1 bg-transparent text-lg font-bold text-center focus:outline-none focus:text-gold-400" />
               </div>
             </div>
 
-            <!-- COMBINED HP CARD (Temp Left, Current Right, Max Top + Damage/Heal) -->
+            <!-- COMBINED HP CARD -->
             <div class="md:col-span-7 fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 flex flex-col justify-between gap-2">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-obsidian-700 pb-1.5">
                 <span class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Здоровье (Хиты)</span>
@@ -294,7 +315,6 @@
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2.5 items-center">
-                <!-- Temp HP (Left) -->
                 <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-2 text-center">
                   <div class="text-[10px] uppercase tracking-wider text-sky-600 dark:text-sky-400 font-semibold">Временные</div>
                   <div class="flex items-center justify-center gap-1 mt-1">
@@ -303,7 +323,6 @@
                     <button data-hp="temp" data-delta="1" class="hp-step w-6 h-6 rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-sky-500/30 font-bold text-sm">+</button>
                   </div>
                 </div>
-                <!-- Current HP (Right) -->
                 <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2 text-center">
                   <div class="text-[10px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">Текущие</div>
                   <div class="flex items-center justify-center gap-1 mt-1">
@@ -313,7 +332,6 @@
                   </div>
                 </div>
               </div>
-              <!-- Damage / Heal Control Bar -->
               <div class="flex items-center gap-1.5 pt-1 border-t border-slate-200 dark:border-obsidian-700">
                 <input id="dmgHealAmount" type="number" min="1" placeholder="Кол-во" class="flex-1 min-w-[70px] rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-gold-500" />
                 <button id="btnApplyDamage" class="rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold px-2.5 py-1 transition">
@@ -331,7 +349,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-xs uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">Броня и защита (авторасчёт КД)</h2>
               <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
-                <input id="f_hasShield" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
+                <input id="f_hasShield" type="checkbox" class="w-4 h-4 rounded" />
                 <span class="font-semibold">Щит (+2 КД)</span>
               </label>
             </div>
@@ -359,7 +377,6 @@
 
           <!-- HIT DICE & DEATH SAVES -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <!-- Hit Dice (RTL spend) -->
             <div class="md:col-span-7 fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Кости хитов (расход справа налево)</span>
@@ -376,13 +393,12 @@
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div id="hitDicePips" class="flex flex-wrap gap-1.5 items-center"></div>
-                <button id="btnSpendHitDie" class="rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-700 dark:text-gold-400 border border-amber-500/40 text-xs font-semibold px-2.5 py-1 transition">
+                <button id="btnSpendHitDie" class="rounded-lg ui-accent-soft border text-xs font-semibold px-2.5 py-1 transition">
                   🎲 Бросить и потратить
                 </button>
               </div>
             </div>
 
-            <!-- Death Saves -->
             <div class="md:col-span-5 fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 flex flex-col justify-center gap-2">
               <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Спасброски от смерти</div>
               <div class="flex items-center justify-between text-xs">
@@ -400,7 +416,7 @@
           <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-xs uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">Атаки и заклинания</h2>
-              <button id="btnAddAttack" class="text-xs rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-700 dark:text-gold-400 border border-amber-500/40 px-2.5 py-1 font-semibold transition">
+              <button id="btnAddAttack" class="text-xs rounded-lg ui-accent-soft border px-2.5 py-1 font-semibold transition">
                 + Добавить строку
               </button>
             </div>
@@ -418,7 +434,7 @@
           <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-xs uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">Счётчики ресурсов (Ярость, Ци и др.)</h2>
-              <button id="btnAddCounter" class="text-xs rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-700 dark:text-gold-400 border border-amber-500/40 px-2.5 py-1 font-semibold transition">
+              <button id="btnAddCounter" class="text-xs rounded-lg ui-accent-soft border px-2.5 py-1 font-semibold transition">
                 + Добавить счётчик
               </button>
             </div>
@@ -457,7 +473,7 @@
             </div>
           </div>
 
-          <!-- EQUIPMENT, COINS & PROFICIENCIES (Без ЭМ) -->
+          <!-- EQUIPMENT, COINS & PROFICIENCIES -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2.5">
               <div class="text-[10px] uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">Снаряжение и монеты</div>
@@ -492,7 +508,7 @@
           <section class="space-y-2.5">
             <div class="flex items-center justify-between">
               <h2 class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">Пользовательские блоки</h2>
-              <button id="btnAddCustomBlock" class="text-xs rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-700 dark:text-gold-400 border border-amber-500/40 px-2.5 py-1 font-semibold transition">
+              <button id="btnAddCustomBlock" class="text-xs rounded-lg ui-accent-soft border px-2.5 py-1 font-semibold transition">
                 + Добавить свой блок
               </button>
             </div>
@@ -518,7 +534,7 @@
       <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-serif font-bold text-amber-600 dark:text-gold-400">Список заклинаний</h2>
-          <button id="btnAddSpell" class="text-xs rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-700 dark:text-gold-400 border border-amber-500/40 px-3 py-1.5 font-semibold transition">
+          <button id="btnAddSpell" class="text-xs rounded-lg ui-accent-soft border px-3 py-1.5 font-semibold transition">
             + Добавить заклинание
           </button>
         </div>
@@ -580,7 +596,7 @@
         <label class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Формула (напр. d8+2d6+4)</label>
         <div class="flex gap-1.5">
           <input id="dtFormula" type="text" placeholder="d8+2d6+3" class="flex-1 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-gold-500" />
-          <button id="btnRollFormula" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-obsidian-950 font-bold text-xs shadow transition shrink-0">
+          <button id="btnRollFormula" class="px-3 py-1.5 rounded-lg ui-accent-btn font-bold text-xs shadow transition shrink-0">
             Кинуть
           </button>
         </div>
@@ -634,7 +650,7 @@
         <h2 class="font-serif font-bold text-base text-amber-600 dark:text-gold-400">Редактор цветов темы</h2>
         <button data-close="colorsModal" class="text-slate-400 hover:text-white px-2 py-1">✕</button>
       </div>
-      <div class="space-y-3 text-sm">
+      <div class="space-y-2.5 text-sm">
         <label class="flex items-center justify-between gap-3">
           <span>Главный акцентный цвет</span>
           <input id="col_accent" type="color" value="#e8c170" class="w-10 h-8 rounded cursor-pointer border border-slate-300 dark:border-obsidian-700 bg-transparent" />
@@ -644,13 +660,25 @@
           <input id="col_check" type="color" value="#d4a346" class="w-10 h-8 rounded cursor-pointer border border-slate-300 dark:border-obsidian-700 bg-transparent" />
         </label>
         <label class="flex items-center justify-between gap-3">
-          <span>Цвет шкал и ячеек</span>
-          <input id="col_pip" type="color" value="#10b981" class="w-10 h-8 rounded cursor-pointer border border-slate-300 dark:border-obsidian-700 bg-transparent" />
-        </label>
-        <label class="flex items-center justify-between gap-3">
           <span>Цвет рамок блоков</span>
           <input id="col_border" type="color" value="#2c3449" class="w-10 h-8 rounded cursor-pointer border border-slate-300 dark:border-obsidian-700 bg-transparent" />
         </label>
+        <hr class="border-slate-200 dark:border-obsidian-700" />
+        <label class="flex items-center justify-between gap-3">
+          <span>Цвет костей хитов</span>
+          <input id="col_hitDie" type="color" value="#f59e0b" class="w-10 h-8 rounded cursor-pointer border border-slate-300 dark:border-obsidian-700 bg-transparent" />
+        </label>
+        <label class="flex items-center justify-between gap-3">
+          <span>Цвет ячеек заклинаний</span>
+          <input id="col_spellSlot" type="color" value="#8b5cf6" class="w-10 h-8 rounded cursor-pointer border border-slate-300 dark:border-obsidian-700 bg-transparent" />
+        </label>
+        <label class="flex items-center justify-between gap-3">
+          <span>Цвет счётчиков (по умолч.)</span>
+          <input id="col_pip" type="color" value="#6366f1" class="w-10 h-8 rounded cursor-pointer border border-slate-300 dark:border-obsidian-700 bg-transparent" />
+        </label>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400">
+          💡 Каждый отдельный счётчик ресурсов можно перекрасить прямо в его карточке, нажав на цветной кружок рядом с названием.
+        </div>
       </div>
       <div class="flex flex-wrap gap-1.5 pt-1">
         <button type="button" data-preset="gold" class="px-2.5 py-1 rounded-lg text-xs border border-amber-500/40 bg-amber-500/10">Золотой</button>
@@ -660,7 +688,7 @@
       </div>
       <div class="flex justify-between gap-2 pt-2 border-t border-slate-200 dark:border-obsidian-700">
         <button id="btnColorsReset" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-obsidian-700 text-xs">Сбросить</button>
-        <button id="btnColorsSave" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-obsidian-950 font-bold text-xs">Применить</button>
+        <button id="btnColorsSave" class="px-4 py-1.5 rounded-lg ui-accent-btn font-bold text-xs">Применить</button>
       </div>
     </div>
   </div>
@@ -701,7 +729,7 @@
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="cr_statsGrid"></div>
       </div>
 
-      <!-- Level 1 Subclass Selection (for Cleric, Sorcerer, Warlock) -->
+      <!-- Level 1 Subclass Selection -->
       <div id="cr_subclassSection" class="hidden space-y-2 border-t border-slate-200 dark:border-obsidian-700 pt-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-gold-400">
@@ -717,23 +745,23 @@
         <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Стартовое снаряжение (комбинаторный выбор)</label>
         <div class="flex flex-wrap gap-3 text-sm">
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="cr_equipMode" value="pack" checked class="accent-amber-500" />
+            <input type="radio" name="cr_equipMode" value="pack" checked />
             <span>Выбрать из групп снаряжения</span>
           </label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="cr_equipMode" value="gold" class="accent-amber-500" />
+            <input type="radio" name="cr_equipMode" value="gold" />
             <span>Взять стартовое золото</span>
           </label>
         </div>
         <div id="cr_packBox" class="space-y-2.5"></div>
-        <div id="cr_goldBox" class="hidden text-xs p-3 rounded-xl bg-amber-500/10 border border-amber-500/30"></div>
+        <div id="cr_goldBox" class="hidden text-xs p-3 rounded-xl ui-accent-soft border"></div>
       </div>
 
       <div id="cr_preview" class="text-xs p-3 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 space-y-1"></div>
 
       <div class="flex justify-end gap-2 pt-2">
         <button data-close="creatorModal" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-obsidian-700 text-sm">Отмена</button>
-        <button id="btnCrSubmit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-obsidian-950 font-bold text-sm shadow disabled:opacity-40 disabled:cursor-not-allowed">
+        <button id="btnCrSubmit" class="px-5 py-2 rounded-xl ui-accent-btn font-bold text-sm shadow disabled:opacity-40 disabled:cursor-not-allowed">
           Создать лист персонажа
         </button>
       </div>
@@ -763,7 +791,7 @@
           </div>
         </div>
 
-        <div id="lu_featuresBox" class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm space-y-1"></div>
+        <div id="lu_featuresBox" class="p-3 rounded-xl ui-accent-soft border text-sm space-y-1"></div>
 
         <!-- Subclass Picker -->
         <div id="lu_subclassSection" class="hidden space-y-2 border-t border-slate-200 dark:border-obsidian-700 pt-3">
@@ -818,7 +846,7 @@
       <input id="pm_input" type="text" class="w-full rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
       <div class="flex justify-end gap-2">
         <button data-close="promptModal" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-obsidian-700 text-xs">Отмена</button>
-        <button id="pm_ok" class="px-4 py-1.5 rounded-lg bg-amber-500 text-obsidian-950 font-bold text-xs">OK</button>
+        <button id="pm_ok" class="px-4 py-1.5 rounded-lg ui-accent-btn font-bold text-xs">OK</button>
       </div>
     </div>
   </div>
@@ -913,6 +941,58 @@
     });
     const A = (name, type, baseAC, shield = false) => ({ name, type, baseAC, shield });
 
+    // Справочники для выбора «любое простое / воинское оружие» и «музыкальный инструмент»
+    const SIMPLE_WEAPONS = [
+      W('Боевой посох', '1d6', 'дробящий', 'str', 'Универсальное', '1d8'),
+      W('Булава', '1d6', 'дробящий', 'str'),
+      W('Дротик', '1d4', 'колющий', 'dex', 'Фехтовальное, метательное (20/60)'),
+      W('Дубинка', '1d4', 'дробящий', 'str', 'Лёгкое'),
+      W('Кинжал', '1d4', 'колющий', 'dex', 'Фехтовальное, лёгкое, метат. (20/60)'),
+      W('Копьё', '1d6', 'колющий', 'str', 'Универсальное, метат. (20/60)', '1d8'),
+      W('Короткий лук', '1d6', 'колющий', 'dex', 'Боеприпасы (80/320), двуручное'),
+      W('Лёгкий арбалет', '1d8', 'колющий', 'dex', 'Боеприпасы (80/320), перезарядка, двуручное'),
+      W('Лёгкий молот', '1d4', 'дробящий', 'str', 'Лёгкое, метательное (20/60)'),
+      W('Метательное копьё', '1d6', 'колющий', 'str', 'Метательное (30/120)'),
+      W('Палица', '1d8', 'дробящий', 'str', 'Двуручное'),
+      W('Праща', '1d4', 'дробящий', 'dex', 'Боеприпасы (30/120)'),
+      W('Ручной топор', '1d6', 'рубящий', 'str', 'Лёгкое, метательное (20/60)'),
+      W('Серп', '1d4', 'рубящий', 'str', 'Лёгкое')
+    ];
+
+    const MARTIAL_WEAPONS = [
+      W('Алебарда', '1d10', 'рубящий', 'str', 'Тяжёлое, досягаемость, двуручное'),
+      W('Боевая кирка', '1d8', 'колющий', 'str'),
+      W('Боевой молот', '1d8', 'дробящий', 'str', 'Универсальное', '1d10'),
+      W('Боевой топор', '1d8', 'рубящий', 'str', 'Универсальное', '1d10'),
+      W('Глефа', '1d10', 'рубящий', 'str', 'Тяжёлое, досягаемость, двуручное'),
+      W('Двуручный меч', '2d6', 'рубящий', 'str', 'Тяжёлое, двуручное'),
+      W('Длинный лук', '1d8', 'колющий', 'dex', 'Боеприпасы (150/600), тяжёлое, двуручное'),
+      W('Длинный меч', '1d8', 'рубящий', 'str', 'Универсальное', '1d10'),
+      W('Духовая трубка', '1', 'колющий', 'dex', 'Боеприпасы (25/100), перезарядка'),
+      W('Кавалерийское копьё', '1d12', 'колющий', 'str', 'Досягаемость, особое'),
+      W('Кнут', '1d4', 'рубящий', 'dex', 'Фехтовальное, досягаемость'),
+      W('Короткий меч', '1d6', 'колющий', 'dex', 'Фехтовальное, лёгкое'),
+      W('Молот (двуручный)', '2d6', 'дробящий', 'str', 'Тяжёлое, двуручное'),
+      W('Моргенштерн', '1d8', 'колющий', 'str'),
+      W('Пика', '1d10', 'колющий', 'str', 'Тяжёлое, досягаемость, двуручное'),
+      W('Рапира', '1d8', 'колющий', 'dex', 'Фехтовальное'),
+      W('Ручной арбалет', '1d6', 'колющий', 'dex', 'Боеприпасы (30/120), лёгкое, перезарядка'),
+      W('Секира', '1d12', 'рубящий', 'str', 'Тяжёлое, двуручное'),
+      W('Скимитар', '1d6', 'рубящий', 'dex', 'Фехтовальное, лёгкое'),
+      W('Трезубец', '1d6', 'колющий', 'str', 'Универсальное, метат. (20/60)', '1d8'),
+      W('Тяжёлый арбалет', '1d10', 'колющий', 'dex', 'Боеприпасы (100/400), тяжёлое, перезарядка, двуручное'),
+      W('Цеп', '1d8', 'дробящий', 'str'),
+      W('Ятаган', '1d6', 'рубящий', 'dex', 'Фехтовальное, лёгкое')
+    ];
+
+    const MARTIAL_MELEE_WEAPONS = MARTIAL_WEAPONS.filter(w => !w.props.includes('Боеприпасы'));
+    const SIMPLE_MELEE_WEAPONS = SIMPLE_WEAPONS.filter(w => !w.props.includes('Боеприпасы'));
+
+    const MUSICAL_INSTRUMENTS = [
+      'Барабан', 'Виола', 'Волынка', 'Лю́тня', 'Лира',
+      'Рожок', 'Свирель', 'Флейта', 'Цимбалы', 'Шарманка'
+    ];
+
     const CLASSES_DATA = {
       'Варвар': {
         hitDie: 12, saves: ['str', 'con'], caster: null, subclassLevel: 3, asiLevels: [4,8,12,16,19], startGold: 50,
@@ -920,11 +1000,11 @@
         equipGroups: [
           { label: 'Основное оружие', options: [
             { text: 'Секира (1d12 рубящий)', weapons: [W('Секира', '1d12', 'рубящий', 'str', 'Двуручное, тяжёлое')] },
-            { text: 'Двуручный меч (2d6 рубящий)', weapons: [W('Двуручный меч', '2d6', 'рубящий', 'str', 'Двуручное, тяжёлое')] }
+            { text: 'Любое воинское рукопашное оружие', pickType: 'martial_melee', pickCount: 1 }
           ]},
           { label: 'Дополнительное оружие', options: [
             { text: 'Два ручных топора', weapons: [W('Ручной топор', '1d6', 'рубящий', 'str', 'Лёгкое, метат. (20/60)')] },
-            { text: 'Боевой топор (универсальное 1d8/1d10)', weapons: [W('Боевой топор', '1d8', 'рубящий', 'str', 'Универсальное', '1d10')] }
+            { text: 'Любое простое оружие', pickType: 'simple', pickCount: 1 }
           ]},
           { label: 'Стандартный набор', fixed: true, text: 'Набор путешественника + 4 метательных копья', weapons: [W('Метательное копьё', '1d6', 'колющий', 'str', 'Метательное (30/120)')] }
         ],
@@ -958,13 +1038,18 @@
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Рапира (1d8 колющий, фехтовальное)', weapons: [W('Рапира', '1d8', 'колющий', 'dex', 'Фехтовальное')] },
-            { text: 'Длинный меч (1d8/1d10 рубящий, универс.)', weapons: [W('Длинный меч', '1d8', 'рубящий', 'str', 'Универсальное', '1d10')] }
+            { text: 'Длинный меч (1d8/1d10 рубящий, универс.)', weapons: [W('Длинный меч', '1d8', 'рубящий', 'str', 'Универсальное', '1d10')] },
+            { text: 'Любое простое оружие', pickType: 'simple', pickCount: 1 }
           ]},
           { label: 'Набор', options: [
             { text: 'Набор дипломата', items: 'Набор дипломата' },
             { text: 'Набор артиста', items: 'Набор артиста' }
           ]},
-          { label: 'База класса', fixed: true, text: 'Кожаный доспех (КД 11) + кинжал + лютня', armor: A('Кожаный доспех', 'light', 11), weapons: [W('Кинжал', '1d4', 'колющий', 'dex', 'Фехтовальное, лёгкое, метат. (20/60)')] }
+          { label: 'Музыкальный инструмент', options: [
+            { text: 'Лютня', items: 'Лютня' },
+            { text: 'Любой другой музыкальный инструмент', pickType: 'instrument', pickCount: 1 }
+          ]},
+          { label: 'База класса', fixed: true, text: 'Кожаный доспех (КД 11) + кинжал', armor: A('Кожаный доспех', 'light', 11), weapons: [W('Кинжал', '1d4', 'колющий', 'dex', 'Фехтовальное, лёгкое, метат. (20/60)')] }
         ],
         features: {
           1: [
@@ -1001,7 +1086,7 @@
           ]},
           { label: 'Доп. оружие', options: [
             { text: 'Лёгкий арбалет и 20 болтов', weapons: [W('Лёгкий арбалет', '1d8', 'колющий', 'dex', 'Боеприпасы (80/320), двуручное')] },
-            { text: 'Копьё (1d6/1d8 колющий, универс.)', weapons: [W('Копьё', '1d6', 'колющий', 'str', 'Универсальное, метат. (20/60)', '1d8')] }
+            { text: 'Любое простое оружие', pickType: 'simple', pickCount: 1 }
           ]},
           { label: 'База класса', fixed: true, text: 'Щит (+2 КД) + священный символ + набор священника' }
         ],
@@ -1030,11 +1115,15 @@
         hitDie: 8, saves: ['int', 'wis'], caster: 'full', subclassLevel: 2, asiLevels: [4,8,12,16,19], startGold: 50,
         proficiencies: 'Неметаллические лёгкие/средние доспехи и щиты, дубинки, кинжалы, посохи, скимитары, серпы, копья.',
         equipGroups: [
+          { label: 'Щит или оружие', options: [
+            { text: 'Деревянный щит (+2 КД)', shieldOverride: true },
+            { text: 'Любое простое оружие', pickType: 'simple', pickCount: 1 }
+          ]},
           { label: 'Оружие', options: [
             { text: 'Скимитар (1d6 рубящий, фехт.)', weapons: [W('Скимитар', '1d6', 'рубящий', 'dex', 'Фехтовальное, лёгкое')] },
-            { text: 'Боевой посох (1d6/1d8 дробящий, универс.)', weapons: [W('Боевой посох', '1d6', 'дробящий', 'str', 'Универсальное', '1d8')] }
+            { text: 'Любое простое рукопашное оружие', pickType: 'simple_melee', pickCount: 1 }
           ]},
-          { label: 'База класса', fixed: true, text: 'Кожаный доспех (КД 11) + деревянный щит (+2 КД) + набор исследователя', armor: A('Кожаный доспех', 'light', 11, true) }
+          { label: 'База класса', fixed: true, text: 'Кожаный доспех (КД 11) + набор исследователя + друидическая фокусировка', armor: A('Кожаный доспех', 'light', 11, false) }
         ],
         features: {
           1: [{ name: 'Друидический язык и Заклинания', desc: 'Секретный язык друидов и подготовка заклинаний (МДР).' }],
@@ -1056,12 +1145,15 @@
         equipGroups: [
           { label: 'Доспех', options: [
             { text: 'Кольчуга (тяжёлый, КД 16)', armor: A('Кольчуга', 'heavy', 16, false) },
-            { text: 'Кожаный доспех (лёгкий, КД 11) + длинный лук', armor: A('Кожаный доспех', 'light', 11, false), weapons: [W('Длинный лук', '1d8', 'колющий', 'dex', 'Боеприпасы (150/600), двуручное')] }
+            { text: 'Кожаный доспех (лёгкий, КД 11) + длинный лук и 20 стрел', armor: A('Кожаный доспех', 'light', 11, false), weapons: [W('Длинный лук', '1d8', 'колющий', 'dex', 'Боеприпасы (150/600), двуручное')] }
           ]},
           { label: 'Основное оружие', options: [
-            { text: 'Длинный меч (1d8/1d10 универс.) + щит (+2 КД)', shieldOverride: true, weapons: [W('Длинный меч', '1d8', 'рубящий', 'str', 'Универсальное', '1d10')] },
-            { text: 'Двуручный меч (2d6 рубящий)', weapons: [W('Двуручный меч', '2d6', 'рубящий', 'str', 'Двуручное, тяжёлое')] },
-            { text: 'Два коротких меча (1d6 колющий, фехт.)', weapons: [W('Короткий меч', '1d6', 'колющий', 'dex', 'Фехтовальное, лёгкое')] }
+            { text: 'Любое воинское оружие + щит (+2 КД)', shieldOverride: true, pickType: 'martial', pickCount: 1 },
+            { text: 'Два любых воинских оружия', pickType: 'martial', pickCount: 2 }
+          ]},
+          { label: 'Дальнобойное / метательное', options: [
+            { text: 'Лёгкий арбалет и 20 болтов', weapons: [W('Лёгкий арбалет', '1d8', 'колющий', 'dex', 'Боеприпасы (80/320), перезарядка, двуручное')] },
+            { text: 'Два ручных топора', weapons: [W('Ручной топор', '1d6', 'рубящий', 'str', 'Лёгкое, метательное (20/60)')] }
           ]},
           { label: 'Набор', options: [
             { text: 'Набор исследователя подземелий', items: 'Набор исследователя подземелий' },
@@ -1098,7 +1190,7 @@
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Короткий меч (1d6 колющий, фехт.)', weapons: [W('Короткий меч', '1d6', 'колющий', 'dex', 'Фехтовальное, лёгкое')] },
-            { text: 'Боевой посох (1d6/1d8 дробящий, универс.)', weapons: [W('Боевой посох', '1d6', 'дробящий', 'dex', 'Универсальное, оружие монаха', '1d8')] }
+            { text: 'Любое простое оружие', pickType: 'simple', pickCount: 1 }
           ]},
           { label: 'База класса', fixed: true, text: '10 дротиков + набор исследователя', weapons: [W('Безоружный удар', '1d4', 'дробящий', 'dex', 'Боевые искусства')] }
         ],
@@ -1126,12 +1218,12 @@
         proficiencies: 'Все доспехи, щиты, простое и воинское оружие.',
         equipGroups: [
           { label: 'Оружие', options: [
-            { text: 'Длинный меч (1d8/1d10 универс.) + щит (+2 КД)', shieldOverride: true, weapons: [W('Длинный меч', '1d8', 'рубящий', 'str', 'Универсальное', '1d10')] },
-            { text: 'Двуручный молот (2d6 дробящий)', weapons: [W('Двуручный молот', '2d6', 'дробящий', 'str', 'Двуручное, тяжёлое')] }
+            { text: 'Любое воинское оружие + щит (+2 КД)', shieldOverride: true, pickType: 'martial', pickCount: 1 },
+            { text: 'Два любых воинских оружия', pickType: 'martial', pickCount: 2 }
           ]},
           { label: 'Дальнобойное / запасное', options: [
             { text: '5 метательных копий', weapons: [W('Метательное копьё', '1d6', 'колющий', 'str', 'Метательное (30/120)')] },
-            { text: 'Булава (1d6 дробящий)', weapons: [W('Булава', '1d6', 'дробящий', 'str')] }
+            { text: 'Любое простое рукопашное оружие', pickType: 'simple_melee', pickCount: 1 }
           ]},
           { label: 'База класса', fixed: true, text: 'Кольчуга (тяжёлый, КД 16) + священный символ + набор священника', armor: A('Кольчуга', 'heavy', 16, false) }
         ],
@@ -1164,7 +1256,7 @@
           ]},
           { label: 'Ближний бой', options: [
             { text: 'Два коротких меча (1d6 колющий, фехт.)', weapons: [W('Короткий меч', '1d6', 'колющий', 'dex', 'Фехтовальное, лёгкое')] },
-            { text: 'Боевой топор (1d8/1d10 универс.)', weapons: [W('Боевой топор', '1d8', 'рубящий', 'str', 'Универсальное', '1d10')] }
+            { text: 'Два любых простых рукопашных оружия', pickType: 'simple_melee', pickCount: 2 }
           ]},
           { label: 'База класса', fixed: true, text: 'Длинный лук и 20 стрел + набор исследователя', weapons: [W('Длинный лук', '1d8', 'колющий', 'dex', 'Боеприпасы (150/600), двуручное')] }
         ],
@@ -1223,7 +1315,7 @@
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Лёгкий арбалет и 20 болтов', weapons: [W('Лёгкий арбалет', '1d8', 'колющий', 'dex', 'Боеприпасы (80/320), двуручное')] },
-            { text: 'Боевой посох (1d6/1d8 универс.)', weapons: [W('Боевой посох', '1d6', 'дробящий', 'str', 'Универсальное', '1d8')] }
+            { text: 'Любое простое оружие', pickType: 'simple', pickCount: 1 }
           ]},
           { label: 'База класса', fixed: true, text: '2 кинжала + магическая фокусировка + набор исследователя', weapons: [W('Кинжал', '1d4', 'колющий', 'dex', 'Фехтовальное, метат. (20/60)')] }
         ],
@@ -1252,7 +1344,10 @@
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Лёгкий арбалет и 20 болтов', weapons: [W('Лёгкий арбалет', '1d8', 'колющий', 'dex', 'Боеприпасы (80/320), двуручное')] },
-            { text: 'Копьё (1d6/1d8 универс.)', weapons: [W('Копьё', '1d6', 'колющий', 'str', 'Универсальное, метат. (20/60)', '1d8')] }
+            { text: 'Любое простое оружие', pickType: 'simple', pickCount: 1 }
+          ]},
+          { label: 'Дополнительное оружие', options: [
+            { text: 'Любое простое оружие', pickType: 'simple', pickCount: 1 }
           ]},
           { label: 'База класса', fixed: true, text: 'Кожаный доспех (КД 11) + 2 кинжала + набор учёного', armor: A('Кожаный доспех', 'light', 11, false), weapons: [W('Кинжал', '1d4', 'колющий', 'dex', 'Фехтовальное, метат. (20/60)')] }
         ],
@@ -1312,7 +1407,7 @@
           ]},
           { label: 'Оружие', options: [
             { text: 'Лёгкий арбалет и 20 болтов', weapons: [W('Лёгкий арбалет', '1d8', 'колющий', 'dex', 'Боеприпасы (80/320), двуручное')] },
-            { text: 'Копьё (1d6/1d8 универс.)', weapons: [W('Копьё', '1d6', 'колющий', 'str', 'Универсальное, метат. (20/60)', '1d8')] }
+            { text: 'Любое простое оружие', pickType: 'simple', pickCount: 1 }
           ]},
           { label: 'База класса', fixed: true, text: 'Воровские инструменты + набор исследователя' }
         ],
@@ -1336,12 +1431,19 @@
     // 2. HELPERS & STATE
     // ============================================================
     const STORAGE_KEY = 'dnd5e_2014_app_v2';
-    const DEFAULT_COLORS = { accent: '#e8c170', check: '#d4a346', pip: '#10b981', border: '#2c3449' };
+    const DEFAULT_COLORS = {
+      accent: '#e8c170',
+      check: '#d4a346',
+      border: '#2c3449',
+      hitDie: '#f59e0b',
+      spellSlot: '#8b5cf6',
+      pip: '#6366f1'
+    };
     const COLOR_PRESETS = {
-      gold: { accent: '#e8c170', check: '#d4a346', pip: '#10b981', border: '#2c3449' },
-      emerald: { accent: '#10b981', check: '#10b981', pip: '#38bdf8', border: '#1e3a34' },
-      crimson: { accent: '#ef4444', check: '#ef4444', pip: '#f59e0b', border: '#4c1d24' },
-      arcane: { accent: '#818cf8', check: '#818cf8', pip: '#a855f7', border: '#312e81' }
+      gold: { accent: '#e8c170', check: '#d4a346', border: '#2c3449', hitDie: '#f59e0b', spellSlot: '#8b5cf6', pip: '#6366f1' },
+      emerald: { accent: '#10b981', check: '#10b981', border: '#1e3a34', hitDie: '#14b8a6', spellSlot: '#38bdf8', pip: '#10b981' },
+      crimson: { accent: '#ef4444', check: '#ef4444', border: '#4c1d24', hitDie: '#f97316', spellSlot: '#ec4899', pip: '#ef4444' },
+      arcane: { accent: '#818cf8', check: '#818cf8', border: '#312e81', hitDie: '#38bdf8', spellSlot: '#a855f7', pip: '#818cf8' }
     };
 
     let rollMode = 'normal';
@@ -1417,7 +1519,7 @@
               if (c.adventureNotes === undefined) c.adventureNotes = '';
               if (c.backstory === undefined) c.backstory = '';
             });
-            if (!parsed.customColors) parsed.customColors = { ...DEFAULT_COLORS };
+            parsed.customColors = { ...DEFAULT_COLORS, ...(parsed.customColors || {}) };
             return parsed;
           }
         }
@@ -1437,14 +1539,81 @@
       return c;
     }
 
+    function hexToRgba(hex, alpha = 1) {
+      const clean = String(hex || '#e8c170').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
     function applyCustomColors(colors) {
       const c = { ...DEFAULT_COLORS, ...(colors || {}) };
       document.getElementById('dynamic-theme-colors').textContent = `
-        :root { --ui-accent: ${c.accent}; --ui-check: ${c.check}; --ui-pip: ${c.pip}; --ui-border: ${c.border}; }
-        .text-gold-400, .dark .dark\\:text-gold-400, .text-amber-600 { color: var(--ui-accent) !important; }
+        :root {
+          --ui-accent: ${c.accent};
+          --ui-accent-soft: ${hexToRgba(c.accent, 0.16)};
+          --ui-accent-soft-hover: ${hexToRgba(c.accent, 0.28)};
+          --ui-accent-border: ${hexToRgba(c.accent, 0.45)};
+          --ui-check: ${c.check};
+          --ui-border: ${c.border};
+          --ui-hitdie: ${c.hitDie};
+          --ui-spellslot: ${c.spellSlot};
+          --ui-pip: ${c.pip};
+        }
+
+        /* Текстовые акценты */
+        .text-gold-400, .dark .dark\\:text-gold-400, .text-amber-600, .text-amber-700, .dark .dark\\:text-amber-400 {
+          color: var(--ui-accent) !important;
+        }
+        .hover\\:text-amber-500:hover, .hover\\:text-amber-600:hover, .dark .dark\\:hover\\:text-gold-400:hover {
+          color: var(--ui-accent) !important;
+        }
+
+        /* Кнопки и бейджи с главным акцентом */
+        .ui-accent-btn {
+          background-color: var(--ui-accent) !important;
+          color: #0b0d12 !important;
+        }
+        .ui-accent-btn:hover {
+          filter: brightness(1.08);
+        }
+        .ui-brand-badge {
+          background: linear-gradient(135deg, var(--ui-accent), ${hexToRgba(c.accent, 0.6)}) !important;
+          color: #0b0d12 !important;
+        }
+        .ui-accent-soft {
+          background-color: var(--ui-accent-soft) !important;
+          border-color: var(--ui-accent-border) !important;
+          color: var(--ui-accent) !important;
+        }
+        .ui-accent-soft:hover {
+          background-color: var(--ui-accent-soft-hover) !important;
+        }
+        .ui-accent-border {
+          border-color: var(--ui-accent-border) !important;
+        }
+
+        /* Фокус и рамки */
         .focus\\:ring-gold-500:focus { --tw-ring-color: var(--ui-accent) !important; }
-        input[type="checkbox"], input[type="radio"] { accent-color: var(--ui-check); }
+        .hover\\:border-gold-500:hover, .hover\\:border-amber-500:hover { border-color: var(--ui-accent) !important; }
         .fantasy-border { border-color: var(--ui-border) !important; }
+
+        /* Галочки и радиокнопки */
+        input[type="checkbox"], input[type="radio"] { accent-color: var(--ui-check); }
+
+        /* Кости хитов и ячейки заклинаний */
+        .ui-hitdie-pip {
+          background-color: var(--ui-hitdie) !important;
+          border-color: var(--ui-hitdie) !important;
+          color: #0b0d12 !important;
+        }
+        .ui-spellslot-pip {
+          background-color: var(--ui-spellslot) !important;
+          border-color: var(--ui-spellslot) !important;
+        }
       `;
     }
 
@@ -1602,12 +1771,12 @@
         ? 'border-amber-400 bg-amber-950/95 text-amber-100'
         : type === 'fail' || type === 'error'
         ? 'border-red-500 bg-red-950/95 text-red-100'
-        : 'border-amber-500/50 bg-obsidian-900/95 text-slate-100';
+        : 'ui-accent-border bg-obsidian-900/95 text-slate-100';
       el.className = `dice-pop pointer-events-auto rounded-2xl border px-4 py-2.5 shadow-2xl ${colorClass}`;
       el.innerHTML = `
         <div class="flex items-center justify-between gap-3">
           <div class="text-xs font-semibold opacity-90 truncate">${escapeHtml(title)}</div>
-          ${badge ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-obsidian-950">${badge}</span>` : ''}
+          ${badge ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ui-accent-btn">${badge}</span>` : ''}
         </div>
         <div class="text-base font-bold mt-0.5 font-mono">${escapeHtml(detail)}</div>
       `;
@@ -1725,7 +1894,7 @@
           const total = mod + pb * lvl;
           const badge = lvl === 2 ? 'Э' : lvl === 1 ? 'В' : '';
           const badgeCls = lvl === 2
-            ? 'bg-amber-500 text-obsidian-950 border-amber-400'
+            ? 'ui-accent-btn ui-accent-border'
             : lvl === 1
             ? 'bg-emerald-500 text-white border-emerald-400'
             : 'border-slate-300 dark:border-obsidian-600 text-transparent';
@@ -1737,7 +1906,7 @@
                 </button>
                 <span class="text-xs truncate">${sk.name}</span>
               </div>
-              <button data-roll-label="${sk.name}" data-roll-mod="${total}" class="d20-btn text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-amber-500/30 hover:text-amber-600 dark:hover:text-gold-400 shrink-0 transition">
+              <button data-roll-label="${sk.name}" data-roll-mod="${total}" class="d20-btn text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-slate-300 dark:hover:bg-obsidian-700 hover:text-amber-600 dark:hover:text-gold-400 shrink-0 transition">
                 ${fmtMod(total)} 🎲
               </button>
             </div>`;
@@ -1759,10 +1928,10 @@
             </div>
             <div class="flex items-center justify-between gap-2 py-0.5 px-1.5 rounded-lg bg-slate-50 dark:bg-obsidian-850/70">
               <div class="flex items-center gap-2">
-                <input data-save="${ab.key}" type="checkbox" ${saveProf ? 'checked' : ''} class="save-prof-cb w-4 h-4 accent-amber-500 rounded" />
+                <input data-save="${ab.key}" type="checkbox" ${saveProf ? 'checked' : ''} class="save-prof-cb w-4 h-4 rounded" />
                 <span class="text-xs font-semibold">Спасбросок</span>
               </div>
-              <button data-roll-label="Спасбросок: ${ab.name}" data-roll-mod="${saveTotal}" class="d20-btn text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-700 dark:text-gold-400 transition">
+              <button data-roll-label="Спасбросок: ${ab.name}" data-roll-mod="${saveTotal}" class="d20-btn text-xs font-mono font-bold px-2 py-0.5 rounded-lg ui-accent-soft transition">
                 ${fmtMod(saveTotal)} 🎲
               </button>
             </div>
@@ -1787,7 +1956,7 @@
       const spent = Math.min(total, Math.max(0, ch.hitDiceSpent || 0));
       box.innerHTML = renderRtlPipsHtml(
         total, spent, 'data-hd-idx',
-        'bg-amber-500/85 border-amber-400 text-obsidian-950',
+        'ui-hitdie-pip',
         'bg-slate-400/25 dark:bg-obsidian-800 border-slate-400 dark:border-obsidian-600 text-slate-500',
         '×'
       ) + `<span class="text-xs text-slate-500 dark:text-slate-400 ml-1">${total - spent}/${total}</span>`;
@@ -1823,11 +1992,11 @@
             </div>
             <div class="sm:col-span-2 flex gap-1">
               <input data-atk="${a.id}" data-field="bonus" value="${escapeHtml(a.bonus)}" placeholder="+5" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-mono text-center" />
-              <button data-atk-roll="hit" data-atk-id="${a.id}" title="Бросить попадание" class="px-1.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-xs">🎲</button>
+              <button data-atk-roll="hit" data-atk-id="${a.id}" title="Бросить попадание" class="px-1.5 py-1 rounded-lg ui-accent-soft text-xs">🎲</button>
             </div>
             <div class="sm:col-span-3 flex gap-1 items-center">
               <input data-atk="${a.id}" data-field="${(isVersatile && a.grip === '2h') ? 'versatileDamage' : 'damage'}" value="${escapeHtml(shownDmg)}" placeholder="1d8+3 рубящий" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-mono" />
-              ${isVersatile ? `<button data-atk-grip="${a.id}" title="Переключить хват (1 рука / 2 руки)" class="px-1.5 py-1 rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/30 text-[10px] font-bold shrink-0">${a.grip === '2h' ? '2H' : '1H'}</button>` : ''}
+              ${isVersatile ? `<button data-atk-grip="${a.id}" title="Переключить хват (1 рука / 2 руки)" class="px-1.5 py-1 rounded-lg border ui-accent-soft text-[10px] font-bold shrink-0">${a.grip === '2h' ? '2H' : '1H'}</button>` : ''}
               <button data-atk-roll="dmg" data-atk-id="${a.id}" title="Бросить урон" class="px-1.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-xs shrink-0">⚔</button>
               <button data-atk-roll="crit" data-atk-id="${a.id}" title="Критический урон (x2 кубов)" class="px-1.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 text-[10px] font-bold shrink-0">x2</button>
             </div>
@@ -1858,28 +2027,32 @@
         box.innerHTML = `<div class="sm:col-span-2 text-xs text-slate-500 dark:text-slate-400 text-center py-2">Добавьте счётчик для Ярости, Ци, Вдохновения или других ресурсов.</div>`;
         return;
       }
+      const defaultPipColor = state.customColors?.pip || DEFAULT_COLORS.pip;
       box.innerHTML = ch.counters.map(cnt => {
         const max = Math.max(1, Math.min(100, cnt.max || 1));
         const used = Math.min(max, Math.max(0, cnt.used || 0));
+        const cntColor = cnt.color || defaultPipColor;
         let pips = '';
         if (max <= 12) {
           const remaining = max - used;
           for (let i = 0; i < max; i++) {
             const isActive = i < remaining;
-            pips += `<button data-cnt-pip="${cnt.id}" data-cnt-idx="${i}" class="pip-btn w-5 h-5 rounded-full border ${isActive ? 'bg-indigo-500 border-indigo-400' : 'bg-slate-400/25 dark:bg-obsidian-800 border-slate-400 dark:border-obsidian-600'}"></button>`;
+            const activeStyle = isActive ? `style="background-color:${cntColor};border-color:${cntColor};"` : '';
+            pips += `<button data-cnt-pip="${cnt.id}" data-cnt-idx="${i}" ${activeStyle} class="pip-btn w-5 h-5 rounded-full border ${isActive ? '' : 'bg-slate-400/25 dark:bg-obsidian-800 border-slate-400 dark:border-obsidian-600'}"></button>`;
           }
         } else {
           pips = `
             <div class="flex items-center gap-1.5 text-xs">
               <button data-cnt-step="${cnt.id}" data-delta="-1" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 font-bold">−</button>
-              <span class="font-mono font-bold">${max - used} / ${max}</span>
+              <span class="font-mono font-bold" style="color:${cntColor}">${max - used} / ${max}</span>
               <button data-cnt-step="${cnt.id}" data-delta="1" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 font-bold">+</button>
             </div>`;
         }
         return `
           <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <input data-cnt-name="${cnt.id}" value="${escapeHtml(cnt.name)}" class="cnt-name-input bg-transparent text-xs font-bold flex-1 focus:outline-none focus:text-amber-500" />
+              <input data-cnt-color="${cnt.id}" type="color" value="${cntColor}" title="Цвет этого счётчика" class="counter-color-picker shrink-0" />
+              <input data-cnt-name="${cnt.id}" value="${escapeHtml(cnt.name)}" class="cnt-name-input bg-transparent text-xs font-bold flex-1 focus:outline-none focus:text-gold-400 min-w-0" />
               <select data-cnt-rest="${cnt.id}" class="cnt-rest-select text-[10px] rounded border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-1 py-0.5">
                 <option value="short" ${cnt.rest === 'short' ? 'selected' : ''}>Кор. отдых</option>
                 <option value="long" ${cnt.rest === 'long' ? 'selected' : ''}>Дл. отдых</option>
@@ -1914,7 +2087,7 @@
         let pips = '';
         for (let i = 0; i < slot.max; i++) {
           const isActive = i < remaining;
-          pips += `<button data-slot-lvl="${idx}" data-slot-idx="${i}" class="pip-btn w-5 h-5 rounded-full border ${isActive ? 'bg-violet-500 border-violet-400' : 'bg-slate-400/25 dark:bg-obsidian-800 border-slate-400 dark:border-obsidian-600'}"></button>`;
+          pips += `<button data-slot-lvl="${idx}" data-slot-idx="${i}" class="pip-btn w-5 h-5 rounded-full border ${isActive ? 'ui-spellslot-pip' : 'bg-slate-400/25 dark:bg-obsidian-800 border-slate-400 dark:border-obsidian-600'}"></button>`;
         }
         return `
           <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 space-y-1.5">
@@ -1955,7 +2128,7 @@
         <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 space-y-2">
           <div class="flex flex-wrap items-center gap-2">
             <label class="inline-flex items-center cursor-pointer" title="Подготовлено">
-              <input data-sp-prep="${sp.id}" type="checkbox" ${sp.prepared ? 'checked' : ''} class="sp-prep-cb w-4 h-4 accent-violet-500 rounded" />
+              <input data-sp-prep="${sp.id}" type="checkbox" ${sp.prepared ? 'checked' : ''} class="sp-prep-cb w-4 h-4 rounded" />
             </label>
             <input data-sp="${sp.id}" data-field="name" value="${escapeHtml(sp.name)}" placeholder="Название заклинания" class="sp-input flex-1 min-w-[140px] rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2.5 py-1 text-sm font-semibold" />
             <select data-sp="${sp.id}" data-field="level" class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-bold">
@@ -2032,7 +2205,7 @@
         document.querySelectorAll('.rollmode-btn').forEach(b => {
           const act = b.dataset.rollmode === rollMode;
           b.className = act
-            ? 'rollmode-btn px-2.5 py-1 font-medium bg-amber-500 text-obsidian-950'
+            ? 'rollmode-btn px-2.5 py-1 font-medium ui-accent-btn'
             : 'rollmode-btn px-2.5 py-1 font-medium hover:bg-slate-100 dark:hover:bg-obsidian-700';
         });
       });
@@ -2194,11 +2367,13 @@
 
     // Color Theme Editor
     document.getElementById('btnOpenColors').addEventListener('click', () => {
-      const c = state.customColors || DEFAULT_COLORS;
+      const c = { ...DEFAULT_COLORS, ...(state.customColors || {}) };
       document.getElementById('col_accent').value = c.accent;
       document.getElementById('col_check').value = c.check;
-      document.getElementById('col_pip').value = c.pip;
       document.getElementById('col_border').value = c.border;
+      document.getElementById('col_hitDie').value = c.hitDie;
+      document.getElementById('col_spellSlot').value = c.spellSlot;
+      document.getElementById('col_pip').value = c.pip;
       document.getElementById('colorsModal').classList.remove('hidden');
     });
     document.querySelectorAll('[data-preset]').forEach(btn => {
@@ -2206,24 +2381,28 @@
         const p = COLOR_PRESETS[btn.dataset.preset];
         document.getElementById('col_accent').value = p.accent;
         document.getElementById('col_check').value = p.check;
-        document.getElementById('col_pip').value = p.pip;
         document.getElementById('col_border').value = p.border;
+        document.getElementById('col_hitDie').value = p.hitDie;
+        document.getElementById('col_spellSlot').value = p.spellSlot;
+        document.getElementById('col_pip').value = p.pip;
       });
     });
     document.getElementById('btnColorsSave').addEventListener('click', () => {
       state.customColors = {
         accent: document.getElementById('col_accent').value,
         check: document.getElementById('col_check').value,
-        pip: document.getElementById('col_pip').value,
-        border: document.getElementById('col_border').value
+        border: document.getElementById('col_border').value,
+        hitDie: document.getElementById('col_hitDie').value,
+        spellSlot: document.getElementById('col_spellSlot').value,
+        pip: document.getElementById('col_pip').value
       };
-      applyCustomColors(state.customColors); saveState();
+      applyCustomColors(state.customColors); saveState(); renderAll();
       document.getElementById('colorsModal').classList.add('hidden');
-      showToast('Цвета сохранены', 'Новая палитра применена.');
+      showToast('Цвета сохранены', 'Новая палитра применена ко всем элементам.');
     });
     document.getElementById('btnColorsReset').addEventListener('click', () => {
       state.customColors = { ...DEFAULT_COLORS };
-      applyCustomColors(state.customColors); saveState();
+      applyCustomColors(state.customColors); saveState(); renderAll();
       document.getElementById('colorsModal').classList.add('hidden');
       showToast('Цвета сброшены', 'Возвращена золотая тема.');
     });
@@ -2397,6 +2576,10 @@
       const ch = curChar();
       if (e.target.classList.contains('atk-input')) { const a = ch.attacks.find(x => x.id === e.target.dataset.atk); if (a) { a[e.target.dataset.field] = e.target.value; saveState(); } }
       if (e.target.classList.contains('cnt-name-input')) { const c = ch.counters.find(x => x.id === e.target.dataset.cntName); if (c) { c.name = e.target.value; saveState(); } }
+      if (e.target.classList.contains('counter-color-picker')) {
+        const c = ch.counters.find(x => x.id === e.target.dataset.cntColor);
+        if (c) { c.color = e.target.value; saveState(); renderCounters(ch); }
+      }
       if (e.target.classList.contains('cb-title-input')) { const b = ch.customBlocks.find(x => x.id === e.target.dataset.cbTitle); if (b) { b.title = e.target.value; saveState(); } }
       if (e.target.classList.contains('cb-content-input')) { const b = ch.customBlocks.find(x => x.id === e.target.dataset.cbContent); if (b) { b.content = e.target.value; saveState(); } }
       if (e.target.classList.contains('sp-input')) { const sp = ch.spells.find(x => x.id === e.target.dataset.sp); if (sp) { sp[e.target.dataset.field] = e.target.dataset.field === 'level' ? parseInt(e.target.value, 10) : e.target.value; saveState(); } }
@@ -2407,7 +2590,7 @@
       saveState(); renderAll();
     });
     document.getElementById('btnAddCounter').addEventListener('click', () => {
-      curChar().counters.push({ id: uid(), name: 'Ресурс', max: 3, used: 0, rest: 'long' });
+      curChar().counters.push({ id: uid(), name: 'Ресурс', max: 3, used: 0, rest: 'long', color: state.customColors?.pip || DEFAULT_COLORS.pip });
       saveState(); renderAll();
     });
     document.getElementById('btnAddCustomBlock').addEventListener('click', () => {
@@ -2442,6 +2625,15 @@
     // ============================================================
     // 6. QUICK CHARACTER CREATOR (with mandatory Level 1 Subclass)
     // ============================================================
+    function getPickList(pickType) {
+      if (pickType === 'simple') return SIMPLE_WEAPONS;
+      if (pickType === 'simple_melee') return SIMPLE_MELEE_WEAPONS;
+      if (pickType === 'martial') return MARTIAL_WEAPONS;
+      if (pickType === 'martial_melee') return MARTIAL_MELEE_WEAPONS;
+      if (pickType === 'instrument') return MUSICAL_INSTRUMENTS;
+      return [];
+    }
+
     function renderCrStats() {
       const std = [15, 14, 13, 12, 10, 8];
       document.getElementById('cr_statsGrid').innerHTML = ABILITIES.map((ab, i) => `
@@ -2461,10 +2653,46 @@
         return `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 space-y-1.5">
           <div class="text-[10px] uppercase font-bold text-amber-600 dark:text-gold-400">${g.label}</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            ${g.options.map((opt, oi) => `<label class="flex items-start gap-2 p-1.5 rounded-lg border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 text-xs cursor-pointer"><input type="radio" name="cr_grp_${gi}" value="${oi}" ${oi === 0 ? 'checked' : ''} class="accent-amber-500 mt-0.5" /><span>${opt.text}</span></label>`).join('')}
+            ${g.options.map((opt, oi) => {
+              let pickerHtml = '';
+              if (opt.pickType) {
+                const list = getPickList(opt.pickType);
+                const count = opt.pickCount || 1;
+                pickerHtml = `<div class="cr-picker mt-1.5 space-y-1 ${oi === 0 ? '' : 'hidden'}" data-pgrp="${gi}" data-popt="${oi}">`;
+                for (let pi = 0; pi < count; pi++) {
+                  const optsHtml = list.map((item, idx) => {
+                    const label = typeof item === 'string'
+                      ? item
+                      : `${item.name} (${item.dice}${item.versatileDice ? '/' + item.versatileDice : ''} ${item.dmgType})`;
+                    return `<option value="${idx}">${escapeHtml(label)}</option>`;
+                  }).join('');
+                  pickerHtml += `<select data-pick-sel="${gi}_${oi}_${pi}" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1 text-[11px] font-medium focus:outline-none focus:ring-1 focus:ring-gold-500">${optsHtml}</select>`;
+                }
+                pickerHtml += `</div>`;
+              }
+              return `
+                <label class="flex flex-col p-2 rounded-lg border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 text-xs cursor-pointer">
+                  <div class="flex items-start gap-2">
+                    <input type="radio" name="cr_grp_${gi}" value="${oi}" ${oi === 0 ? 'checked' : ''} class="mt-0.5 cr-grp-radio" data-rgrp="${gi}" />
+                    <span class="font-medium">${escapeHtml(opt.text)}</span>
+                  </div>
+                  ${pickerHtml}
+                </label>`;
+            }).join('')}
           </div>
         </div>`;
       }).join('');
+
+      document.querySelectorAll('.cr-grp-radio').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          const gi = e.target.dataset.rgrp;
+          const oi = e.target.value;
+          document.querySelectorAll(`.cr-picker[data-pgrp="${gi}"]`).forEach(box => {
+            box.classList.toggle('hidden', box.dataset.popt !== oi);
+          });
+        });
+      });
+
       document.getElementById('cr_goldBox').textContent = `Персонаж получит ${cls.startGold} ЗМ вместо стартового снаряжения.`;
 
       const scSec = document.getElementById('cr_subclassSection');
@@ -2472,15 +2700,15 @@
       if (cls.subclassLevel === 1) {
         scSec.classList.remove('hidden');
         scGrid.innerHTML = cls.subclasses.map((sc, i) => `
-          <button type="button" data-cr-sc="${i}" class="cr-sc-card text-left rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 hover:border-amber-500 transition space-y-1">
+          <button type="button" data-cr-sc="${i}" class="cr-sc-card text-left rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 hover:border-gold-500 transition space-y-1">
             <div class="font-bold text-xs">${escapeHtml(sc.name)} <span class="text-[9px] opacity-60">(${sc.src})</span></div>
             <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(sc.desc)}</div>
           </button>`).join('');
         scGrid.querySelectorAll('.cr-sc-card').forEach(btn => {
           btn.onclick = () => {
             selectedCrSubclass = cls.subclasses[parseInt(btn.dataset.crSc, 10)];
-            scGrid.querySelectorAll('.cr-sc-card').forEach(b => b.classList.remove('border-amber-500', 'ring-2', 'ring-amber-500/50'));
-            btn.classList.add('border-amber-500', 'ring-2', 'ring-amber-500/50');
+            scGrid.querySelectorAll('.cr-sc-card').forEach(b => b.classList.remove('ui-accent-border', 'ring-2'));
+            btn.classList.add('ui-accent-border', 'ring-2');
             document.getElementById('btnCrSubmit').disabled = false;
             document.getElementById('cr_subclassWarn').classList.add('hidden');
           };
@@ -2530,7 +2758,7 @@
         ch.classFeatures += `\n\n=== Подкласс: ${selectedCrSubclass.name} (${selectedCrSubclass.src}) ===\n${selectedCrSubclass.desc}`;
         if (clsName === 'Чародей' && selectedCrSubclass.name.toLowerCase().includes('дракон')) { ch.hpMax += 1; ch.hpCurrent += 1; }
       }
-      ch.counters = cls.resources(1).map(r => ({ id: uid(), ...r, used: 0 }));
+      ch.counters = cls.resources(1).map(r => ({ id: uid(), ...r, used: 0, color: state.customColors?.pip || DEFAULT_COLORS.pip }));
 
       if (cls.caster === 'full') FULL_CASTER_SLOTS[1].forEach((m, i) => ch.spellSlots[i].max = m);
       else if (cls.caster === 'artificer') ARTIFICER_SLOTS[1].forEach((m, i) => ch.spellSlots[i].max = m);
@@ -2542,19 +2770,44 @@
           const oi = parseInt(document.querySelector(`input[name="cr_grp_${gi}"]:checked`)?.value || '0', 10);
           const pick = g.fixed ? g : g.options[oi];
           if (!pick) return;
-          lines.push(pick.text);
           if (pick.armor) ch.armor = { name: pick.armor.name, type: pick.armor.type, baseAC: pick.armor.baseAC, hasShield: !!pick.armor.shield || !!ch.armor.hasShield };
           if (pick.shieldOverride) ch.armor.hasShield = true;
-          if (pick.weapons) {
-            pick.weapons.forEach(w => {
-              const sm = modOf(ch.abilities[w.stat || 'str']);
-              ch.attacks.push({
-                id: uid(), name: w.name, bonus: fmtMod(sm + 2),
-                damage: `${w.dice}${sm ? fmtMod(sm) : ''} ${w.dmgType}`,
-                versatileDamage: w.versatileDice ? `${w.versatileDice}${sm ? fmtMod(sm) : ''} ${w.dmgType}` : '',
-                grip: '1h', props: w.props || '', notes: w.notes || '', expanded: false
+
+          if (pick.pickType) {
+            const list = getPickList(pick.pickType);
+            const count = pick.pickCount || 1;
+            const chosenNames = [];
+            for (let pi = 0; pi < count; pi++) {
+              const selEl = document.querySelector(`select[data-pick-sel="${gi}_${oi}_${pi}"]`);
+              const item = list[parseInt(selEl?.value || '0', 10)];
+              if (!item) continue;
+              if (typeof item === 'string') {
+                chosenNames.push(item);
+              } else {
+                chosenNames.push(`${item.name} (${item.dice}${item.versatileDice ? '/' + item.versatileDice : ''} ${item.dmgType})`);
+                const sm = modOf(ch.abilities[item.stat || 'str']);
+                ch.attacks.push({
+                  id: uid(), name: item.name, bonus: fmtMod(sm + 2),
+                  damage: `${item.dice}${sm ? fmtMod(sm) : ''} ${item.dmgType}`,
+                  versatileDamage: item.versatileDice ? `${item.versatileDice}${sm ? fmtMod(sm) : ''} ${item.dmgType}` : '',
+                  grip: '1h', props: item.props || '', notes: item.notes || '', expanded: false
+                });
+              }
+            }
+            lines.push(chosenNames.join(', ') + (pick.shieldOverride ? ' + щит (+2 КД)' : ''));
+          } else {
+            lines.push(pick.text);
+            if (pick.weapons) {
+              pick.weapons.forEach(w => {
+                const sm = modOf(ch.abilities[w.stat || 'str']);
+                ch.attacks.push({
+                  id: uid(), name: w.name, bonus: fmtMod(sm + 2),
+                  damage: `${w.dice}${sm ? fmtMod(sm) : ''} ${w.dmgType}`,
+                  versatileDamage: w.versatileDice ? `${w.versatileDice}${sm ? fmtMod(sm) : ''} ${w.dmgType}` : '',
+                  grip: '1h', props: w.props || '', notes: w.notes || '', expanded: false
+                });
               });
-            });
+            }
           }
         });
         ch.equipment = lines.join('\n');
@@ -2613,15 +2866,15 @@
       if (needSub) {
         subSec.classList.remove('hidden');
         subGrid.innerHTML = cls.subclasses.map((sc, i) => `
-          <button type="button" data-lu-sc="${i}" class="lu-sc-card text-left rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 hover:border-amber-500 transition space-y-1">
+          <button type="button" data-lu-sc="${i}" class="lu-sc-card text-left rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 hover:border-gold-500 transition space-y-1">
             <div class="font-bold text-xs">${escapeHtml(sc.name)} <span class="text-[9px] opacity-60">(${sc.src})</span></div>
             <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(sc.desc)}</div>
           </button>`).join('');
         subGrid.querySelectorAll('.lu-sc-card').forEach(btn => {
           btn.onclick = () => {
             selectedSubclassInModal = cls.subclasses[parseInt(btn.dataset.luSc, 10)];
-            subGrid.querySelectorAll('.lu-sc-card').forEach(b => b.classList.remove('border-amber-500', 'ring-2', 'ring-amber-500/50'));
-            btn.classList.add('border-amber-500', 'ring-2', 'ring-amber-500/50');
+            subGrid.querySelectorAll('.lu-sc-card').forEach(b => b.classList.remove('ui-accent-border', 'ring-2'));
+            btn.classList.add('ui-accent-border', 'ring-2');
             document.getElementById('btnLuConfirm').disabled = false;
             document.getElementById('lu_subclassWarn').classList.add('hidden');
           };
@@ -2661,7 +2914,7 @@
         }
         cls.resources(nextLvl).forEach(r => {
           const ex = ch.counters.find(c => c.name === r.name);
-          if (ex) ex.max = r.max; else ch.counters.push({ id: uid(), ...r, used: 0 });
+          if (ex) ex.max = r.max; else ch.counters.push({ id: uid(), ...r, used: 0, color: state.customColors?.pip || DEFAULT_COLORS.pip });
         });
         if (cls.caster === 'full') FULL_CASTER_SLOTS[nextLvl].forEach((m, i) => ch.spellSlots[i].max = m);
         else if (cls.caster === 'half') HALF_CASTER_SLOTS[nextLvl].forEach((m, i) => ch.spellSlots[i].max = m);
