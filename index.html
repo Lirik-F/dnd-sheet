@@ -345,7 +345,7 @@
           </div>
 
           <!-- ARMOR SLOT & UNARMORED DEFENSE -->
-          <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2">
+          <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-xs uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">Броня и защита (авторасчёт КД)</h2>
               <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
@@ -372,6 +372,17 @@
                 <input id="f_armorBaseAC" type="number" min="0" max="30" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1 text-center font-bold" />
               </div>
             </div>
+
+            <!-- EXTRA AC SOURCES -->
+            <div class="space-y-2 pt-1 border-t border-slate-200 dark:border-obsidian-700">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button id="btnAddACSource" type="button" class="text-xs rounded-lg ui-accent-soft border px-2.5 py-1 font-semibold transition">
+                  + Добавить источник КД
+                </button>
+              </div>
+              <div id="acSourcesContainer" class="space-y-1.5"></div>
+            </div>
+
             <div id="acExplainText" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
           </section>
 
@@ -1475,7 +1486,7 @@
         abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
         saveProf: { str: false, dex: false, con: false, int: false, wis: false, cha: false },
         skillProf: {},
-        armor: { name: '', type: 'none', baseAC: 10, hasShield: false },
+        armor: { name: '', type: 'none', baseAC: 10, hasShield: false, extraSources: [] },
         initiativeBonus: 0,
         speed: '30 фт.',
         hpMax: 10,
@@ -1515,7 +1526,8 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.characters) && parsed.characters.length > 0) {
             parsed.characters.forEach(c => {
-              if (!c.armor) c.armor = { name: '', type: 'none', baseAC: 10, hasShield: false };
+              if (!c.armor) c.armor = { name: '', type: 'none', baseAC: 10, hasShield: false, extraSources: [] };
+              if (!Array.isArray(c.armor.extraSources)) c.armor.extraSources = [];
               if (c.adventureNotes === undefined) c.adventureNotes = '';
               if (c.backstory === undefined) c.backstory = '';
             });
@@ -1618,7 +1630,7 @@
     }
 
     function computeAC(ch) {
-      const armor = ch.armor || { type: 'none', baseAC: 10, hasShield: false };
+      const armor = ch.armor || { type: 'none', baseAC: 10, hasShield: false, extraSources: [] };
       const dexMod = modOf(ch.abilities.dex);
       const conMod = modOf(ch.abilities.con);
       const wisMod = modOf(ch.abilities.wis);
@@ -1626,35 +1638,73 @@
       const cls = (ch.className || '').trim();
       const sub = (ch.subclass || '').toLowerCase();
 
+      const extraList = Array.isArray(armor.extraSources) ? armor.extraSources : [];
+      let extraTotal = 0;
+      const extraParts = [];
+      extraList.forEach(src => {
+        if (src && src.enabled) {
+          const m = parseInt(src.mod, 10) || 0;
+          extraTotal += m;
+          const label = (src.name || 'Бонус').trim();
+          extraParts.push(`${m >= 0 ? '+ ' : '− '}${label} (${fmtMod(m)})`);
+        }
+      });
+      const extraStr = extraParts.length ? ' ' + extraParts.join(' ') : '';
+
       if (armor.type === 'none') {
         if (cls === 'Варвар') {
-          const val = 10 + dexMod + conMod + shieldBonus;
-          return { ac: val, source: 'Защита без досп. (Варвар)', explain: `10 + ЛОВ (${fmtMod(dexMod)}) + ТЕЛ (${fmtMod(conMod)})${shieldBonus ? ' + Щит (+2)' : ''} = ${val}` };
+          const val = 10 + dexMod + conMod + shieldBonus + extraTotal;
+          return { ac: val, source: 'Защита без досп. (Варвар)', explain: `10 + ЛОВ (${fmtMod(dexMod)}) + ТЕЛ (${fmtMod(conMod)})${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
         }
         if (cls === 'Монах' && !armor.hasShield) {
-          const val = 10 + dexMod + wisMod;
-          return { ac: val, source: 'Защита без досп. (Монах)', explain: `10 + ЛОВ (${fmtMod(dexMod)}) + МДР (${fmtMod(wisMod)}) = ${val}` };
+          const val = 10 + dexMod + wisMod + extraTotal;
+          return { ac: val, source: 'Защита без досп. (Монах)', explain: `10 + ЛОВ (${fmtMod(dexMod)}) + МДР (${fmtMod(wisMod)})${extraStr} = ${val}` };
         }
         if (cls === 'Чародей' && sub.includes('дракон')) {
-          const val = 13 + dexMod + shieldBonus;
-          return { ac: val, source: 'Драконья чешуя', explain: `13 + ЛОВ (${fmtMod(dexMod)})${shieldBonus ? ' + Щит (+2)' : ''} = ${val}` };
+          const val = 13 + dexMod + shieldBonus + extraTotal;
+          return { ac: val, source: 'Драконья чешуя', explain: `13 + ЛОВ (${fmtMod(dexMod)})${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
         }
-        const val = 10 + dexMod + shieldBonus;
-        return { ac: val, source: 'Без доспеха', explain: `10 + ЛОВ (${fmtMod(dexMod)})${shieldBonus ? ' + Щит (+2)' : ''} = ${val}` };
+        const val = 10 + dexMod + shieldBonus + extraTotal;
+        return { ac: val, source: 'Без доспеха', explain: `10 + ЛОВ (${fmtMod(dexMod)})${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
       }
 
       const base = Number(armor.baseAC) || 10;
       if (armor.type === 'light') {
-        const val = base + dexMod + shieldBonus;
-        return { ac: val, source: 'Лёгкий доспех', explain: `${base} + ЛОВ (${fmtMod(dexMod)})${shieldBonus ? ' + Щит (+2)' : ''} = ${val}` };
+        const val = base + dexMod + shieldBonus + extraTotal;
+        return { ac: val, source: 'Лёгкий доспех', explain: `${base} + ЛОВ (${fmtMod(dexMod)})${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
       }
       if (armor.type === 'medium') {
         const capDex = Math.min(2, dexMod);
-        const val = base + capDex + shieldBonus;
-        return { ac: val, source: 'Средний доспех', explain: `${base} + ЛОВ (макс +2: ${fmtMod(capDex)})${shieldBonus ? ' + Щит (+2)' : ''} = ${val}` };
+        const val = base + capDex + shieldBonus + extraTotal;
+        return { ac: val, source: 'Средний доспех', explain: `${base} + ЛОВ (макс +2: ${fmtMod(capDex)})${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
       }
-      const val = base + shieldBonus;
-      return { ac: val, source: 'Тяжёлый доспех', explain: `${base}${shieldBonus ? ' + Щит (+2)' : ''} = ${val}` };
+      const val = base + shieldBonus + extraTotal;
+      return { ac: val, source: 'Тяжёлый доспех', explain: `${base}${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
+    }
+
+    function updateACDisplay(ch) {
+      const acInfo = computeAC(ch);
+      document.getElementById('acDisplay').textContent = acInfo.ac;
+      document.getElementById('acSourceLabel').textContent = acInfo.source;
+      document.getElementById('acExplainText').textContent = `Расчёт КД: ${acInfo.explain}`;
+    }
+
+    function renderACSources(ch) {
+      const box = document.getElementById('acSourcesContainer');
+      if (!ch.armor) ch.armor = { name: '', type: 'none', baseAC: 10, hasShield: false, extraSources: [] };
+      if (!Array.isArray(ch.armor.extraSources)) ch.armor.extraSources = [];
+      if (!ch.armor.extraSources.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = ch.armor.extraSources.map(s => `
+        <div class="flex items-center gap-2 text-xs">
+          <input data-acsrc-en="${s.id}" type="checkbox" ${s.enabled ? 'checked' : ''} title="Включить / выключить источник КД" class="acsrc-en-cb w-4 h-4 rounded shrink-0 cursor-pointer" />
+          <input data-acsrc-name="${s.id}" type="text" value="${escapeHtml(s.name || '')}" placeholder="Источник (напр. Боевой стиль «Оборона», Кольцо защиты)" class="acsrc-name-input flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1 ${s.enabled ? '' : 'opacity-60'}" />
+          <input data-acsrc-mod="${s.id}" type="number" value="${s.mod ?? 0}" placeholder="+1" title="Модификатор к КД" class="acsrc-mod-input w-16 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1 text-center font-bold shrink-0 ${s.enabled ? '' : 'opacity-60'}" />
+          <button data-acsrc-del="${s.id}" type="button" title="Удалить источник КД" class="px-1.5 py-1 rounded-lg hover:bg-red-500/20 text-red-500 text-xs shrink-0">✕</button>
+        </div>
+      `).join('');
     }
 
     // ============================================================
@@ -1837,10 +1887,8 @@
       setVal('f_armorType', ch.armor?.type || 'none');
       setVal('f_armorBaseAC', ch.armor?.baseAC ?? 10);
       document.getElementById('f_hasShield').checked = !!ch.armor?.hasShield;
-      const acInfo = computeAC(ch);
-      document.getElementById('acDisplay').textContent = acInfo.ac;
-      document.getElementById('acSourceLabel').textContent = acInfo.source;
-      document.getElementById('acExplainText').textContent = `Расчёт КД: ${acInfo.explain}`;
+      renderACSources(ch);
+      updateACDisplay(ch);
 
       setVal('f_initiative', ch.initiativeBonus);
       setVal('f_speed', ch.speed);
@@ -2249,6 +2297,13 @@
     document.getElementById('f_armorType').addEventListener('change', (e) => { curChar().armor.type = e.target.value; saveState(); renderAll(); });
     document.getElementById('f_armorBaseAC').addEventListener('input', (e) => { curChar().armor.baseAC = parseInt(e.target.value || '10', 10); saveState(); renderAll(); });
     document.getElementById('f_hasShield').addEventListener('change', (e) => { curChar().armor.hasShield = e.target.checked; saveState(); renderAll(); });
+    document.getElementById('btnAddACSource').addEventListener('click', () => {
+      const ch = curChar();
+      if (!ch.armor) ch.armor = { name: '', type: 'none', baseAC: 10, hasShield: false, extraSources: [] };
+      if (!Array.isArray(ch.armor.extraSources)) ch.armor.extraSources = [];
+      ch.armor.extraSources.push({ id: uid(), name: '', mod: 1, enabled: true });
+      saveState(); renderACSources(ch); updateACDisplay(ch);
+    });
 
     // HP Stepper & Damage/Heal
     document.querySelectorAll('.hp-step').forEach(btn => {
@@ -2461,6 +2516,15 @@
       const closeBtn = e.target.closest('[data-close]');
       if (closeBtn) { document.getElementById(closeBtn.dataset.close).classList.add('hidden'); return; }
 
+      const acDel = e.target.closest('[data-acsrc-del]');
+      if (acDel) {
+        if (Array.isArray(ch.armor?.extraSources)) {
+          ch.armor.extraSources = ch.armor.extraSources.filter(x => x.id !== acDel.dataset.acsrcDel);
+          saveState(); renderACSources(ch); updateACDisplay(ch);
+        }
+        return;
+      }
+
       const d20Btn = e.target.closest('.d20-btn');
       if (d20Btn) { rollD20Check(d20Btn.dataset.rollLabel, parseInt(d20Btn.dataset.rollMod, 10) || 0); return; }
 
@@ -2564,6 +2628,10 @@
 
     document.body.addEventListener('change', (e) => {
       const ch = curChar();
+      if (e.target.classList.contains('acsrc-en-cb')) {
+        const s = ch.armor?.extraSources?.find(x => x.id === e.target.dataset.acsrcEn);
+        if (s) { s.enabled = e.target.checked; saveState(); renderACSources(ch); updateACDisplay(ch); }
+      }
       if (e.target.classList.contains('save-prof-cb')) { ch.saveProf[e.target.dataset.save] = e.target.checked; saveState(); renderAll(); }
       if (e.target.classList.contains('ability-input')) { ch.abilities[e.target.dataset.ability] = parseInt(e.target.value || '10', 10); saveState(); renderAll(); }
       if (e.target.classList.contains('cnt-rest-select')) { const c = ch.counters.find(x => x.id === e.target.dataset.cntRest); if (c) { c.rest = e.target.value; saveState(); } }
@@ -2574,6 +2642,14 @@
 
     document.body.addEventListener('input', (e) => {
       const ch = curChar();
+      if (e.target.classList.contains('acsrc-name-input')) {
+        const s = ch.armor?.extraSources?.find(x => x.id === e.target.dataset.acsrcName);
+        if (s) { s.name = e.target.value; saveState(); updateACDisplay(ch); }
+      }
+      if (e.target.classList.contains('acsrc-mod-input')) {
+        const s = ch.armor?.extraSources?.find(x => x.id === e.target.dataset.acsrcMod);
+        if (s) { s.mod = parseInt(e.target.value || '0', 10) || 0; saveState(); updateACDisplay(ch); }
+      }
       if (e.target.classList.contains('atk-input')) { const a = ch.attacks.find(x => x.id === e.target.dataset.atk); if (a) { a[e.target.dataset.field] = e.target.value; saveState(); } }
       if (e.target.classList.contains('cnt-name-input')) { const c = ch.counters.find(x => x.id === e.target.dataset.cntName); if (c) { c.name = e.target.value; saveState(); } }
       if (e.target.classList.contains('counter-color-picker')) {
@@ -2770,7 +2846,7 @@
           const oi = parseInt(document.querySelector(`input[name="cr_grp_${gi}"]:checked`)?.value || '0', 10);
           const pick = g.fixed ? g : g.options[oi];
           if (!pick) return;
-          if (pick.armor) ch.armor = { name: pick.armor.name, type: pick.armor.type, baseAC: pick.armor.baseAC, hasShield: !!pick.armor.shield || !!ch.armor.hasShield };
+          if (pick.armor) ch.armor = { name: pick.armor.name, type: pick.armor.type, baseAC: pick.armor.baseAC, hasShield: !!pick.armor.shield || !!ch.armor.hasShield, extraSources: ch.armor.extraSources || [] };
           if (pick.shieldOverride) ch.armor.hasShield = true;
 
           if (pick.pickType) {
