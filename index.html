@@ -556,8 +556,8 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <input id="spellSearch" type="text" placeholder="Поиск по названию или школе..." class="flex-1 min-w-[180px] rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
-          <select id="spellFilterLevel" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-1.5 text-sm">
+          <input id="spellSearch" type="text" placeholder="Поиск по названию, школе, описанию..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          <select id="spellFilterLevel" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5 text-xs sm:text-sm">
             <option value="all">Все круги</option>
             <option value="0">Заговоры (0)</option>
             <option value="1">1 круг</option>
@@ -570,11 +570,73 @@
             <option value="8">8 круг</option>
             <option value="9">9 круг</option>
           </select>
-          <select id="spellFilterPrep" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-1.5 text-sm">
-            <option value="all">Все</option>
+          <select id="spellFilterPrep" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5 text-xs sm:text-sm">
+            <option value="all">Любая подготовка</option>
             <option value="prepared">Только подготовленные</option>
             <option value="unprepared">Не подготовленные</option>
           </select>
+          <select id="spellFilterSchool" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5 text-xs sm:text-sm">
+            <option value="all">Все школы</option>
+            <option value="Воплощение">Воплощение</option>
+            <option value="Вызов">Вызов</option>
+            <option value="Иллюзия">Иллюзия</option>
+            <option value="Некромантия">Некромантия</option>
+            <option value="Ограждение">Ограждение</option>
+            <option value="Очарование">Очарование</option>
+            <option value="Преобразование">Преобразование</option>
+            <option value="Прорицание">Прорицание</option>
+          </select>
+        </div>
+
+        <!-- Дополнительные фильтры заклинаний -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 items-center pt-1 border-t border-slate-200 dark:border-obsidian-700 text-xs">
+          <select id="spellFilterCastTime" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5">
+            <option value="all">Время: любое</option>
+            <option value="action">1 действие</option>
+            <option value="bonus">Бонусное действие</option>
+            <option value="reaction">Реакция</option>
+            <option value="long">1 мин. и дольше</option>
+          </select>
+          <select id="spellFilterRange" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5">
+            <option value="all">Дальность: любая</option>
+            <option value="self">На себя</option>
+            <option value="touch">Касание</option>
+            <option value="close">До 30 фт.</option>
+            <option value="mid">31–90 фт.</option>
+            <option value="far">91+ фт. / Особая</option>
+          </select>
+          <select id="spellFilterDuration" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5">
+            <option value="all">Длительность: любая</option>
+            <option value="instant">Мгновенно</option>
+            <option value="1round">1 раунд / до хода</option>
+            <option value="1min">1 минута</option>
+            <option value="10min">10 минут</option>
+            <option value="1hour">1 час</option>
+            <option value="long">8+ часов / до рассеив.</option>
+          </select>
+          <select id="spellFilterComp" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5">
+            <option value="all">Компоненты: любые</option>
+            <option value="has_v">Содержит В (верб.)</option>
+            <option value="has_s">Содержит С (сомат.)</option>
+            <option value="has_m">Содержит М (матер.)</option>
+            <option value="no_v">Без В (для тишины)</option>
+            <option value="no_m">Без М</option>
+          </select>
+          <select id="spellFilterConc" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5">
+            <option value="all">Концентрация: все</option>
+            <option value="yes">Только концентрация</option>
+            <option value="no">Без концентрации</option>
+          </select>
+          <div class="flex items-center justify-between gap-2">
+            <select id="spellFilterRitual" class="flex-1 min-w-0 rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5">
+              <option value="all">Ритуал: все</option>
+              <option value="yes">Только ритуалы</option>
+              <option value="no">Не ритуалы</option>
+            </select>
+            <button id="btnResetSpellFilters" type="button" title="Сбросить все фильтры" class="px-2 py-1.5 rounded-xl border border-slate-300 dark:border-obsidian-700 hover:bg-red-500/15 hover:text-red-500 text-xs font-semibold shrink-0 transition">
+              ↺
+            </button>
+          </div>
         </div>
 
         <div id="spellsListContainer" class="space-y-2"></div>
@@ -639,6 +701,7 @@
       <div class="space-y-1.5 pt-1 border-t border-slate-200 dark:border-obsidian-700">
         <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Быстрый бросок 1 куба</div>
         <div class="flex flex-wrap gap-1.5">
+          <button data-qdie="2" class="qdie-btn px-2 py-1 text-xs rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-amber-500/25 font-semibold">d2</button>
           <button data-qdie="4" class="qdie-btn px-2 py-1 text-xs rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-amber-500/25 font-semibold">d4</button>
           <button data-qdie="6" class="qdie-btn px-2 py-1 text-xs rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-amber-500/25 font-semibold">d6</button>
           <button data-qdie="8" class="qdie-btn px-2 py-1 text-xs rounded-lg bg-slate-200 dark:bg-obsidian-800 hover:bg-amber-500/25 font-semibold">d8</button>
@@ -2147,17 +2210,71 @@
       const q = (document.getElementById('spellSearch').value || '').toLowerCase().trim();
       const fl = document.getElementById('spellFilterLevel').value;
       const fp = document.getElementById('spellFilterPrep').value;
+      const fSchool = (document.getElementById('spellFilterSchool').value || 'all').toLowerCase();
+      const fCast = document.getElementById('spellFilterCastTime').value || 'all';
+      const fRange = document.getElementById('spellFilterRange').value || 'all';
+      const fDur = document.getElementById('spellFilterDuration').value || 'all';
+      const fComp = document.getElementById('spellFilterComp').value || 'all';
+      const fConc = document.getElementById('spellFilterConc').value || 'all';
+      const fRit = document.getElementById('spellFilterRitual').value || 'all';
 
       const list = ch.spells.filter(sp => {
         if (fl !== 'all' && String(sp.level) !== fl) return false;
         if (fp === 'prepared' && !sp.prepared) return false;
         if (fp === 'unprepared' && sp.prepared) return false;
-        if (q && !(sp.name + ' ' + sp.school + ' ' + sp.desc).toLowerCase().includes(q)) return false;
+        if (fSchool !== 'all' && !(sp.school || '').toLowerCase().includes(fSchool)) return false;
+
+        const ct = (sp.castTime || '').toLowerCase();
+        if (fCast !== 'all') {
+          if (fCast === 'action' && !(ct.includes('1 действ') || ct === 'действие')) return false;
+          if (fCast === 'bonus' && !ct.includes('бонус')) return false;
+          if (fCast === 'reaction' && !ct.includes('реакц')) return false;
+          if (fCast === 'long' && !(ct.includes('мин') || ct.includes('час'))) return false;
+        }
+
+        const rg = (sp.range || '').toLowerCase();
+        if (fRange !== 'all') {
+          const ftMatch = rg.match(/(\d+)/);
+          const ft = ftMatch ? parseInt(ftMatch[1], 10) : null;
+          if (fRange === 'self' && !rg.includes('себя')) return false;
+          if (fRange === 'touch' && !rg.includes('касан')) return false;
+          if (fRange === 'close' && (ft === null || ft > 30)) return false;
+          if (fRange === 'mid' && (ft === null || ft <= 30 || ft > 90)) return false;
+          if (fRange === 'far' && (ft !== null && ft <= 90)) return false;
+        }
+
+        const du = (sp.duration || '').toLowerCase();
+        if (fDur !== 'all') {
+          if (fDur === 'instant' && !du.includes('мгновен')) return false;
+          if (fDur === '1round' && !(du.includes('раунд') || du.includes('ход'))) return false;
+          if (fDur === '1min' && !du.includes('1 мин')) return false;
+          if (fDur === '10min' && !du.includes('10 мин')) return false;
+          if (fDur === '1hour' && !du.includes('1 час')) return false;
+          if (fDur === 'long' && !(du.includes('8 час') || du.includes('24 час') || du.includes('сут') || du.includes('дн') || du.includes('рассе'))) return false;
+        }
+
+        const comp = (sp.components || '').toUpperCase();
+        if (fComp === 'has_v' && !(comp.includes('В') || comp.includes('V'))) return false;
+        if (fComp === 'has_s' && !(comp.includes('С') || comp.includes('S'))) return false;
+        if (fComp === 'has_m' && !(comp.includes('М') || comp.includes('M'))) return false;
+        if (fComp === 'no_v' && (comp.includes('В') || comp.includes('V'))) return false;
+        if (fComp === 'no_m' && (comp.includes('М') || comp.includes('M'))) return false;
+
+        if (fConc === 'yes' && !sp.concentration) return false;
+        if (fConc === 'no' && sp.concentration) return false;
+        if (fRit === 'yes' && !sp.ritual) return false;
+        if (fRit === 'no' && sp.ritual) return false;
+
+        if (q && !(
+          (sp.name || '') + ' ' + (sp.school || '') + ' ' + (sp.castTime || '') + ' ' +
+          (sp.range || '') + ' ' + (sp.duration || '') + ' ' + (sp.components || '') + ' ' + (sp.desc || '')
+        ).toLowerCase().includes(q)) return false;
+
         return true;
-      }).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+      }).sort((a, b) => a.level - b.level || (a.name || '').localeCompare(b.name || ''));
 
       if (!list.length) {
-        box.innerHTML = `<div class="text-xs text-slate-500 dark:text-slate-400 text-center py-6">Заклинаний пока нет (или не найдены по фильтру). Нажмите «+ Добавить заклинание».</div>`;
+        box.innerHTML = `<div class="text-xs text-slate-500 dark:text-slate-400 text-center py-6">Заклинаний пока нет (или не найдены по фильтрам). Нажмите «+ Добавить заклинание».</div>`;
         return;
       }
 
@@ -2171,10 +2288,24 @@
             <select data-sp="${sp.id}" data-field="level" class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-bold">
               ${Array.from({ length: 10 }, (_, i) => `<option value="${i}" ${Number(sp.level) === i ? 'selected' : ''}>${i === 0 ? 'Заговор' : i + ' круг'}</option>`).join('')}
             </select>
-            <input data-sp="${sp.id}" data-field="school" value="${escapeHtml(sp.school || '')}" placeholder="Школа / тег" class="sp-input w-28 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs" />
+            <input data-sp="${sp.id}" data-field="school" value="${escapeHtml(sp.school || '')}" placeholder="Школа магии" class="sp-input w-28 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs" />
             <button data-sp-del="${sp.id}" class="text-xs text-red-500 hover:text-red-400 px-1.5">✕</button>
           </div>
-          <textarea data-sp="${sp.id}" data-field="desc" placeholder="Дистанция, длительность, компоненты, описание..." class="sp-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2 text-xs min-h-[48px] resize-y">${escapeHtml(sp.desc || '')}</textarea>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 text-xs items-center">
+            <input data-sp="${sp.id}" data-field="castTime" value="${escapeHtml(sp.castTime || '')}" placeholder="Время (1 действие)" class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px]" />
+            <input data-sp="${sp.id}" data-field="range" value="${escapeHtml(sp.range || '')}" placeholder="Дальность (60 фт.)" class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px]" />
+            <input data-sp="${sp.id}" data-field="duration" value="${escapeHtml(sp.duration || '')}" placeholder="Длит. (1 минута)" class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px]" />
+            <input data-sp="${sp.id}" data-field="components" value="${escapeHtml(sp.components || '')}" placeholder="Комп. (В, С, М)" class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px]" />
+            <label class="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px] cursor-pointer select-none">
+              <input data-sp-conc="${sp.id}" type="checkbox" ${sp.concentration ? 'checked' : ''} class="sp-conc-cb w-3.5 h-3.5 rounded" />
+              <span>Конц.</span>
+            </label>
+            <label class="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px] cursor-pointer select-none">
+              <input data-sp-rit="${sp.id}" type="checkbox" ${sp.ritual ? 'checked' : ''} class="sp-rit-cb w-3.5 h-3.5 rounded" />
+              <span>Ритуал</span>
+            </label>
+          </div>
+          <textarea data-sp="${sp.id}" data-field="desc" placeholder="Описание эффекта, спасбросок, урон на более высоких кругах..." class="sp-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2 text-xs min-h-[48px] resize-y">${escapeHtml(sp.desc || '')}</textarea>
         </div>
       `).join('');
     }
@@ -2506,7 +2637,7 @@
       });
     });
 
-    const poolDice = [4, 6, 8, 10, 12, 20, 100];
+    const poolDice = [2, 4, 6, 8, 10, 12, 20, 100];
     const poolCounts = {};
     poolDice.forEach(s => poolCounts[s] = 0);
     function renderPool() {
@@ -2665,6 +2796,8 @@
       if (e.target.classList.contains('cnt-max-input')) { const c = ch.counters.find(x => x.id === e.target.dataset.cntMax); if (c) { c.max = Math.max(1, parseInt(e.target.value || '1', 10)); saveState(); renderAll(); } }
       if (e.target.classList.contains('slot-max-input')) { const s = ch.spellSlots[parseInt(e.target.dataset.slotMax, 10)]; if (s) { s.max = Math.max(0, Math.min(10, parseInt(e.target.value || '0', 10))); s.used = Math.min(s.used, s.max); saveState(); renderAll(); } }
       if (e.target.classList.contains('sp-prep-cb')) { const sp = ch.spells.find(x => x.id === e.target.dataset.spPrep); if (sp) { sp.prepared = e.target.checked; saveState(); } }
+      if (e.target.classList.contains('sp-conc-cb')) { const sp = ch.spells.find(x => x.id === e.target.dataset.spConc); if (sp) { sp.concentration = e.target.checked; saveState(); } }
+      if (e.target.classList.contains('sp-rit-cb')) { const sp = ch.spells.find(x => x.id === e.target.dataset.spRit); if (sp) { sp.ritual = e.target.checked; saveState(); } }
     });
 
     document.body.addEventListener('input', (e) => {
@@ -2701,8 +2834,37 @@
       saveState(); renderAll();
     });
     document.getElementById('btnAddSpell').addEventListener('click', () => {
-      curChar().spells.push({ id: uid(), name: '', level: 1, school: '', desc: '', prepared: false });
+      curChar().spells.push({
+        id: uid(), name: '', level: 1, school: '',
+        castTime: '1 действие', range: '', duration: 'Мгновенно',
+        components: 'В, С', concentration: false, ritual: false,
+        desc: '', prepared: false
+      });
       saveState(); renderAll();
+    });
+    document.getElementById('btnResetSlots').addEventListener('click', () => {
+      curChar().spellSlots.forEach(s => s.used = 0); saveState(); renderAll();
+      showToast('Ячейки восстановлены', 'Все ячейки заклинаний сброшены.');
+    });
+    const SPELL_FILTER_IDS = [
+      'spellSearch', 'spellFilterLevel', 'spellFilterPrep', 'spellFilterSchool',
+      'spellFilterCastTime', 'spellFilterRange', 'spellFilterDuration',
+      'spellFilterComp', 'spellFilterConc', 'spellFilterRitual'
+    ];
+    SPELL_FILTER_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', () => renderSpellsList(curChar()));
+        el.addEventListener('change', () => renderSpellsList(curChar()));
+      }
+    });
+    document.getElementById('btnResetSpellFilters').addEventListener('click', () => {
+      document.getElementById('spellSearch').value = '';
+      SPELL_FILTER_IDS.slice(1).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = 'all';
+      });
+      renderSpellsList(curChar());
     });
     document.getElementById('btnResetSlots').addEventListener('click', () => {
       curChar().spellSlots.forEach(s => s.used = 0); saveState(); renderAll();
