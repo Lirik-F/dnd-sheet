@@ -353,8 +353,8 @@
                 <select id="f_armorType" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1 font-medium">
                   <option value="none">Нет доспеха</option>
                   <option value="light">Лёгкий</option>
-                  <option value="medium">Средний (макс +2 ЛОВ)</option>
-                  <option value="heavy">Тяжёлый (без ЛОВ)</option>
+                  <option value="medium">Средний</option>
+                  <option value="heavy">Тяжёлый</option>
                 </select>
               </div>
               <div>
@@ -500,6 +500,10 @@
                 <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
                   <div class="text-[9px] font-bold text-purple-600 dark:text-purple-300">ПМ</div>
                   <input id="c_pp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
+                </div>
+              </div>
+              <textarea id="t_equipment" data-resize="equipment" placeholder="Снаряжение, предметы, припасы..." class="resizable-box w-full rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
+            </div>
             <div class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="block text-[10px] uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">Прочие владения и языки</label>
@@ -1073,7 +1077,7 @@
     ];
 
     const FIGHTING_STYLES = [
-      'Бой вслепую', 'Бой двумя оружиями', 'Бой на защите', 'Дуэлянт',
+      'Бой вслепую', 'Бой двумя оружиями', 'Оборона', 'Дуэлянт',
       'Защита', 'Перехват', 'Сражение большим оружием', 'Стрельба',
       'Техника боя без оружия', 'Метательное оружие'
     ];
@@ -2325,6 +2329,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.characters) && parsed.characters.length > 0) {
+            normalizeState(parsed);
             parsed.characters.forEach(c => {
               if (!c.armor) c.armor = { name: '', type: 'none', baseAC: 10, hasShield: false, extraSources: [] };
               if (!Array.isArray(c.armor.extraSources)) c.armor.extraSources = [];
@@ -2343,6 +2348,19 @@
       } catch (e) { console.error(e); }
       const starter = createEmptyChar('Пример героя');
       return { theme: 'dark', customColors: { ...DEFAULT_COLORS }, activeCharId: starter.id, characters: [starter], rollHistory: [] };
+    }
+
+    function normalizeState(data) {
+      data.characters = data.characters.map(c => {
+        const d = createEmptyChar();
+        const r = { ...d, ...c };
+        ['abilities', 'saveProf', 'skillProf', 'armor', 'coins', 'toggles'].forEach(k => r[k] = { ...d[k], ...(c[k] || {}) });
+        return r;
+      });
+      if (!Array.isArray(data.rollHistory)) data.rollHistory = [];
+      data.theme = data.theme || 'dark';
+      data.customColors = { ...DEFAULT_COLORS, ...(data.customColors || {}) };
+      return data;
     }
 
     function saveState() {
@@ -2912,7 +2930,8 @@
 
     function calcAttackHitBonus(ch, a) {
       if (a.stat && a.stat !== 'manual') {
-        return profBonusOf(ch.level) + modOf(ch.abilities[a.stat] ?? 10) + (parseInt(a.hitBonus, 10) || 0);
+        const isProf = a.proficient !== false;
+        return (isProf ? profBonusOf(ch.level) : 0) + modOf(ch.abilities[a.stat] ?? 10) + (parseInt(a.hitBonus, 10) || 0);
       }
       return parseInt(String(a.bonus ?? '0').replace(/\s+/g, ''), 10) || 0;
     }
@@ -2927,6 +2946,7 @@
         const atkType = a.type || 'weapon';
         const atkStat = a.stat || 'manual';
         const isAutoHit = atkStat !== 'manual';
+        const isProf = a.proficient !== false;
         const extraHit = parseInt(a.hitBonus, 10) || 0;
         const computedHit = fmtMod(calcAttackHitBonus(ch, a));
         const isVersatile = !!(a.versatileDamage && a.versatileDamage.trim());
@@ -2936,6 +2956,9 @@
         return `
         <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2 space-y-2">
           <div class="flex flex-wrap items-center gap-1.5 text-[11px] pb-1 border-b border-slate-200/70 dark:border-obsidian-700/70">
+            <button data-atk-prof="${a.id}" type="button" title="${isProf ? 'Владение есть (БМ добавляется к попаданию). Клик — выключить' : 'Нет владения (без БМ). Клик — включить'}" class="px-2 py-0.5 rounded-lg border font-bold transition ${isProf ? 'ui-accent-soft ui-accent-border' : 'border-slate-300 dark:border-obsidian-700 bg-white/50 dark:bg-obsidian-900/50 text-slate-400 opacity-60'}">
+              ⚔ ${isProf ? 'Владею' : 'Не владею'}
+            </button>
             <select data-atk="${a.id}" data-field="type" class="atk-select rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-0.5 font-semibold">
               <option value="weapon" ${atkType === 'weapon' ? 'selected' : ''}>Оружие</option>
               <option value="spell" ${atkType === 'spell' ? 'selected' : ''}>Заклинание</option>
@@ -2953,7 +2976,7 @@
             ${isAutoHit ? `
               <span class="text-slate-500 dark:text-slate-400 ml-1">Доп. к попадению:</span>
               <input data-atk="${a.id}" data-field="hitBonus" type="number" value="${extraHit}" title="Дополнительный модификатор к броску попадания (напр. +1 для маг. оружия)" class="atk-hitbonus-input w-12 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-1.5 py-0.5 text-center font-bold font-mono" />
-              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">БМ (${fmtMod(profBonusOf(ch.level))}) + ${statShort} (${fmtMod(modOf(ch.abilities[atkStat] ?? 10))})${extraHit !== 0 ? ` ${extraHit > 0 ? '+' : '−'} ${Math.abs(extraHit)}` : ''}${atkType === 'weapon' ? ` · Урон: +${statShort}` : ' · Урон: как указано'}</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">${isProf ? `БМ (${fmtMod(profBonusOf(ch.level))}) + ` : ''}${statShort} (${fmtMod(modOf(ch.abilities[atkStat] ?? 10))})${extraHit !== 0 ? ` ${extraHit > 0 ? '+' : '−'} ${Math.abs(extraHit)}` : ''}${atkType === 'weapon' ? ` · Урон: +${statShort}` : ' · Урон: как указано'}</span>
             ` : ''}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
@@ -3110,7 +3133,7 @@
           if (fRange === 'touch' && !rg.includes('касан')) return false;
           if (fRange === 'close' && (ft === null || ft > 30)) return false;
           if (fRange === 'mid' && (ft === null || ft <= 30 || ft > 90)) return false;
-          if (fRange === 'far' && (ft !== null && ft <= 90)) return false;
+          if (fRange === 'far' && (rg.includes('себя') || rg.includes('касан') || (ft !== null && ft <= 90))) return false;
         }
 
         const du = (sp.duration || '').toLowerCase();
@@ -3467,8 +3490,8 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed && Array.isArray(parsed.characters)) {
-            state = parsed; saveState(); renderAll();
+          if (parsed && Array.isArray(parsed.characters) && parsed.characters.length) {
+            state = normalizeState(parsed); saveState(); renderAll();
             showToast('Импорт выполнен', 'Персонажи загружены.');
           }
         } catch { showToast('Ошибка импорта', 'Некорректный JSON-файл.', 'error'); }
@@ -3633,6 +3656,17 @@
         return;
       }
 
+      const atkProf = e.target.closest('[data-atk-prof]');
+      if (atkProf) {
+        const a = ch.attacks.find(x => x.id === atkProf.dataset.atkProf);
+        if (a) {
+          a.proficient = a.proficient === false ? true : false;
+          saveState();
+          renderAttacks(ch);
+        }
+        return;
+      }
+
       const atkTog = e.target.closest('[data-atk-toggle]');
       if (atkTog) {
         const a = ch.attacks.find(x => x.id === atkTog.dataset.atkToggle);
@@ -3740,6 +3774,8 @@
         const a = ch.attacks.find(x => x.id === e.target.dataset.atk);
         if (a) { a[e.target.dataset.field] = e.target.value; saveState(); renderAttacks(ch); }
       }
+      if (e.target.classList.contains('atk-hitbonus-input') || e.target.dataset.field === 'versatileDamage') renderAttacks(ch);
+      if (e.target.classList.contains('counter-color-picker')) renderCounters(ch);
       if (e.target.classList.contains('combat-toggle-cb')) {
         if (!ch.toggles) ch.toggles = {};
         ch.toggles[e.target.dataset.toggle] = e.target.checked;
@@ -3791,12 +3827,12 @@
       if (e.target.classList.contains('atk-input')) { const a = ch.attacks.find(x => x.id === e.target.dataset.atk); if (a) { a[e.target.dataset.field] = e.target.value; saveState(); } }
       if (e.target.classList.contains('atk-hitbonus-input')) {
         const a = ch.attacks.find(x => x.id === e.target.dataset.atk);
-        if (a) { a.hitBonus = parseInt(e.target.value || '0', 10) || 0; saveState(); renderAttacks(ch); }
+        if (a) { a.hitBonus = parseInt(e.target.value || '0', 10) || 0; saveState(); }
       }
       if (e.target.classList.contains('cnt-name-input')) { const c = ch.counters.find(x => x.id === e.target.dataset.cntName); if (c) { c.name = e.target.value; saveState(); } }
       if (e.target.classList.contains('counter-color-picker')) {
         const c = ch.counters.find(x => x.id === e.target.dataset.cntColor);
-        if (c) { c.color = e.target.value; saveState(); renderCounters(ch); }
+        if (c) { c.color = e.target.value; saveState(); }
       }
       if (e.target.classList.contains('cb-title-input')) { const b = ch.customBlocks.find(x => x.id === e.target.dataset.cbTitle); if (b) { b.title = e.target.value; saveState(); } }
       if (e.target.classList.contains('cb-content-input')) { const b = ch.customBlocks.find(x => x.id === e.target.dataset.cbContent); if (b) { b.content = e.target.value; saveState(); } }
@@ -4097,7 +4133,7 @@
         };
       });
       raceGrid.querySelectorAll('[data-cr-rbonus]').forEach(inp => {
-        inp.oninput = () => {
+        inp.onchange = () => {
           const k = inp.dataset.crRbonus;
           crRaceBonus[k] = parseInt(inp.value || '0', 10) || 0;
           renderCrStats();
@@ -4267,7 +4303,7 @@
         ch.classFeatures += `\n\n=== Подкласс: ${selectedCrSubclass.name} (${selectedCrSubclass.src}) ===\n${selectedCrSubclass.desc}`;
         if (clsName === 'Чародей' && selectedCrSubclass.name.toLowerCase().includes('дракон')) { ch.hpMax += 1; ch.hpCurrent += 1; }
       }
-      ch.counters = cls.resources(1).map(r => ({ id: uid(), ...r, used: 0, color: state.customColors?.pip || DEFAULT_COLORS.pip }));
+      ch.counters = cls.resources(1).map(r => ({ id: uid(), ...r, ...(r.name === 'Вдохновение барда' ? { max: Math.max(1, modOf(ch.abilities.cha)) } : {}), used: 0, color: state.customColors?.pip || DEFAULT_COLORS.pip }));
 
       if (cls.caster === 'full') FULL_CASTER_SLOTS[1].forEach((m, i) => ch.spellSlots[i].max = m);
       else if (cls.caster === 'artificer') ARTIFICER_SLOTS[1].forEach((m, i) => ch.spellSlots[i].max = m);
@@ -4559,6 +4595,7 @@
       document.getElementById('lu_asiSection').classList.toggle('hidden', !asiLevels.includes(nextLvl));
       document.getElementById('lu_featDetailsBox').classList.add('hidden');
       document.getElementById('levelUpModal').classList.remove('hidden');
+      renderLuFeatList();
     });
 
     function appendProfLine(ch, label) {
@@ -4592,6 +4629,7 @@
       const hpMode = document.querySelector('input[name="lu_hpMode"]:checked').value;
       const gain = hpMode === 'avg' ? Math.max(1, Math.floor(die / 2) + 1 + modOf(ch.abilities.con)) : Math.max(1, rollDie(die) + modOf(ch.abilities.con));
 
+      const oldConMod = modOf(ch.abilities.con);
       ch.level = nextLvl;
       ch.hitDiceTotal = nextLvl;
       ch.hpMax += gain;
@@ -4658,9 +4696,9 @@
           if (f.id === 'fighting_initiate') {
             const st = document.getElementById('lu_fo_style')?.value;
             extraNote += `\nБоевой стиль: ${st}.`;
-            if (st === 'Защита') {
+            if (st === 'Оборона') {
               if (!Array.isArray(ch.armor.extraSources)) ch.armor.extraSources = [];
-              ch.armor.extraSources.push({ id: uid(), name: 'Боевой стиль «Защита»', mod: 1, enabled: true });
+              ch.armor.extraSources.push({ id: uid(), name: 'Боевой стиль «Оборона» (только в доспехе)', mod: 1, enabled: true });
             }
           }
           if (f.id === 'eldritch_adept') extraNote += `\nВоззвание: ${document.getElementById('lu_fo_inv')?.value}.`;
@@ -4710,10 +4748,27 @@
         }
       }
 
+      // Рост модификатора ТЕЛ добавляет хиты за все уровни
+      const conGain = (modOf(ch.abilities.con) - oldConMod) * nextLvl;
+      const dragonHp = ch.className === 'Чародей' && (ch.subclass || '').toLowerCase().includes('дракон') ? (selectedSubclassInModal ? nextLvl : 1) : 0;
+      ch.hpMax += conGain + dragonHp;
+      ch.hpCurrent += conGain + dragonHp;
+      const bard = ch.className === 'Бард' && ch.counters.find(c => c.name === 'Вдохновение барда');
+      if (bard) bard.max = Math.max(1, modOf(ch.abilities.cha));
+
       saveState();
       document.getElementById('levelUpModal').classList.add('hidden');
       renderAll();
       showToast(`Уровень ${nextLvl}!`, `Макс. ХП увеличено на +${gain}.`);
+    });
+
+    document.body.addEventListener('mouseup', (e) => {
+      const key = e.target.dataset?.resize;
+      if (!key || !e.target.offsetHeight) return;
+      const ch = curChar();
+      ch.boxHeights = ch.boxHeights || {};
+      ch.boxHeights[key] = e.target.offsetHeight;
+      saveState();
     });
 
     renderAll();
