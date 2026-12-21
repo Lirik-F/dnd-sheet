@@ -64,7 +64,6 @@
       box-shadow: 0 4px 24px -8px rgba(0, 0, 0, 0.45);
     }
 
-    /* Компактный выбор цвета для каждого счётчика */
     input[type="color"].counter-color-picker {
       -webkit-appearance: none;
       appearance: none;
@@ -85,7 +84,6 @@
       border-radius: 9999px;
     }
   </style>
-  <!-- Динамические пользовательские цвета -->
   <style id="dynamic-theme-colors"></style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
@@ -93,7 +91,6 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-obsidian-700 bg-white/90 dark:bg-obsidian-900/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <!-- Brand + Character Switcher -->
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-lg ui-brand-badge flex items-center justify-center shadow text-white font-serif font-bold text-sm">
@@ -115,7 +112,6 @@
         </button>
       </div>
 
-      <!-- Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <button id="btnLevelUp" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 shadow transition">
           ▲ Уровень
@@ -145,7 +141,6 @@
       </div>
     </div>
 
-    <!-- Tabs & Roll Mode Bar -->
     <div class="max-w-7xl mx-auto px-3 sm:px-5 pb-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1 bg-slate-200/70 dark:bg-obsidian-850 p-1 rounded-xl">
         <button data-tab="sheet" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-obsidian-700 shadow text-amber-600 dark:text-gold-400">
@@ -159,7 +154,6 @@
         </button>
       </div>
 
-      <!-- Roll Mode Toggle -->
       <div class="flex items-center gap-1.5 text-xs">
         <span class="text-slate-500 dark:text-slate-400 hidden sm:inline">Режим броска:</span>
         <div class="inline-flex rounded-lg border border-slate-300 dark:border-obsidian-700 overflow-hidden bg-white dark:bg-obsidian-850">
@@ -177,7 +171,6 @@
     <!-- HEADER / IDENTITY & PORTRAIT CARD -->
     <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 sm:p-4">
       <div class="flex flex-col md:flex-row gap-4 items-start">
-        <!-- Portrait Block -->
         <div class="flex flex-col items-center gap-2 w-full md:w-36 shrink-0">
           <div class="relative w-28 h-28 md:w-36 md:h-36 rounded-2xl overflow-hidden border-2 ui-accent-border bg-slate-200 dark:bg-obsidian-800 flex items-center justify-center">
             <img id="portraitImg" alt="Портрет персонажа" class="w-full h-full object-cover hidden" />
@@ -203,7 +196,6 @@
           </button>
         </div>
 
-        <!-- Character Identity Fields -->
         <div class="flex-1 w-full space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div class="sm:col-span-2">
@@ -285,7 +277,6 @@
 
           <!-- COMBAT STATS ROW -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <!-- AC, Initiative, Speed -->
             <div class="md:col-span-5 grid grid-cols-3 gap-2">
               <div class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2.5 text-center">
                 <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">КД</div>
@@ -305,7 +296,6 @@
               </div>
             </div>
 
-            <!-- COMBINED HP CARD -->
             <div class="md:col-span-7 fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 flex flex-col justify-between gap-2">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-obsidian-700 pb-1.5">
                 <span class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Здоровье (Хиты)</span>
@@ -373,7 +363,6 @@
               </div>
             </div>
 
-            <!-- EXTRA AC SOURCES -->
             <div class="space-y-2 pt-1 border-t border-slate-200 dark:border-obsidian-700">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <button id="btnAddACSource" type="button" class="text-xs rounded-lg ui-accent-soft border px-2.5 py-1 font-semibold transition">
@@ -430,12 +419,14 @@
 
           <!-- ATTACKS & SPELL ATTACKS -->
           <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-xs uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">Атаки и заклинания</h2>
               <button id="btnAddAttack" class="text-xs rounded-lg ui-accent-soft border px-2.5 py-1 font-semibold transition">
                 + Добавить строку
               </button>
             </div>
+            <!-- Тоглы боевых черт (GWM / Sharpshooter) -->
+            <div id="combatTogglesBar" class="hidden flex flex-wrap gap-2 pb-1"></div>
             <div class="hidden sm:grid grid-cols-12 gap-2 text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1 font-semibold">
               <div class="col-span-3">Название</div>
               <div class="col-span-2">Бонус атаки</div>
@@ -588,7 +579,6 @@
           </select>
         </div>
 
-        <!-- Дополнительные фильтры заклинаний -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 items-center pt-1 border-t border-slate-200 dark:border-obsidian-700 text-xs">
           <select id="spellFilterCastTime" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5">
             <option value="all">Время: любое</option>
@@ -799,7 +789,6 @@
         </div>
       </div>
 
-      <!-- Ability Scores -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Характеристики</label>
@@ -808,7 +797,6 @@
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="cr_statsGrid"></div>
       </div>
 
-      <!-- Level 1 Subclass Selection -->
       <div id="cr_subclassSection" class="hidden space-y-2 border-t border-slate-200 dark:border-obsidian-700 pt-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-gold-400">
@@ -819,7 +807,6 @@
         <div id="cr_subclassGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1"></div>
       </div>
 
-      <!-- Combinatorial Equipment or Gold -->
       <div class="space-y-2 border-t border-slate-200 dark:border-obsidian-700 pt-3">
         <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Стартовое снаряжение (комбинаторный выбор)</label>
         <div class="flex flex-wrap gap-3 text-sm">
@@ -883,28 +870,51 @@
           <div id="lu_subclassGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- ASI / Feat Picker -->
+        <!-- ASI / Feat / Custom Feat Picker -->
         <div id="lu_asiSection" class="hidden space-y-2.5 border-t border-slate-200 dark:border-obsidian-700 pt-3">
           <div class="text-xs font-bold uppercase tracking-wider text-indigo-500 dark:text-indigo-400">
-            Увеличение характеристик (ASI) или выбор черты (Feat)
+            Увеличение характеристик (ASI) или выбор черты
           </div>
           <div class="flex flex-wrap gap-4 text-sm">
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="radio" name="lu_asiMode" value="asi" checked class="accent-indigo-500" />
-              <span>+2 к одной или +1/+1 к двум характеристикам</span>
+              <span>+2 к одной или +1/+1 к двум</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="radio" name="lu_asiMode" value="feat" class="accent-indigo-500" />
-              <span>Выбрать черту (Feat)</span>
+              <span>Выбрать черту (57 шт.)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="lu_asiMode" value="custom" class="accent-indigo-500" />
+              <span>Своя черта</span>
             </label>
           </div>
           <div id="lu_asiControls" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <select id="lu_asi1" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5"></select>
             <select id="lu_asi2" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5"></select>
           </div>
-          <div id="lu_featControls" class="hidden space-y-2">
-            <select id="lu_featSelect" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5 text-sm font-semibold"></select>
-            <div id="lu_featDesc" class="text-xs p-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-slate-600 dark:text-slate-300"></div>
+          <div id="lu_featControls" class="hidden space-y-2.5">
+            <div class="flex flex-wrap gap-2 items-center">
+              <input id="lu_featSearch" type="text" placeholder="Поиск черты..." class="flex-1 min-w-[160px] rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5 text-xs" />
+              <select id="lu_featSrcFilter" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5 text-xs">
+                <option value="all">Все источники (57)</option>
+                <option value="PH14">Player's Handbook (42)</option>
+                <option value="TCE">Tasha's Cauldron (15)</option>
+              </select>
+            </div>
+            <div id="lu_featList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1"></div>
+            <div id="lu_featDetailsBox" class="hidden rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 p-3 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span id="lu_featSelTitle" class="font-bold text-sm text-amber-600 dark:text-gold-400"></span>
+                <span id="lu_featSelStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+              </div>
+              <div id="lu_featSelPrereq" class="text-[11px] font-semibold"></div>
+              <div id="lu_featSelDesc" class="text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed max-h-40 overflow-y-auto pr-1"></div>
+              <div id="lu_featOptions" class="space-y-2 pt-2 border-t border-slate-200 dark:border-obsidian-700"></div>
+            </div>
+          </div>
+          <div id="lu_customFeatInfo" class="hidden text-xs p-3 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-slate-600 dark:text-slate-300">
+            В раздел «Умения класса, подкласса и черты» будет добавлена запись <b>«Взята своя черта»</b>. Характеристики и прочие параметры листа автоматически не изменяются — вы сможете заполнить её вручную.
           </div>
         </div>
       </div>
@@ -933,7 +943,7 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     // ============================================================
-    // 1. D&D 5e (2014) REFERENCE DATA: 13 OFFICIAL CLASSES + FEATS
+    // 1. D&D 5e (2014) REFERENCE DATA: 13 CLASSES + 57 FEATS (PH14 + TCE)
     // ============================================================
     const ABILITIES = [
       { key: 'str', name: 'Сила', short: 'СИЛ', skills: [
@@ -967,25 +977,455 @@
       ]}
     ];
 
+    const ALL_SKILLS = ABILITIES.flatMap(a => a.skills.map(s => ({ key: s.key, name: s.name, ab: a.name })));
+
+    const MANEUVERS_LIST = [
+      'Атака с финтом', 'Атака с выпадом', 'Вдохновляющий клинок', 'Командирский удар',
+      'Контрудар', 'Маневренная атака', 'Обезоруживающая атака', 'Парирование',
+      'Передвижение союзника', 'Подсечка', 'Прицельная атака', 'Провоцирующая атака',
+      'Рассекающий удар', 'Толкающая атака', 'Устрашающая атака', 'Уклонение в движении'
+    ];
+
+    const FIGHTING_STYLES = [
+      'Бой вслепую', 'Бой двумя оружиями', 'Бой на защите', 'Дуэлянт',
+      'Защита', 'Перехват', 'Сражение большим оружием', 'Стрельба',
+      'Техника боя без оружия', 'Метательное оружие'
+    ];
+
+    const METAMAGIC_LIST = [
+      'Аккуратное заклинание', 'Далёкое заклинание', 'Искажённое заклинание',
+      'Незаметное заклинание', 'Продлённое заклинание', 'Раздвоенное заклинание',
+      'Связанное заклинание', 'Ускоренное заклинание', 'Усиленное заклинание',
+      'Ищущее заклинание'
+    ];
+
+    const INVOCATIONS_LIST = [
+      'Взор дьявола', 'Взрыв отчаяния', 'Власть над стихиями', 'Глаза рунного хранителя',
+      'Доспех теней', 'Звериная речь', 'Копьё Летиса', 'Маска тысячи лиц',
+      'Мистический взор', 'Мучительный взрыв', 'Наставление старейшины', 'Обманчивый облик',
+      'Отталкивающий взрыв', 'Повелитель мириад форм', 'Потусторонний прыжок', 'Таинственный разум',
+      'Туманные видения', 'Шёпот могилы', 'Ярость бури'
+    ];
+
+    const ELEMENTS_LIST = ['Кислота', 'Холод', 'Огонь', 'Электричество', 'Звук'];
+
+    const LANGUAGES_LIST = [
+      'Общий', 'Дварфийский', 'Эльфийский', 'Великаний', 'Гномий', 'Гоблинский',
+      'Полуросликов', 'Орочий', 'Ауран', 'Акван', 'Игнан', 'Терран',
+      'Драконий', 'Бездны', 'Инфернальный', 'Небесный', 'Глубинная речь', 'Подземный', 'Сильван'
+    ];
+
+    const ARTISAN_TOOLS_LIST = [
+      'Инструменты алхимика', 'Инструменты вора', 'Инструменты гончара', 'Инструменты каллиграфа',
+      'Инструменты картографа', 'Инструменты кожевника', 'Инструменты кузнеца', 'Инструменты плотника',
+      'Инструменты резчика по дереву', 'Инструменты ремонтника', 'Инструменты сапожника',
+      'Инструменты стеклодува', 'Инструменты строителя', 'Инструменты ткача', 'Инструменты художника',
+      'Инструменты ювелира', 'Кухонная утварь', 'Набор травника', 'Набор отравителя', 'Инструменты пивовара'
+    ];
+
+    const AB_NAMES = { str: 'Сила', dex: 'Ловкость', con: 'Телосложение', int: 'Интеллект', wis: 'Мудрость', cha: 'Харизма' };
+
+    function hasProf(ch, regex) {
+      return regex.test((ch.proficiencies || '').toLowerCase());
+    }
+    function canCastSpell(ch) {
+      const cls = CLASSES_DATA[ch.className];
+      if (cls && cls.caster) {
+        if (cls.caster === 'half' && ch.level < 2) return false;
+        return true;
+      }
+      if (ch.spells && ch.spells.length > 0) return true;
+      if (ch.spellSlots && ch.spellSlots.some(s => s.max > 0)) return true;
+      return false;
+    }
+
     const FEATS_DATA = [
-      { name: 'Бдительный (Alert)', src: 'PHB', desc: '+5 к инициативе; нельзя застать врасплох, пока в сознании; скрытые существа не получают преимущество.' },
-      { name: 'Боевой заклинатель (War Caster)', src: 'PHB', desc: 'Преимущество на спасброски ТЕЛ для концентрации; соматика с оружием/щитом; заклинание как провоцированная атака.' },
-      { name: 'Везунчик (Lucky)', src: 'PHB', desc: '3 очка удачи в день: можно перебросить любой свой d20 или атаку врага по вам.' },
-      { name: 'Мастер большого оружия (Great Weapon Master)', src: 'PHB', desc: 'Доп. атака бонусным действием при крите/убийстве; -5 к атаке для +10 к урону тяжёлым оружием.' },
-      { name: 'Меткий стрелок (Sharpshooter)', src: 'PHB', desc: 'Нет помехи на дальней дистанции, игнор укрытий 1/2 и 3/4; -5 к атаке для +10 к урону дальнобойным оружием.' },
-      { name: 'Мастер щитов (Shield Master)', src: 'PHB', desc: 'Толчок щитом бонусным действием; бонус щита к спасброскам ЛОВ; 0 урона при успехе вместо половины.' },
-      { name: 'Страж (Sentinel)', src: 'PHB', desc: 'Скорость цели = 0 при попадании провоцированной атакой; реакция на атаку врага по союзнику.' },
-      { name: 'Подвижный (Mobile)', src: 'PHB', desc: '+10 фт. к скорости; Рывок игнорирует трудную местность; цель вашей атаки не может бить вас провоцированной.' },
-      { name: 'Мастер древкового оружия (Polearm Master)', src: 'PHB', desc: 'Бонусная атака древком (1к4); провоцированная атака при входе врага в вашу досягаемость.' },
-      { name: 'Живучий (Tough)', src: 'PHB', desc: 'Максимум хитов увеличивается на +2 за каждый текущий и будущий уровень.' },
-      { name: 'Эксперт в арбалетах (Crossbow Expert)', src: 'PHB', desc: 'Игнор перезарядки; нет помехи вблизи; бонусная атака ручным арбалетом.' },
-      { name: 'Устойчивый (Resilient)', src: 'PHB', desc: '+1 к выбранной характеристике и владение её спасбросками.' },
-      { name: 'Убийца магов (Mage Slayer)', src: 'PHB', desc: 'Реакция на каст в 5 фт., помеха на концентрацию от вашего урона.' },
-      { name: 'Воодушевляющий лидер (Inspiring Leader)', src: 'PHB', desc: '10-минутная речь даёт 6 союзникам временные ХП = уровень + мод. ХАР.' },
-      { name: 'Посвящённый в магию (Magic Initiate)', src: 'PHB', desc: '2 заговора и 1 заклинание 1 круга выбранного класса (1/длинный отдых).' },
-      { name: 'Коснувшийся фей (Fey Touched)', src: 'TCoE', desc: '+1 ИНТ/МДР/ХАР; Туманный шаг и 1 заклинание 1 круга (Прорицание/Очарование).' },
-      { name: 'Коснувшийся теней (Shadow Touched)', src: 'TCoE', desc: '+1 ИНТ/МДР/ХАР; Невидимость и 1 заклинание 1 круга (Иллюзия/Некромантия).' },
-      { name: 'Телекинетик (Telekinetic)', src: 'TCoE', desc: '+1 ИНТ/МДР/ХАР; невидимая Волшебная рука; толчок на 5 фт. бонусным действием.' }
+      // === Player's Handbook (PH14) — 42 черты ===
+      {
+        id: 'actor', name: 'Артистичный', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['cha'],
+        desc: '• Значение вашей Харизмы увеличивается на 1, но не выше 20.\n• Вы совершаете с преимуществом проверки Харизмы (Обман) и Харизмы (Выступление), когда пытаетесь выдать себя за другого человека.\n• Вы можете подражать речи другого человека или звукам, издаваемым другими существами. Вы должны слышать этого человека или этот звук не менее 1 минуты. Успешная проверка Мудрости (Проницательность), противопоставленная вашей проверке Харизмы (Обман), позволяет слушателю понять, что звук фальшивый.'
+      },
+      {
+        id: 'athlete', name: 'Атлетичный', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['str', 'dex'],
+        desc: '• Увеличьте значение Силы или Ловкости на 1, но не выше 20.\n• Когда вы лежите ничком, чтобы встать на ноги, вам нужно потратить всего 5 футов передвижения вместо половины вашей скорости.\n• Лазание больше не стоит вам дополнительного движения.\n• Вы можете совершить прыжок в длину или высоту с разбега, пробежав всего 5 футов вместо 10.'
+      },
+      {
+        id: 'alert', name: 'Бдительный', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Вы получаете бонус +5 к инициативе.\n• Вас нельзя застать врасплох, пока вы находитесь в сознании.\n• Другие существа не получают преимущества при бросках атаки против вас за то, что вы не видите их.'
+      },
+      {
+        id: 'war_caster', name: 'Боевой заклинатель', src: 'PH14',
+        prereqText: 'Нет (по PHB: способность накладывать хотя бы одно заклинание)',
+        check: () => ({ ok: true }),
+        desc: '• Вы совершаете с преимуществом спасброски Телосложения, когда поддерживаете концентрацию на заклинании и получаете урон.\n• Вы можете выполнять соматический компонент заклинаний, даже если держите оружие или щит в одной или обеих руках.\n• Когда движение враждебного существа провоцирует от вас провоцированную атаку, вы можете реакцией наложить на это существо заклинание вместо совершения провоцированной атаки. Время накладывания заклинания должно быть 1 действие, и оно должно нацеливаться только на это существо.'
+      },
+      {
+        id: 'grappler', name: 'Борец', src: 'PH14',
+        prereqText: 'Сила 13 или выше',
+        check: (ch) => (ch.abilities.str >= 13 ? { ok: true } : { ok: false, reason: 'Нужна Сила 13+' }),
+        desc: '• Вы совершаете с преимуществом броски атаки против существ, схваченных вами.\n• Вы можете действием попытаться обездвижить существо, схваченное вами. Для этого совершите ещё одну проверку захвата. При успехе вы и существо становитесь опутанными, пока захват не закончится.'
+      },
+      {
+        id: 'lucky', name: 'Везунчик', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: 'У вас есть 3 очка удачи. Каждый раз, когда вы совершаете бросок атаки, проверку характеристики или спасбросок, вы можете потратить одно очко удачи, чтобы бросить дополнительную к20. Вы можете потратить очко удачи после того, как бросите кость, но до того, как станут известны последствия броска. Вы сами выбираете, какую из к20 использовать.\nВы также можете потратить одно очко удачи, когда по вам совершается бросок атаки. Бросьте к20 и решите, использовать ли результат атаки врага или ваш собственный бросок.\nВы восстанавливаете потраченные очки удачи после окончания длинного отдыха.'
+      },
+      {
+        id: 'mounted_combatant', name: 'Верховой боец', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Вы совершаете с преимуществом рукопашные броски атаки против существ без скакуна, размер которых меньше размера вашего скакуна.\n• Вы можете заставить атаку, нацеленную на вашего скакуна, вместо этого нацелиться на вас.\n• Если ваш скакун попадает под действие эффекта, позволяющего совершить спасбросок Ловкости, чтобы получить только половину урона, он вместо этого не получает урона при успехе и получает половину урона при провале.'
+      },
+      {
+        id: 'observant', name: 'Внимательный', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['int', 'wis'],
+        desc: '• Увеличьте значение Интеллекта или Мудрости на 1, но не выше 20.\n• Если вы видите рот существа, говорящего на языке, который вы понимаете, вы можете понять, что оно говорит, читая по губам.\n• Вы получаете бонус +5 к пассивным значениям Мудрости (Внимательность) и Интеллекта (Анализ).'
+      },
+      {
+        id: 'martial_adept', name: 'Воинский адепт', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        customUi: 'maneuvers',
+        desc: '• Вы изучаете два приёма на ваш выбор из доступных архетипу Воина «Мастер боевого искусства». Если у приёма есть требование к спасброску, Сл равна 8 + ваш бонус мастерства + ваш модификатор Силы или Ловкости (на ваш выбор).\n• Вы получаете одну кость превосходства (к6), которая добавляется к имеющимся у вас, если они есть. Эта кость используется для питания ваших приёмов и восстанавливается после окончания короткого или длинного отдыха.'
+      },
+      {
+        id: 'inspiring_leader', name: 'Воодушевляющий лидер', src: 'PH14',
+        prereqText: 'Харизма 13 или выше',
+        check: (ch) => (ch.abilities.cha >= 13 ? { ok: true } : { ok: false, reason: 'Нужна Харизма 13+' }),
+        desc: 'Вы можете потратить 10 минут на воодушевление своих спутников, поддерживая их решимость сражаться. Выберите до шести дружественных существ (включая себя) в пределах 30 футов от себя, способных видеть или слышать вас и понимать вас. Каждое существо получает временные хиты, равные вашему уровню + ваш модификатор Харизмы. Существо не может снова получить временные хиты от этой черты, пока не закончит короткий или длинный отдых.'
+      },
+      {
+        id: 'savage_attacker', name: 'Дикий атакующий', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: 'Один раз в ход, когда вы бросаете кости урона для рукопашной атаки оружием, вы можете перебросить кости урона оружия и использовать любой из двух результатов.'
+      },
+      {
+        id: 'tavern_brawler', name: 'Драчун', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['str', 'con'],
+        desc: '• Увеличьте значение Силы или Телосложения на 1, но не выше 20.\n• Вы владеете импровизированным оружием.\n• Ваш безоружный удар наносит 1к4 дробящего урона вместо обычного.\n• Когда вы попадаете по существу безоружным ударом или импровизированным оружием в свой ход, вы можете бонусным действием попытаться схватить цель.'
+      },
+      {
+        id: 'lightly_armored', name: 'Знаток лёгких доспехов', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['str', 'dex'],
+        desc: '• Увеличьте значение Силы или Ловкости на 1, но не выше 20.\n• Вы получаете владение лёгкими доспехами.'
+      },
+      {
+        id: 'moderately_armored', name: 'Знаток средних доспехов', src: 'PH14',
+        prereqText: 'Владение лёгкими доспехами',
+        check: (ch) => (hasProf(ch, /л[её]гк.*доспех/) ? { ok: true } : { ok: false, reason: 'Нужно владение лёгкими доспехами' }),
+        statChoices: ['str', 'dex'],
+        desc: '• Увеличьте значение Силы или Ловкости на 1, но не выше 20.\n• Вы получаете владение средними доспехами и щитами.'
+      },
+      {
+        id: 'heavily_armored', name: 'Знаток тяжёлых доспехов', src: 'PH14',
+        prereqText: 'Владение средними доспехами',
+        check: (ch) => (hasProf(ch, /средн.*доспех|все доспехи/) ? { ok: true } : { ok: false, reason: 'Нужно владение средними доспехами' }),
+        statChoices: ['str'],
+        desc: '• Увеличьте значение Силы на 1, но не выше 20.\n• Вы получаете владение тяжёлыми доспехами.'
+      },
+      {
+        id: 'dual_wielder', name: 'Использование двух оружий', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Вы получаете бонус +1 к КД, пока держите по одному рукопашному оружию в каждой руке.\n• Вы можете сражаться двумя оружиями, даже если одноручное рукопашное оружие, которое вы держите, не обладает свойством «лёгкое».\n• Вы можете доставать или убирать два одноручных оружия одновременно.'
+      },
+      {
+        id: 'dungeon_delver', name: 'Исследователь подземелий', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Вы совершаете с преимуществом проверки Мудрости (Внимательность) и Интеллекта (Анализ), сделанные для обнаружения потайных дверей.\n• Вы совершаете с преимуществом спасброски, совершаемые чтобы избежать ловушек или противостоять им.\n• У вас есть сопротивление урону, наносимому ловушками.\n• Перемещение в быстром темпе не накладывает штраф −5 на вашу пассивную Мудрость (Внимательность).'
+      },
+      {
+        id: 'tough', name: 'Крепкий', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: 'Ваш максимум хитов увеличивается на величину, равную вашему удвоенному уровню, когда вы получаете эту черту. Впоследствии каждый раз, когда вы получаете уровень, ваш максимум хитов увеличивается на дополнительные 2 хита.'
+      },
+      {
+        id: 'healer', name: 'Лекарь', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Когда вы используете комплект целителя для стабилизации умирающего существа, оно также восстанавливает 1 хит.\n• Действием вы можете потратить одно использование комплекта целителя, чтобы вылечить существо и восстановить ему 1к6 + 4 хитов, плюс дополнительные хиты, равные максимальному количеству костей хитов существа. Существо не может снова восстановить хиты этой чертой, пока не закончит короткий или длинный отдых.'
+      },
+      {
+        id: 'great_weapon_master', name: 'Мастер большого оружия', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• В свой ход, когда вы совершаете критическое попадание рукопашным оружием или снижаете хиты существа до 0, вы можете бонусным действием совершить одну рукопашную атаку оружием.\n• Перед тем как совершить рукопашную атаку тяжёлым оружием, которым вы владеете, вы можете принять штраф −5 к броску атаки. Если атака попадает, вы добавляете +10 к урону атаки.'
+      },
+      {
+        id: 'polearm_master', name: 'Мастер древкового оружия', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Когда вы совершаете действие Атака и атакуете только глефой, алебардой, боевым посохом или копьём, вы можете бонусным действием совершить рукопашную атаку противоположным концом оружия (1к4 дробящего урона).\n• Пока вы держите глефу, алебарду, пику, боевой посох или копьё, другие существа провоцируют от вас провоцированную атаку, когда входят в вашу досягаемость.'
+      },
+      {
+        id: 'weapon_master', name: 'Мастер оружия', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['str', 'dex'],
+        customUi: 'weapon4',
+        desc: '• Увеличьте значение Силы или Ловкости на 1, но не выше 20.\n• Вы получаете владение четырьмя видами оружия на ваш выбор. Каждое должно быть простым или воинским.'
+      },
+      {
+        id: 'medium_armor_master', name: 'Мастер средних доспехов', src: 'PH14',
+        prereqText: 'Владение средними доспехами',
+        check: (ch) => (hasProf(ch, /средн.*доспех|все доспехи/) ? { ok: true } : { ok: false, reason: 'Нужно владение средними доспехами' }),
+        desc: '• Ношение средних доспехов не накладывает помеху на ваши проверки Ловкости (Скрытность).\n• Когда вы носите средние доспехи, вы можете добавить к КД до 3 вместо 2, если ваша Ловкость равна 16 или выше.'
+      },
+      {
+        id: 'heavy_armor_master', name: 'Мастер тяжёлых доспехов', src: 'PH14',
+        prereqText: 'Владение тяжёлыми доспехами',
+        check: (ch) => (hasProf(ch, /тяж[её]л.*доспех|все доспехи/) ? { ok: true } : { ok: false, reason: 'Нужно владение тяжёлыми доспехами' }),
+        statChoices: ['str'],
+        desc: '• Увеличьте значение Силы на 1, но не выше 20.\n• Пока вы носите тяжёлые доспехи, дробящий, колющий и рубящий урон, получаемый вами от немагического оружия, уменьшается на 3.'
+      },
+      {
+        id: 'shield_master', name: 'Мастер щитов', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Если вы совершаете действие Атака в свой ход, вы можете бонусным действием попытаться толкнуть существо в пределах 5 футов от вас щитом.\n• Если вы не недееспособны, вы можете добавить бонус КД от щита ко всем спасброскам Ловкости от заклинаний или других опасных эффектов, нацеленных только на вас.\n• Если эффект позволяет вам совершить спасбросок Ловкости, чтобы получить только половину урона, вы можете реакцией не получить урона при успехе.'
+      },
+      {
+        id: 'sharpshooter', name: 'Меткий стрелок', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Атака на дальней дистанции не накладывает помеху на ваши броски дальнобойных атак оружием.\n• Ваши дальнобойные атаки оружием игнорируют укрытие на половину и три четверти.\n• Перед тем как совершить атаку дальнобойным оружием, которым вы владеете, вы можете принять штраф −5 к броску атаки. Если атака попадает, вы добавляете +10 к урону атаки.'
+      },
+      {
+        id: 'charger', name: 'Натиск', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: 'Когда вы действием совершаете Рывок, вы можете бонусным действием совершить одну рукопашную атаку оружием или попытаться толкнуть существо. Если вы переместились минимум на 10 футов по прямой непосредственно перед этим, вы либо получаете бонус +5 к броску урона атаки, либо отталкиваете цель на 10 футов.'
+      },
+      {
+        id: 'defensive_duelist', name: 'Оборонительный дуэлянт', src: 'PH14',
+        prereqText: 'Ловкость 13 или выше',
+        check: (ch) => (ch.abilities.dex >= 13 ? { ok: true } : { ok: false, reason: 'Нужна Ловкость 13+' }),
+        desc: 'Когда вы держите фехтовальное оружие, которым владеете, и другое существо попадает по вам рукопашной атакой, вы можете реакцией добавить свой бонус мастерства к своему КД против этой атаки, потенциально превращая попадание в промах.'
+      },
+      {
+        id: 'skilled', name: 'Одарённый', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        customUi: 'skilled3',
+        desc: 'Вы получаете владение любым сочетанием трёх навыков или инструментов на ваш выбор.'
+      },
+      {
+        id: 'keen_mind', name: 'Отличный ум', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['int'],
+        desc: '• Увеличьте значение Интеллекта на 1, но не выше 20.\n• Вы всегда знаете, где находится север.\n• Вы всегда знаете, сколько часов осталось до следующего восхода или заката солнца.\n• Вы точно помните всё, что видели или слышали в течение последнего месяца.'
+      },
+      {
+        id: 'mobile', name: 'Подвижный', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Ваша скорость увеличивается на 10 футов.\n• Когда вы совершаете Рывок, труднопроходимая местность не требует от вас дополнительного движения в этот ход.\n• Когда вы совершаете рукопашную атаку по существу, вы не провоцируете провоцированную атаку от этого существа до конца хода, независимо от того, попали вы или нет.'
+      },
+      {
+        id: 'magic_initiate', name: 'Посвящённый в магию', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        reminder: 'Не забудьте добавить во вкладку «Заклинания»: 2 заговора и 1 заклинание 1-го уровня из списка выбранного класса (1 бесплатное применение на длинный отдых).',
+        desc: 'Выберите класс: бард, жрец, друид, колдун, чародей или волшебник. Вы изучаете два заговора на ваш выбор из списка заклинаний этого класса. Кроме того, выберите одно заклинание 1-го уровня из того же списка. Вы изучаете это заклинание и можете накладывать его на самом низком уровне (1 раз за длинный отдых).'
+      },
+      {
+        id: 'ritual_caster', name: 'Проводник ритуалов', src: 'PH14',
+        prereqText: 'Интеллект или Мудрость 13 или выше',
+        check: (ch) => (ch.abilities.int >= 13 || ch.abilities.wis >= 13 ? { ok: true } : { ok: false, reason: 'Нужен Интеллект или Мудрость 13+' }),
+        reminder: 'Не забудьте добавить во вкладку «Заклинания»: 2 ритуальных заклинания 1-го уровня из списка выбранного класса (в книгу ритуалов).',
+        desc: 'Вы изучили ряд заклинаний, которые можете накладывать в виде ритуалов. Эти заклинания записаны в книгу ритуалов. Выберите класс: бард, жрец, друид, колдун, чародей или волшебник. Вы получаете книгу ритуалов, содержащую два заклинания 1-го уровня на ваш выбор со свойством «ритуал».'
+      },
+      {
+        id: 'skulker', name: 'Проныра', src: 'PH14',
+        prereqText: 'Ловкость 13 или выше',
+        check: (ch) => (ch.abilities.dex >= 13 ? { ok: true } : { ok: false, reason: 'Нужна Ловкость 13+' }),
+        desc: '• Вы можете попытаться спрятаться, когда вас лишь слегка заслоняет.\n• Когда вы спрятаны от существа и промахиваетесь по нему дальнобойной атакой оружием, сама атака не выдаёт вашего местоположения.\n• Тусклый свет не накладывает помеху на ваши проверки Мудрости (Внимательность), полагающиеся на зрение.'
+      },
+      {
+        id: 'spell_sniper', name: 'Снайпер заклинаний', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        reminder: 'Не забудьте добавить во вкладку «Заклинания»: 1 заговор с броском атаки. Дальность атакующих заклинаний ×2.',
+        desc: '• Когда вы накладываете заклинание, требующее совершить бросок атаки, дистанция заклинания удваивается.\n• Ваши атаки заклинаниями игнорируют укрытие на половину и три четверти.\n• Вы изучаете один заговор, требующий броска атаки.'
+      },
+      {
+        id: 'durable', name: 'Стойкий', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['con'],
+        desc: '• Увеличьте значение Телосложения на 1, но не выше 20.\n• Когда вы бросаете кость хитов для восстановления хитов, минимальное количество хитов, которое вы восстанавливаете этим броском, равно удвоенному модификатору вашего Телосложения (минимум 2).'
+      },
+      {
+        id: 'sentinel', name: 'Страж', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Когда вы попадаете по существу провоцированной атакой, скорость существа становится 0 до конца хода.\n• Существа в пределах 5 футов от вас провоцируют от вас провоцированную атаку, даже если они совершили действие Отход.\n• Когда существо в пределах 5 футов от вас атакует цель, отличную от вас (и у цели нет этой черты), вы можете реакцией совершить рукопашную атаку оружием по атакующему.'
+      },
+      {
+        id: 'elemental_adept', name: 'Стихийный адепт', src: 'PH14',
+        prereqText: 'Способность накладывать хотя бы одно заклинание',
+        check: (ch) => (canCastSpell(ch) ? { ok: true } : { ok: false, reason: 'Нужна способность накладывать заклинания' }),
+        customUi: 'element',
+        desc: 'Выберите один из следующих видов урона: кислота, холод, огонь, электричество или звук. Заклинания, которые вы накладываете, игнорируют сопротивление урону выбранного типа. Кроме того, когда вы бросаете кости урона для заклинания, наносящего урон этого типа, вы можете считать любую 1 на кости урона за 2.'
+      },
+      {
+        id: 'mage_slayer', name: 'Убийца магов', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Когда существо в пределах 5 футов от вас накладывает заклинание, вы можете реакцией совершить по нему рукопашную атаку оружием.\n• Когда вы наносите урон существу, концентрирующемуся на заклинании, это существо совершает с помехой спасбросок для поддержания концентрации.\n• Вы совершаете с преимуществом спасброски от заклинаний, наложенных существами в пределах 5 футов от вас.'
+      },
+      {
+        id: 'resilient', name: 'Устойчивый', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['str', 'dex', 'con', 'int', 'wis', 'cha'],
+        desc: 'Выберите одну характеристику. Вы получаете следующие преимущества:\n• Увеличьте значение выбранной характеристики на 1, но не выше 20.\n• Вы получаете владение спасбросками выбранной характеристики.'
+      },
+      {
+        id: 'crossbow_expert', name: 'Эксперт в арбалетах', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Вы игнорируете свойство «перезарядка» арбалетов, которыми владеете.\n• Нахождение в пределах 5 футов от враждебного существа не накладывает помеху на ваши броски дальнобойных атак.\n• Когда вы совершаете действие Атака и атакуете одноручным оружием, вы можете бонусным действием атаковать из заряженного ручного арбалета, который вы держите.'
+      },
+      {
+        id: 'linguist', name: 'Языковед', src: 'PH14',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['int'],
+        customUi: 'languages3',
+        desc: '• Увеличьте значение Интеллекта на 1, но не выше 20.\n• Вы изучаете три языка на ваш выбор.\n• Вы можете создавать письменные шифры. Другие не смогут расшифровать написанное вами, если вы не научите их, или если они не преуспеют в проверке Интеллекта (Сл равна вашему значению Интеллекта + бонус мастерства).'
+      },
+
+      // === Tasha's Cauldron of Everything (TCE) — 15 черт ===
+      {
+        id: 'fighting_initiate', name: 'Адепт боевого стиля', src: 'TCE',
+        prereqText: 'Владение хотя бы одним воинским (боевым) оружием',
+        check: (ch) => (hasProf(ch, /воинск|боево|длинн|коротк.*меч|рапир|секир|боевой/) ? { ok: true } : { ok: false, reason: 'Нужно владение боевым/воинским оружием' }),
+        customUi: 'fighting_style',
+        desc: 'Вы изучаете один Боевой стиль на ваш выбор из списка Воина. Если вы уже владеете этим стилем, вы можете выбрать другой. Всякий раз, когда вы достигаете уровня, дающего Увеличение характеристик, вы можете заменить этот Боевой стиль другим из списка Воина.'
+      },
+      {
+        id: 'metamagic_adept', name: 'Адепт метамагии', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        customUi: 'metamagic2',
+        desc: '• Вы изучаете два варианта Метамагии на ваш выбор из списка Чародея. Вы можете использовать только один вариант Метамагии за заклинание, если иное не указано.\n• Вы получаете 2 единицы чародейства для питания Метамагии (восстанавливаются после длинного отдыха).'
+      },
+      {
+        id: 'eldritch_adept', name: 'Адепт таинств', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        customUi: 'invocation',
+        desc: 'Изучая оккультные знания, вы открываете Таинственные воззвания. Вы изучаете одно Таинственное воззвание на ваш выбор из списка Колдуна. Если у воззвания есть требования, вы можете выбрать его только если являетесь колдуном, отвечающим этим требованиям.'
+      },
+      {
+        id: 'gunner', name: 'Артиллерист', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['dex'],
+        desc: '• Увеличьте значение Ловкости на 1, но не выше 20.\n• Вы получаете владение огнестрельным оружием.\n• Вы игнорируете свойство «перезарядка» огнестрельного оружия.\n• Нахождение в пределах 5 футов от враждебного существа не накладывает помеху на ваши броски дальнобойных атак.'
+      },
+      {
+        id: 'shadow_touched', name: 'Затронутый тенями', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['int', 'wis', 'cha'],
+        reminder: 'Не забудьте добавить во вкладку «Заклинания»: «Невидимость» (1 шт.) + 1 заклинание 1-го уровня школы Иллюзии или Некромантии (по 1 бесплатному применению на длинный отдых).',
+        desc: '• Увеличьте значение Интеллекта, Мудрости или Харизмы на 1, но не выше 20.\n• Вы изучаете заклинание «невидимость» и одно заклинание 1-го уровня на ваш выбор из школы Иллюзии или Некромантии. Вы можете накладывать каждое из них без траты ячейки раз в длинный отдых.'
+      },
+      {
+        id: 'fey_touched', name: 'Затронутый феями', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['int', 'wis', 'cha'],
+        reminder: 'Не забудьте добавить во вкладку «Заклинания»: «Туманный шаг» (1 шт.) + 1 заклинание 1-го уровня школы Очарования или Прорицания (по 1 бесплатному применению на длинный отдых).',
+        desc: '• Увеличьте значение Интеллекта, Мудрости или Харизмы на 1, но не выше 20.\n• Вы изучаете заклинание «туманный шаг» и одно заклинание 1-го уровня на ваш выбор из школы Очарования или Прорицания. Вы можете накладывать каждое из них без траты ячейки раз в длинный отдых.'
+      },
+      {
+        id: 'artificer_initiate', name: 'Искусник', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        customUi: 'tool1',
+        reminder: 'Не забудьте добавить во вкладку «Заклинания»: 1 заговор и 1 заклинание 1-го уровня из списка Изобретателя (1 бесплатное применение на длинный отдых).',
+        desc: '• Вы изучаете один заговор на ваш выбор из списка заклинаний Изобретателя и одно заклинание 1-го уровня из того же списка.\n• Вы можете накладывать это заклинание 1-го уровня без траты ячейки раз в длинный отдых.\n• Вы получаете владение одним видом инструментов ремесленника на ваш выбор.'
+      },
+      {
+        id: 'crusher', name: 'Костолом', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['str', 'con'],
+        desc: '• Увеличьте значение Силы или Телосложения на 1, но не выше 20.\n• Один раз в ход, когда вы попадаете по существу атакой, наносящей дробящий урон, вы можете переместить его на 5 футов в незанятое пространство.\n• При критическом попадании, наносящем дробящий урон, все броски атаки против этого существа совершаются с преимуществом до начала вашего следующего хода.'
+      },
+      {
+        id: 'poisoner', name: 'Отравитель', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        desc: '• Когда вы совершаете бросок урона, игнорируйте сопротивление урону ядом.\n• Вы можете бонусным действием нанести яд на оружие или боеприпасы.\n• Вы получаете владение набором отравителя. Потратив 1 час и 50 зм, вы можете создать дозы яда, равные вашему бонусу мастерства.'
+      },
+      {
+        id: 'piercer', name: 'Пронзатель', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['str', 'dex'],
+        desc: '• Увеличьте значение Силы или Ловкости на 1, но не выше 20.\n• Один раз в ход, когда вы попадаете по существу атакой, наносящей колющий урон, вы можете перебросить одну из костей урона и должны использовать новый результат.\n• При критическом попадании, наносящем колющий урон, вы можете бросить одну дополнительную кость урона.'
+      },
+      {
+        id: 'slasher', name: 'Рубака', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['str', 'dex'],
+        desc: '• Увеличьте значение Силы или Ловкости на 1, но не выше 20.\n• Один раз в ход, когда вы попадаете по существу атакой, наносящей рубящий урон, вы можете уменьшить скорость цели на 10 футов до начала вашего следующего хода.\n• При критическом попадании, наносящем рубящий урон, цель совершает броски атаки с помехой до начала вашего следующего хода.'
+      },
+      {
+        id: 'telekinetic', name: 'Телекинетик', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['int', 'wis', 'cha'],
+        reminder: 'Не забудьте добавить во вкладку «Заклинания»: заговор «Волшебная рука».',
+        desc: '• Увеличьте значение Интеллекта, Мудрости или Харизмы на 1, но не выше 20.\n• Вы изучаете заговор «волшебная рука». Рука невидима и не требует В и С компонентов.\n• Бонусным действием вы можете попытаться телекинетически толкнуть существо в пределах 30 футов (спасбросок Силы) на 5 футов к себе или от себя.'
+      },
+      {
+        id: 'telepathic', name: 'Телепат', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['int', 'wis', 'cha'],
+        reminder: 'Не забудьте добавить во вкладку «Заклинания»: «Обнаружение мыслей» (2-й уровень, 1 бесплатное применение на длинный отдых).',
+        desc: '• Увеличьте значение Интеллекта, Мудрости или Харизмы на 1, но не выше 20.\n• Вы можете мысленно общаться с любым существом, которое видите в пределах 60 футов.\n• Вы изучаете заклинание «обнаружение мыслей» и можете накладывать его без траты ячейки и компонентов раз в длинный отдых.'
+      },
+      {
+        id: 'chef', name: 'Шеф-повар', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['con', 'wis'],
+        desc: '• Увеличьте значение Телосложения или Мудрости на 1, но не выше 20.\n• Вы получаете владение кухонной утварью.\n• Во время короткого отдыха вы можете приготовить особую еду: существа, потратившие кость хитов, восстанавливают дополнительные 1к8 хитов.\n• Имея 1 час, вы можете приготовить порции лакомств (число равно вашему БМ), которые дают временные хиты, равные вашему бонусу мастерства.'
+      },
+      {
+        id: 'skill_expert', name: 'Эксперт по навыкам', src: 'TCE',
+        prereqText: 'Нет',
+        check: () => ({ ok: true }),
+        statChoices: ['str', 'dex', 'con', 'int', 'wis', 'cha'],
+        customUi: 'skill_expert',
+        desc: '• Увеличьте значение одной характеристики на ваш выбор на 1, но не выше 20.\n• Вы получаете владение одним навыком на ваш выбор.\n• Выберите один навык, которым вы уже владеете. Вы получаете компетентность в этом навыке (бонус мастерства удваивается).'
+      }
     ];
 
     const FULL_CASTER_SLOTS = [
@@ -1020,7 +1460,6 @@
     });
     const A = (name, type, baseAC, shield = false) => ({ name, type, baseAC, shield });
 
-    // Справочники для выбора «любое простое / воинское оружие» и «музыкальный инструмент»
     const SIMPLE_WEAPONS = [
       W('Боевой посох', '1d6', 'дробящий', 'str', 'Универсальное', '1d8'),
       W('Булава', '1d6', 'дробящий', 'str'),
@@ -1064,11 +1503,12 @@
       W('Ятаган', '1d6', 'рубящий', 'dex', 'Фехтовальное, лёгкое')
     ];
 
+    const ALL_WEAPONS_NAMES = [...SIMPLE_WEAPONS, ...MARTIAL_WEAPONS].map(w => w.name);
     const MARTIAL_MELEE_WEAPONS = MARTIAL_WEAPONS.filter(w => !w.props.includes('Боеприпасы'));
     const SIMPLE_MELEE_WEAPONS = SIMPLE_WEAPONS.filter(w => !w.props.includes('Боеприпасы'));
 
     const MUSICAL_INSTRUMENTS = [
-      'Барабан', 'Виола', 'Волынка', 'Лю́тня', 'Лира',
+      'Барабан', 'Виола', 'Волынка', 'Лютня', 'Лира',
       'Рожок', 'Свирель', 'Флейта', 'Цимбалы', 'Шарманка'
     ];
 
@@ -1529,6 +1969,7 @@
     let activeTab = 'sheet';
     let selectedSubclassInModal = null;
     let selectedCrSubclass = null;
+    let selectedFeatId = null;
     let promptCallback = null;
 
     const modOf = (score) => Math.floor(((Number(score) || 10) - 10) / 2);
@@ -1556,6 +1997,7 @@
         skillProf: {},
         armor: { name: '', type: 'none', baseAC: 10, hasShield: false, extraSources: [] },
         initiativeBonus: 0,
+        passivePerceptionBonus: 0,
         speed: '30 фт.',
         hpMax: 10,
         hpCurrent: 10,
@@ -1567,6 +2009,8 @@
         deathFail: 0,
         attacks: [],
         counters: [],
+        feats: [],
+        toggles: { gwm: false, sharpshooter: false, defDuelist: false },
         racialTraits: '',
         classFeatures: '',
         traits: '',
@@ -1596,6 +2040,9 @@
             parsed.characters.forEach(c => {
               if (!c.armor) c.armor = { name: '', type: 'none', baseAC: 10, hasShield: false, extraSources: [] };
               if (!Array.isArray(c.armor.extraSources)) c.armor.extraSources = [];
+              if (!Array.isArray(c.feats)) c.feats = [];
+              if (!c.toggles) c.toggles = { gwm: false, sharpshooter: false, defDuelist: false };
+              if (c.passivePerceptionBonus === undefined) c.passivePerceptionBonus = 0;
               if (c.adventureNotes === undefined) c.adventureNotes = '';
               if (c.backstory === undefined) c.backstory = '';
             });
@@ -1617,6 +2064,10 @@
       let c = state.characters.find(x => x.id === state.activeCharId);
       if (!c) { c = state.characters[0]; state.activeCharId = c.id; }
       return c;
+    }
+
+    function hasFeat(ch, id) {
+      return Array.isArray(ch.feats) && ch.feats.includes(id);
     }
 
     function hexToRgba(hex, alpha = 1) {
@@ -1643,23 +2094,17 @@
           --ui-spellslot: ${c.spellSlot};
           --ui-pip: ${c.pip};
         }
-
-        /* Текстовые акценты */
         .text-gold-400, .dark .dark\\:text-gold-400, .text-amber-600, .text-amber-700, .dark .dark\\:text-amber-400 {
           color: var(--ui-accent) !important;
         }
         .hover\\:text-amber-500:hover, .hover\\:text-amber-600:hover, .dark .dark\\:hover\\:text-gold-400:hover {
           color: var(--ui-accent) !important;
         }
-
-        /* Кнопки и бейджи с главным акцентом */
         .ui-accent-btn {
           background-color: var(--ui-accent) !important;
           color: #0b0d12 !important;
         }
-        .ui-accent-btn:hover {
-          filter: brightness(1.08);
-        }
+        .ui-accent-btn:hover { filter: brightness(1.08); }
         .ui-brand-badge {
           background: linear-gradient(135deg, var(--ui-accent), ${hexToRgba(c.accent, 0.6)}) !important;
           color: #0b0d12 !important;
@@ -1669,22 +2114,12 @@
           border-color: var(--ui-accent-border) !important;
           color: var(--ui-accent) !important;
         }
-        .ui-accent-soft:hover {
-          background-color: var(--ui-accent-soft-hover) !important;
-        }
-        .ui-accent-border {
-          border-color: var(--ui-accent-border) !important;
-        }
-
-        /* Фокус и рамки */
+        .ui-accent-soft:hover { background-color: var(--ui-accent-soft-hover) !important; }
+        .ui-accent-border { border-color: var(--ui-accent-border) !important; }
         .focus\\:ring-gold-500:focus { --tw-ring-color: var(--ui-accent) !important; }
         .hover\\:border-gold-500:hover, .hover\\:border-amber-500:hover { border-color: var(--ui-accent) !important; }
         .fantasy-border { border-color: var(--ui-border) !important; }
-
-        /* Галочки и радиокнопки */
         input[type="checkbox"], input[type="radio"] { accent-color: var(--ui-check); }
-
-        /* Кости хитов и ячейки заклинаний */
         .ui-hitdie-pip {
           background-color: var(--ui-hitdie) !important;
           border-color: var(--ui-hitdie) !important;
@@ -1705,6 +2140,7 @@
       const shieldBonus = armor.hasShield ? 2 : 0;
       const cls = (ch.className || '').trim();
       const sub = (ch.subclass || '').toLowerCase();
+      const pb = profBonusOf(ch.level);
 
       const extraList = Array.isArray(armor.extraSources) ? armor.extraSources : [];
       let extraTotal = 0;
@@ -1713,10 +2149,13 @@
         if (src && src.enabled) {
           const m = parseInt(src.mod, 10) || 0;
           extraTotal += m;
-          const label = (src.name || 'Бонус').trim();
-          extraParts.push(`${m >= 0 ? '+ ' : '− '}${label} (${fmtMod(m)})`);
+          extraParts.push(`${m >= 0 ? '+ ' : '− '}${(src.name || 'Бонус').trim()} (${fmtMod(m)})`);
         }
       });
+      if (hasFeat(ch, 'defensive_duelist') && ch.toggles?.defDuelist) {
+        extraTotal += pb;
+        extraParts.push(`+ Оборонительный дуэлянт (${fmtMod(pb)})`);
+      }
       const extraStr = extraParts.length ? ' ' + extraParts.join(' ') : '';
 
       if (armor.type === 'none') {
@@ -1742,9 +2181,10 @@
         return { ac: val, source: 'Лёгкий доспех', explain: `${base} + ЛОВ (${fmtMod(dexMod)})${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
       }
       if (armor.type === 'medium') {
-        const capDex = Math.min(2, dexMod);
+        const dexLimit = hasFeat(ch, 'medium_armor_master') ? 3 : 2;
+        const capDex = Math.min(dexLimit, dexMod);
         const val = base + capDex + shieldBonus + extraTotal;
-        return { ac: val, source: 'Средний доспех', explain: `${base} + ЛОВ (макс +2: ${fmtMod(capDex)})${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
+        return { ac: val, source: 'Средний доспех', explain: `${base} + ЛОВ (макс +${dexLimit}: ${fmtMod(capDex)})${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
       }
       const val = base + shieldBonus + extraTotal;
       return { ac: val, source: 'Тяжёлый доспех', explain: `${base}${shieldBonus ? ' + Щит (+2)' : ''}${extraStr} = ${val}` };
@@ -1775,6 +2215,27 @@
       `).join('');
     }
 
+    function renderCombatToggles(ch) {
+      const bar = document.getElementById('combatTogglesBar');
+      const items = [];
+      if (hasFeat(ch, 'great_weapon_master')) {
+        items.push(`<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${ch.toggles?.gwm ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-slate-100 dark:bg-obsidian-850 border-slate-300 dark:border-obsidian-700'}"><input type="checkbox" data-toggle="gwm" class="combat-toggle-cb" ${ch.toggles?.gwm ? 'checked' : ''} /> Мастер большого оружия (−5 попадание / +10 урон)</label>`);
+      }
+      if (hasFeat(ch, 'sharpshooter')) {
+        items.push(`<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${ch.toggles?.sharpshooter ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-slate-100 dark:bg-obsidian-850 border-slate-300 dark:border-obsidian-700'}"><input type="checkbox" data-toggle="sharpshooter" class="combat-toggle-cb" ${ch.toggles?.sharpshooter ? 'checked' : ''} /> Меткий стрелок (−5 попадание / +10 урон)</label>`);
+      }
+      if (hasFeat(ch, 'defensive_duelist')) {
+        items.push(`<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${ch.toggles?.defDuelist ? 'bg-sky-500/20 border-sky-500/50 text-sky-400' : 'bg-slate-100 dark:bg-obsidian-850 border-slate-300 dark:border-obsidian-700'}"><input type="checkbox" data-toggle="defDuelist" class="combat-toggle-cb" ${ch.toggles?.defDuelist ? 'checked' : ''} /> Оборонительный дуэлянт (+${profBonusOf(ch.level)} КД реакцией)</label>`);
+      }
+      if (items.length) {
+        bar.innerHTML = items.join('');
+        bar.classList.remove('hidden');
+      } else {
+        bar.innerHTML = '';
+        bar.classList.add('hidden');
+      }
+    }
+
     // ============================================================
     // 3. DICE ENGINE & TOASTS
     // ============================================================
@@ -1797,7 +2258,7 @@
       return total;
     }
 
-    function rollFormula(label, formulaRaw, isCrit = false) {
+    function rollFormula(label, formulaRaw, isCrit = false, extraMod = 0) {
       const cleaned = String(formulaRaw || '')
         .replace(/\s+/g, '')
         .replace(/[kKкК]/g, 'd')
@@ -1851,6 +2312,11 @@
       if (!hasAnyTerm) {
         showToast(label, `Не найдена формула кубов в "${formulaRaw}"`, 'error');
         return null;
+      }
+
+      if (extraMod !== 0) {
+        total += extraMod;
+        parts.push(extraMod > 0 ? ` + ${extraMod} (черта)` : ` − ${Math.abs(extraMod)} (черта)`);
       }
 
       const detail = `${parts.join('')} = ${total}`;
@@ -1941,6 +2407,7 @@
       document.getElementById('f_hasShield').checked = !!ch.armor?.hasShield;
       renderACSources(ch);
       updateACDisplay(ch);
+      renderCombatToggles(ch);
 
       setVal('f_initiative', modOf(ch.abilities.dex) + (ch.initiativeBonus || 0));
       setVal('f_speed', ch.speed);
@@ -1951,7 +2418,8 @@
       setVal('f_hitDiceTotal', ch.hitDiceTotal);
 
       const percLvl = ch.skillProf?.perception || 0;
-      document.getElementById('passivePerceptionDisplay').textContent = 10 + modOf(ch.abilities.wis) + pb * percLvl;
+      const ppVal = 10 + modOf(ch.abilities.wis) + pb * percLvl + (ch.passivePerceptionBonus || 0);
+      document.getElementById('passivePerceptionDisplay').textContent = ppVal;
 
       const textMap = {
         t_appearance: 'appearance', t_racialTraits: 'racialTraits', t_classFeatures: 'classFeatures',
@@ -2379,7 +2847,6 @@
       });
     });
 
-    // Basic input bindings
     const simpleMap = {
       f_name: 'name', f_playerName: 'playerName', f_className: 'className',
       f_subclass: 'subclass', f_race: 'race', f_background: 'background',
@@ -2417,7 +2884,6 @@
     document.getElementById('f_hitDieType').addEventListener('change', (e) => { curChar().hitDieType = e.target.value; saveState(); });
     document.getElementById('f_hitDiceTotal').addEventListener('change', (e) => { curChar().hitDiceTotal = Math.max(1, parseInt(e.target.value || '1', 10)); saveState(); renderAll(); });
 
-    // Armor bindings
     document.getElementById('f_armorName').addEventListener('input', (e) => { curChar().armor.name = e.target.value; saveState(); });
     document.getElementById('f_armorType').addEventListener('change', (e) => { curChar().armor.type = e.target.value; saveState(); renderAll(); });
     document.getElementById('f_armorBaseAC').addEventListener('input', (e) => { curChar().armor.baseAC = parseInt(e.target.value || '10', 10); saveState(); renderAll(); });
@@ -2430,7 +2896,6 @@
       saveState(); renderACSources(ch); updateACDisplay(ch);
     });
 
-    // HP Stepper & Damage/Heal
     document.querySelectorAll('.hp-step').forEach(btn => {
       btn.addEventListener('click', () => {
         const ch = curChar();
@@ -2464,7 +2929,6 @@
       showToast('Лечение', `+${heal} к текущим хитам.`);
     });
 
-    // Portrait
     document.getElementById('btnToggleAppearance').addEventListener('click', () => {
       document.getElementById('appearanceWrapper').classList.toggle('hidden');
     });
@@ -2484,7 +2948,6 @@
       curChar().portrait = ''; saveState(); renderAll();
     });
 
-    // Initiative & Hit Dice
     document.getElementById('btnRollInit').addEventListener('click', () => {
       const ch = curChar();
       rollD20Check('Инициатива', modOf(ch.abilities.dex) + (ch.initiativeBonus || 0));
@@ -2494,19 +2957,23 @@
       const avail = (ch.hitDiceTotal || 1) - (ch.hitDiceSpent || 0);
       if (avail <= 0) return showToast('Кости хитов', 'Нет доступных костей хитов.', 'error');
       const sides = parseInt((ch.hitDieType || 'd8').slice(1), 10);
-      const gain = Math.max(1, rollDie(sides) + modOf(ch.abilities.con));
+      const conMod = modOf(ch.abilities.con);
+      let gain = Math.max(1, rollDie(sides) + conMod);
+      if (hasFeat(ch, 'durable')) {
+        const minGain = Math.max(2, conMod * 2);
+        gain = Math.max(gain, minGain);
+      }
       ch.hitDiceSpent = (ch.hitDiceSpent || 0) + 1;
       ch.hpCurrent = Math.min(ch.hpMax, ch.hpCurrent + gain);
       saveState(); renderAll();
-      showToast('Кость хитов', `d${sides} + ТЕЛ = +${gain} ХП`);
+      showToast('Кость хитов', `d${sides} + ТЕЛ${hasFeat(ch, 'durable') ? ' (Стойкий)' : ''} = +${gain} ХП`);
     });
 
     document.getElementById('btnRollDeathSave').addEventListener('click', () => {
       const ch = curChar();
       const roll = rollDie(20);
       if (roll === 20) {
-        ch.deathSuccess = 0;
-        ch.deathFail = 0;
+        ch.deathSuccess = 0; ch.deathFail = 0;
         if ((ch.hpCurrent || 0) === 0) {
           ch.hpCurrent = 1;
           addHistory('Спасбросок от смерти', `[20] → +1 ХП (с 0), в сознании!`, 20);
@@ -2534,7 +3001,6 @@
       saveState(); renderAll();
     });
 
-    // Rests
     document.getElementById('btnShortRest').addEventListener('click', () => {
       const ch = curChar();
       ch.counters.forEach(c => { if (c.rest === 'short') c.used = 0; });
@@ -2554,7 +3020,6 @@
       showToast('Длинный отдых', 'ХП, ячейки, ресурсы и половина костей хитов восстановлены.');
     });
 
-    // Export / Import
     document.getElementById('btnExport').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -2578,7 +3043,6 @@
       reader.readAsText(file);
     });
 
-    // Color Theme Editor
     document.getElementById('btnOpenColors').addEventListener('click', () => {
       const c = { ...DEFAULT_COLORS, ...(state.customColors || {}) };
       document.getElementById('col_accent').value = c.accent;
@@ -2620,7 +3084,6 @@
       showToast('Цвета сброшены', 'Возвращена золотая тема.');
     });
 
-    // Dice Tray
     const diceTray = document.getElementById('diceTray');
     document.getElementById('btnToggleDiceTray').addEventListener('click', () => diceTray.classList.remove('translate-x-full'));
     document.getElementById('btnCloseDiceTray').addEventListener('click', () => diceTray.classList.add('translate-x-full'));
@@ -2668,7 +3131,6 @@
       if (f && f !== 'пул пуст') rollFormula('Пул кубов', f);
     });
 
-    // Dynamic Delegated Events
     document.body.addEventListener('click', (e) => {
       const ch = curChar();
       const closeBtn = e.target.closest('[data-close]');
@@ -2712,10 +3174,13 @@
       if (atkRoll) {
         const a = ch.attacks.find(x => x.id === atkRoll.dataset.atkId);
         if (!a) return;
-        if (atkRoll.dataset.atkRoll === 'hit') rollD20Check(`Атака: ${a.name}`, parseInt(String(a.bonus).replace(/\s+/g, ''), 10) || 0);
-        else {
+        const isPower = (hasFeat(ch, 'great_weapon_master') && ch.toggles?.gwm) || (hasFeat(ch, 'sharpshooter') && ch.toggles?.sharpshooter);
+        if (atkRoll.dataset.atkRoll === 'hit') {
+          const baseMod = parseInt(String(a.bonus).replace(/\s+/g, ''), 10) || 0;
+          rollD20Check(`Атака: ${a.name}${isPower ? ' (−5)' : ''}`, baseMod + (isPower ? -5 : 0));
+        } else {
           const dmgStr = (a.versatileDamage && a.grip === '2h') ? a.versatileDamage : a.damage;
-          rollFormula(`Урон: ${a.name}`, dmgStr, atkRoll.dataset.atkRoll === 'crit');
+          rollFormula(`Урон: ${a.name}`, dmgStr, atkRoll.dataset.atkRoll === 'crit', isPower ? 10 : 0);
         }
         return;
       }
@@ -2786,6 +3251,11 @@
 
     document.body.addEventListener('change', (e) => {
       const ch = curChar();
+      if (e.target.classList.contains('combat-toggle-cb')) {
+        if (!ch.toggles) ch.toggles = {};
+        ch.toggles[e.target.dataset.toggle] = e.target.checked;
+        saveState(); renderCombatToggles(ch); updateACDisplay(ch);
+      }
       if (e.target.classList.contains('acsrc-en-cb')) {
         const s = ch.armor?.extraSources?.find(x => x.id === e.target.dataset.acsrcEn);
         if (s) { s.enabled = e.target.checked; saveState(); renderACSources(ch); updateACDisplay(ch); }
@@ -2866,14 +3336,6 @@
       });
       renderSpellsList(curChar());
     });
-    document.getElementById('btnResetSlots').addEventListener('click', () => {
-      curChar().spellSlots.forEach(s => s.used = 0); saveState(); renderAll();
-      showToast('Ячейки восстановлены', 'Все ячейки заклинаний сброшены.');
-    });
-    ['spellSearch', 'spellFilterLevel', 'spellFilterPrep'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => renderSpellsList(curChar()));
-      document.getElementById(id).addEventListener('change', () => renderSpellsList(curChar()));
-    });
 
     function openPrompt(title, defVal, cb) {
       promptCallback = cb;
@@ -2888,7 +3350,7 @@
     });
 
     // ============================================================
-    // 6. QUICK CHARACTER CREATOR (with mandatory Level 1 Subclass)
+    // 6. QUICK CHARACTER CREATOR
     // ============================================================
     function getPickList(pickType) {
       if (pickType === 'simple') return SIMPLE_WEAPONS;
@@ -3046,9 +3508,8 @@
               const selEl = document.querySelector(`select[data-pick-sel="${gi}_${oi}_${pi}"]`);
               const item = list[parseInt(selEl?.value || '0', 10)];
               if (!item) continue;
-              if (typeof item === 'string') {
-                chosenNames.push(item);
-              } else {
+              if (typeof item === 'string') chosenNames.push(item);
+              else {
                 chosenNames.push(`${item.name} (${item.dice}${item.versatileDice ? '/' + item.versatileDice : ''} ${item.dmgType})`);
                 const sm = modOf(ch.abilities[item.stat || 'str']);
                 ch.attacks.push({
@@ -3090,19 +3551,138 @@
     });
 
     // ============================================================
-    // 7. LEVEL UP (with mandatory Subclass selection)
+    // 7. LEVEL UP: ASI / 57 FEATS (PH14 + TCE) / CUSTOM FEAT
     // ============================================================
     document.getElementById('lu_asi1').innerHTML = ABILITIES.map(a => `<option value="${a.key}">+1 к ${a.name}</option>`).join('');
     document.getElementById('lu_asi2').innerHTML = `<option value="none">+1 к той же (+2 всего)</option>` + ABILITIES.map(a => `<option value="${a.key}">+1 к ${a.name}</option>`).join('');
-    document.getElementById('lu_featSelect').innerHTML = FEATS_DATA.map((f, i) => `<option value="${i}">${f.name} (${f.src})</option>`).join('');
-    document.getElementById('lu_featSelect').addEventListener('change', () => {
-      document.getElementById('lu_featDesc').textContent = FEATS_DATA[parseInt(document.getElementById('lu_featSelect').value, 10)]?.desc || '';
-    });
+
+    function renderLuFeatList() {
+      const ch = curChar();
+      const q = (document.getElementById('lu_featSearch').value || '').toLowerCase().trim();
+      const src = document.getElementById('lu_featSrcFilter').value || 'all';
+      const box = document.getElementById('lu_featList');
+
+      const filtered = FEATS_DATA.filter(f => {
+        if (src !== 'all' && f.src !== src) return false;
+        if (q && !f.name.toLowerCase().includes(q) && !f.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="sm:col-span-2 text-xs text-slate-500 text-center py-4">Черты не найдены.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(f => {
+        const chk = f.check(ch);
+        const already = hasFeat(ch, f.id);
+        const active = selectedFeatId === f.id;
+        return `
+          <button type="button" data-feat-id="${f.id}" class="lu-feat-item text-left rounded-lg border p-2 text-xs transition ${active ? 'ui-accent-border ring-2 bg-amber-500/10' : 'border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 hover:border-gold-500'} ${!chk.ok || already ? 'opacity-60' : ''}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold truncate">${escapeHtml(f.name)}</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 shrink-0">${f.src}</span>
+            </div>
+            <div class="text-[10px] mt-0.5 ${already ? 'text-amber-500' : chk.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}">
+              ${already ? 'Уже взята' : chk.ok ? '✓ Доступна' : `✕ ${chk.reason}`}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.lu-feat-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedFeatId = btn.dataset.featId;
+          renderLuFeatList();
+          renderLuFeatDetails();
+        });
+      });
+    }
+
+    function renderLuFeatDetails() {
+      const box = document.getElementById('lu_featDetailsBox');
+      const f = FEATS_DATA.find(x => x.id === selectedFeatId);
+      if (!f) { box.classList.add('hidden'); return; }
+
+      const ch = curChar();
+      const chk = f.check(ch);
+      const already = hasFeat(ch, f.id);
+
+      box.classList.remove('hidden');
+      document.getElementById('lu_featSelTitle').textContent = `${f.name} (${f.src})`;
+      const st = document.getElementById('lu_featSelStatus');
+      if (already) {
+        st.textContent = 'Уже взята';
+        st.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500';
+      } else if (chk.ok) {
+        st.textContent = 'Доступна';
+        st.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500';
+      } else {
+        st.textContent = 'Недоступна';
+        st.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-500';
+      }
+
+      document.getElementById('lu_featSelPrereq').innerHTML = `<span class="text-slate-500">Требование:</span> <span class="${chk.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}">${escapeHtml(f.prereqText)}${!chk.ok ? ` (${escapeHtml(chk.reason)})` : ''}</span>`;
+      document.getElementById('lu_featSelDesc').textContent = f.desc;
+
+      const optBox = document.getElementById('lu_featOptions');
+      let html = '';
+
+      if (f.statChoices && f.statChoices.length > 0) {
+        if (f.statChoices.length === 1) {
+          const sk = f.statChoices[0];
+          html += `<div class="text-[11px] font-semibold text-indigo-500 dark:text-indigo-400">Автоматически: +1 к ${AB_NAMES[sk]} (до макс. 20)</div><input type="hidden" id="lu_fo_stat" value="${sk}" />`;
+        } else {
+          html += `<div class="flex flex-wrap items-center gap-2"><label class="text-[11px] font-semibold">Увеличить характеристику (+1):</label><select id="lu_fo_stat" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${f.statChoices.map(k => `<option value="${k}">${AB_NAMES[k]}</option>`).join('')}</select></div>`;
+        }
+      }
+
+      if (f.customUi === 'element') {
+        html += `<div class="flex items-center gap-2"><label class="text-[11px] font-semibold">Стихия:</label><select id="lu_fo_elem" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${ELEMENTS_LIST.map(el => `<option value="${el}">${el}</option>`).join('')}</select></div>`;
+      } else if (f.customUi === 'fighting_style') {
+        html += `<div class="flex items-center gap-2"><label class="text-[11px] font-semibold">Боевой стиль:</label><select id="lu_fo_style" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${FIGHTING_STYLES.map(el => `<option value="${el}">${el}</option>`).join('')}</select></div>`;
+      } else if (f.customUi === 'invocation') {
+        html += `<div class="flex items-center gap-2"><label class="text-[11px] font-semibold">Воззвание:</label><select id="lu_fo_inv" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${INVOCATIONS_LIST.map(el => `<option value="${el}">${el}</option>`).join('')}</select></div>`;
+      } else if (f.customUi === 'metamagic2') {
+        const opts = METAMAGIC_LIST.map(el => `<option value="${el}">${el}</option>`).join('');
+        html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"><select id="lu_fo_mm1" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select><select id="lu_fo_mm2" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select></div>`;
+      } else if (f.customUi === 'maneuvers') {
+        const opts = MANEUVERS_LIST.map(el => `<option value="${el}">${el}</option>`).join('');
+        html += `<div class="space-y-1"><div class="text-[11px] font-semibold">Выберите 2 приёма:</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"><select id="lu_fo_man1" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select><select id="lu_fo_man2" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select></div></div>`;
+      } else if (f.customUi === 'languages3') {
+        const opts = LANGUAGES_LIST.map(el => `<option value="${el}">${el}</option>`).join('');
+        html += `<div class="space-y-1"><div class="text-[11px] font-semibold">Выберите 3 языка:</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5"><select id="lu_fo_lang1" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select><select id="lu_fo_lang2" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select><select id="lu_fo_lang3" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select></div></div>`;
+      } else if (f.customUi === 'weapon4') {
+        const opts = ALL_WEAPONS_NAMES.map(el => `<option value="${el}">${el}</option>`).join('');
+        html += `<div class="space-y-1"><div class="text-[11px] font-semibold">Выберите 4 вида оружия:</div><div class="grid grid-cols-2 gap-1.5"><select id="lu_fo_wp1" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select><select id="lu_fo_wp2" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select><select id="lu_fo_wp3" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select><select id="lu_fo_wp4" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${opts}</select></div></div>`;
+      } else if (f.customUi === 'tool1') {
+        html += `<div class="flex items-center gap-2"><label class="text-[11px] font-semibold">Инструмент ремесленника:</label><select id="lu_fo_tool" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${ARTISAN_TOOLS_LIST.map(el => `<option value="${el}">${el}</option>`).join('')}</select></div>`;
+      } else if (f.customUi === 'skilled3') {
+        const skOpts = ALL_SKILLS.map(s => `<option value="skill:${s.key}">Навык: ${s.name}</option>`).join('') +
+          ARTISAN_TOOLS_LIST.map(t => `<option value="tool:${t}">Инстр.: ${t}</option>`).join('');
+        html += `<div class="space-y-1"><div class="text-[11px] font-semibold">Выберите 3 навыка или инструмента:</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5"><select id="lu_fo_sk1" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${skOpts}</select><select id="lu_fo_sk2" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${skOpts}</select><select id="lu_fo_sk3" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${skOpts}</select></div></div>`;
+      } else if (f.customUi === 'skill_expert') {
+        const allSk = ALL_SKILLS.map(s => `<option value="${s.key}">${s.name}</option>`).join('');
+        const profSk = ALL_SKILLS.filter(s => (ch.skillProf[s.key] || 0) === 1).map(s => `<option value="${s.key}">${s.name}</option>`).join('') || allSk;
+        html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div><label class="text-[10px] font-semibold block mb-0.5">Новое владение навыком:</label><select id="lu_fo_se_prof" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${allSk}</select></div><div><label class="text-[10px] font-semibold block mb-0.5">Компетентность (удвоить БМ):</label><select id="lu_fo_se_exp" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">${profSk}</select></div></div>`;
+      }
+
+      if (f.reminder) {
+        html += `<div class="p-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-700 dark:text-amber-300">💡 ${escapeHtml(f.reminder)}</div>`;
+      }
+
+      optBox.innerHTML = html || `<div class="text-[11px] text-slate-500">Все эффекты применятся автоматически при подтверждении уровня.</div>`;
+    }
+
+    document.getElementById('lu_featSearch').addEventListener('input', renderLuFeatList);
+    document.getElementById('lu_featSrcFilter').addEventListener('change', renderLuFeatList);
+
     document.querySelectorAll('input[name="lu_asiMode"]').forEach(r => r.addEventListener('change', () => {
       const m = document.querySelector('input[name="lu_asiMode"]:checked').value;
       document.getElementById('lu_asiControls').classList.toggle('hidden', m !== 'asi');
       document.getElementById('lu_featControls').classList.toggle('hidden', m !== 'feat');
-      document.getElementById('lu_featDesc').textContent = FEATS_DATA[parseInt(document.getElementById('lu_featSelect').value, 10)]?.desc || '';
+      document.getElementById('lu_customFeatInfo').classList.toggle('hidden', m !== 'custom');
+      if (m === 'feat') { renderLuFeatList(); renderLuFeatDetails(); }
     }));
 
     document.getElementById('btnLevelUp').addEventListener('click', () => {
@@ -3112,6 +3692,7 @@
       const cls = CLASSES_DATA[ch.className];
       const die = cls ? cls.hitDie : parseInt((ch.hitDieType || 'd8').slice(1), 10);
       selectedSubclassInModal = null;
+      selectedFeatId = null;
 
       document.getElementById('lu_title').textContent = `Повышение уровня: ${ch.level} → ${nextLvl}`;
       document.getElementById('lu_hpAvgLabel').textContent = `Среднее (+${Math.max(1, Math.floor(die / 2) + 1 + modOf(ch.abilities.con))} ХП)`;
@@ -3153,14 +3734,36 @@
 
       const asiLevels = cls ? cls.asiLevels : [4, 8, 12, 16, 19];
       document.getElementById('lu_asiSection').classList.toggle('hidden', !asiLevels.includes(nextLvl));
+      document.getElementById('lu_featDetailsBox').classList.add('hidden');
       document.getElementById('levelUpModal').classList.remove('hidden');
     });
+
+    function appendProfLine(ch, label) {
+      ch.proficiencies = (ch.proficiencies ? ch.proficiencies + '\n' : '') + label;
+    }
+
+    function addOrUpdateCounter(ch, name, max, rest) {
+      const ex = ch.counters.find(c => c.name === name);
+      if (ex) ex.max += max;
+      else ch.counters.push({ id: uid(), name, max, used: 0, rest, color: state.customColors?.pip || DEFAULT_COLORS.pip });
+    }
 
     document.getElementById('btnLuConfirm').addEventListener('click', () => {
       const ch = curChar();
       const nextLvl = ch.level + 1;
       const cls = CLASSES_DATA[ch.className];
       if (cls && !ch.subclass && nextLvl >= cls.subclassLevel && !selectedSubclassInModal) return;
+
+      const asiVisible = !document.getElementById('lu_asiSection').classList.contains('hidden');
+      const asiMode = document.querySelector('input[name="lu_asiMode"]:checked').value;
+
+      if (asiVisible && asiMode === 'feat') {
+        const f = FEATS_DATA.find(x => x.id === selectedFeatId);
+        if (!f) return showToast('Выберите черту', 'Выберите черту из списка или переключитесь на ASI / Свою черту.', 'error');
+        if (hasFeat(ch, f.id)) return showToast('Черта уже взята', 'Эта черта уже есть у вашего персонажа.', 'error');
+        const chk = f.check(ch);
+        if (!chk.ok) return showToast('Недоступная черта', chk.reason, 'error');
+      }
 
       const die = cls ? cls.hitDie : parseInt((ch.hitDieType || 'd8').slice(1), 10);
       const hpMode = document.querySelector('input[name="lu_hpMode"]:checked').value;
@@ -3170,6 +3773,8 @@
       ch.hitDiceTotal = nextLvl;
       ch.hpMax += gain;
       ch.hpCurrent += gain;
+
+      if (hasFeat(ch, 'tough')) { ch.hpMax += 2; ch.hpCurrent += 2; }
 
       if (cls) {
         if (cls.features[nextLvl]) ch.classFeatures += `\n\n=== Уровень ${nextLvl} ===\n` + cls.features[nextLvl].map(f => `• ${f.name}: ${f.desc}`).join('\n');
@@ -3186,21 +3791,99 @@
         else if (cls.caster === 'artificer') ARTIFICER_SLOTS[nextLvl].forEach((m, i) => ch.spellSlots[i].max = m);
       }
 
-      if (!document.getElementById('lu_asiSection').classList.contains('hidden')) {
-        const mode = document.querySelector('input[name="lu_asiMode"]:checked').value;
-        if (mode === 'asi') {
+      if (asiVisible) {
+        if (asiMode === 'asi') {
           const k1 = document.getElementById('lu_asi1').value;
           const k2 = document.getElementById('lu_asi2').value;
           ch.abilities[k1] = Math.min(20, ch.abilities[k1] + 1);
           const second = k2 === 'none' ? k1 : k2;
           ch.abilities[second] = Math.min(20, ch.abilities[second] + 1);
-        } else {
-          const f = FEATS_DATA[parseInt(document.getElementById('lu_featSelect').value, 10)];
-          if (f) {
-            ch.classFeatures += `\n• Черта (${f.src}): ${f.name} — ${f.desc}`;
-            if (f.name.includes('Живучий')) { ch.hpMax += nextLvl * 2; ch.hpCurrent += nextLvl * 2; }
-            if (f.name.includes('Бдительный')) ch.initiativeBonus = (ch.initiativeBonus || 0) + 5;
+        } else if (asiMode === 'custom') {
+          ch.classFeatures += `\n\n=== Черта (пользовательская) ===\n• Взята своя черта.`;
+        } else if (asiMode === 'feat') {
+          const f = FEATS_DATA.find(x => x.id === selectedFeatId);
+          if (!Array.isArray(ch.feats)) ch.feats = [];
+          ch.feats.push(f.id);
+
+          let extraNote = '';
+          const foStat = document.getElementById('lu_fo_stat')?.value;
+          if (foStat) {
+            ch.abilities[foStat] = Math.min(20, (ch.abilities[foStat] || 10) + 1);
+            extraNote += ` [+1 ${AB_NAMES[foStat]}]`;
           }
+
+          if (f.id === 'alert') ch.initiativeBonus = (ch.initiativeBonus || 0) + 5;
+          if (f.id === 'observant') ch.passivePerceptionBonus = (ch.passivePerceptionBonus || 0) + 5;
+          if (f.id === 'tough') { ch.hpMax += nextLvl * 2; ch.hpCurrent += nextLvl * 2; }
+          if (f.id === 'mobile') {
+            ch.speed = String(ch.speed || '30 фт.').replace(/(\d+)/, (m) => parseInt(m, 10) + 10);
+          }
+          if (f.id === 'resilient' && foStat) ch.saveProf[foStat] = true;
+          if (f.id === 'lucky') addOrUpdateCounter(ch, 'Очки удачи (Везунчик)', 3, 'long');
+          if (f.id === 'martial_adept') {
+            addOrUpdateCounter(ch, 'Кость превосходства (к6)', 1, 'short');
+            const m1 = document.getElementById('lu_fo_man1')?.value;
+            const m2 = document.getElementById('lu_fo_man2')?.value;
+            extraNote += `\nВыбранные приёмы: ${m1}, ${m2}.`;
+          }
+          if (f.id === 'metamagic_adept') {
+            addOrUpdateCounter(ch, 'Единицы чародейства (Метамагия)', 2, 'long');
+            const mm1 = document.getElementById('lu_fo_mm1')?.value;
+            const mm2 = document.getElementById('lu_fo_mm2')?.value;
+            extraNote += `\nМетамагия: ${mm1}, ${mm2}.`;
+          }
+          if (f.id === 'fighting_initiate') {
+            const st = document.getElementById('lu_fo_style')?.value;
+            extraNote += `\nБоевой стиль: ${st}.`;
+            if (st === 'Защита') {
+              if (!Array.isArray(ch.armor.extraSources)) ch.armor.extraSources = [];
+              ch.armor.extraSources.push({ id: uid(), name: 'Боевой стиль «Защита»', mod: 1, enabled: true });
+            }
+          }
+          if (f.id === 'eldritch_adept') extraNote += `\nВоззвание: ${document.getElementById('lu_fo_inv')?.value}.`;
+          if (f.id === 'elemental_adept') extraNote += `\nСтихия: ${document.getElementById('lu_fo_elem')?.value}.`;
+          if (f.id === 'dual_wielder') {
+            if (!Array.isArray(ch.armor.extraSources)) ch.armor.extraSources = [];
+            ch.armor.extraSources.push({ id: uid(), name: 'Использование двух оружий', mod: 1, enabled: true });
+          }
+          if (f.id === 'tavern_brawler') {
+            ch.attacks.push({ id: uid(), name: 'Безоружный удар (Драчун)', bonus: fmtMod(modOf(ch.abilities.str) + profBonusOf(nextLvl)), damage: `1d4${modOf(ch.abilities.str) ? fmtMod(modOf(ch.abilities.str)) : ''} дробящий`, versatileDamage: '', grip: '1h', props: 'Захват бонусным действием', notes: '', expanded: false });
+          }
+          if (f.id === 'lightly_armored') appendProfLine(ch, 'Броня (черта): лёгкие доспехи.');
+          if (f.id === 'moderately_armored') appendProfLine(ch, 'Броня (черта): средние доспехи и щиты.');
+          if (f.id === 'heavily_armored') appendProfLine(ch, 'Броня (черта): тяжёлые доспехи.');
+          if (f.id === 'gunner') appendProfLine(ch, 'Оружие (черта): огнестрельное оружие.');
+          if (f.id === 'poisoner') appendProfLine(ch, 'Инструменты (черта): набор отравителя.');
+          if (f.id === 'chef') appendProfLine(ch, 'Инструменты (черта): кухонная утварь.');
+          if (f.id === 'artificer_initiate') appendProfLine(ch, `Инструменты (черта): ${document.getElementById('lu_fo_tool')?.value}.`);
+          if (f.id === 'linguist') {
+            const l1 = document.getElementById('lu_fo_lang1')?.value;
+            const l2 = document.getElementById('lu_fo_lang2')?.value;
+            const l3 = document.getElementById('lu_fo_lang3')?.value;
+            appendProfLine(ch, `Языки (Языковед): ${l1}, ${l2}, ${l3}.`);
+          }
+          if (f.id === 'weapon_master') {
+            const w = [1,2,3,4].map(i => document.getElementById(`lu_fo_wp${i}`)?.value).join(', ');
+            appendProfLine(ch, `Оружие (Мастер оружия): ${w}.`);
+          }
+          if (f.id === 'skilled') {
+            const picks = [1,2,3].map(i => document.getElementById(`lu_fo_sk${i}`)?.value || '');
+            const tools = [];
+            picks.forEach(p => {
+              if (p.startsWith('skill:')) ch.skillProf[p.slice(6)] = Math.max(1, ch.skillProf[p.slice(6)] || 0);
+              else if (p.startsWith('tool:')) tools.push(p.slice(5));
+            });
+            if (tools.length) appendProfLine(ch, `Инструменты (Одарённый): ${tools.join(', ')}.`);
+          }
+          if (f.id === 'skill_expert') {
+            const pKey = document.getElementById('lu_fo_se_prof')?.value;
+            const eKey = document.getElementById('lu_fo_se_exp')?.value;
+            if (pKey) ch.skillProf[pKey] = Math.max(1, ch.skillProf[pKey] || 0);
+            if (eKey) ch.skillProf[eKey] = 2;
+          }
+
+          ch.classFeatures += `\n\n• Черта (${f.src}): ${f.name}${extraNote}\n${f.desc}`;
+          if (f.reminder) ch.classFeatures += `\n[Напоминание: ${f.reminder}]`;
         }
       }
 
