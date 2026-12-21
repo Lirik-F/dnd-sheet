@@ -822,12 +822,27 @@
 
       <div id="cr_bgOptions" class="hidden space-y-2 rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-3 text-xs"></div>
 
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Характеристики</label>
-          <button id="btnCrStandard" type="button" class="text-xs text-amber-600 dark:text-gold-400 hover:underline">Подставить стандартный набор (15,14,13,12,10,8)</button>
+      <div class="space-y-2.5 border-t border-slate-200 dark:border-obsidian-700 pt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Распределение характеристик</label>
+          <div class="inline-flex rounded-xl border border-slate-300 dark:border-obsidian-700 overflow-hidden bg-slate-100 dark:bg-obsidian-850 text-xs">
+            <button type="button" data-statmode="pointbuy" class="cr-statmode-btn px-2.5 py-1.5 font-semibold transition flex items-center gap-1">🪙 Закуп (27)</button>
+            <button type="button" data-statmode="standard" class="cr-statmode-btn px-2.5 py-1.5 font-semibold transition flex items-center gap-1 ui-accent-btn">📊 Стандарт</button>
+            <button type="button" data-statmode="rolling" class="cr-statmode-btn px-2.5 py-1.5 font-semibold transition flex items-center gap-1">🎲 Броски</button>
+          </div>
         </div>
+
+        <div id="cr_statModeBar" class="flex flex-wrap items-center justify-between gap-2 text-xs rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 px-3 py-2"></div>
+
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="cr_statsGrid"></div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-gold-400">Бонус от расы</span>
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">Прибавляется к базовым характеристикам</span>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="cr_raceBonusGrid"></div>
+        </div>
       </div>
 
       <div id="cr_subclassSection" class="hidden space-y-2 border-t border-slate-200 dark:border-obsidian-700 pt-3">
@@ -3806,28 +3821,214 @@
     // ============================================================
     // 6. QUICK CHARACTER CREATOR
     // ============================================================
-    function getPickList(pickType) {
-      if (pickType === 'simple') return SIMPLE_WEAPONS;
-      if (pickType === 'simple_melee') return SIMPLE_MELEE_WEAPONS;
-      if (pickType === 'martial') return MARTIAL_WEAPONS;
-      if (pickType === 'martial_melee') return MARTIAL_MELEE_WEAPONS;
-      if (pickType === 'instrument') return MUSICAL_INSTRUMENTS;
-      return [];
+    const CLASS_STAT_PRIORITY = {
+      'Варвар': ['str', 'con', 'dex', 'wis', 'cha', 'int'],
+      'Бард': ['cha', 'dex', 'con', 'wis', 'int', 'str'],
+      'Жрец': ['wis', 'str', 'con', 'cha', 'int', 'dex'],
+      'Друид': ['wis', 'con', 'dex', 'int', 'cha', 'str'],
+      'Воин': ['str', 'con', 'dex', 'wis', 'int', 'cha'],
+      'Монах': ['dex', 'wis', 'con', 'str', 'int', 'cha'],
+      'Паладин': ['str', 'cha', 'con', 'wis', 'dex', 'int'],
+      'Следопыт': ['dex', 'wis', 'con', 'str', 'int', 'cha'],
+      'Плут': ['dex', 'int', 'cha', 'con', 'wis', 'str'],
+      'Чародей': ['cha', 'con', 'dex', 'wis', 'int', 'str'],
+      'Колдун': ['cha', 'con', 'dex', 'wis', 'int', 'str'],
+      'Волшебник': ['int', 'con', 'dex', 'wis', 'cha', 'str'],
+      'Изобретатель': ['int', 'con', 'dex', 'wis', 'str', 'cha']
+    };
+
+    const POINT_BUY_COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
+    const POINT_BUY_BUDGET = 27;
+    const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
+
+    let crStatMode = 'standard';
+    let crBaseStats = { str: 15, dex: 13, con: 14, int: 10, wis: 12, cha: 8 };
+    let crRaceBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+    let crRolledPool = [];
+    let crRolledDetails = [];
+
+    function roll4d6DropLowest() {
+      const dice = [rollDie(6), rollDie(6), rollDie(6), rollDie(6)].sort((a, b) => a - b);
+      const total = dice[1] + dice[2] + dice[3];
+      return { total, dice };
+    }
+
+    function assignValuesByClass(valuesDesc) {
+      const clsName = document.getElementById('cr_class')?.value || 'Воин';
+      const priority = CLASS_STAT_PRIORITY[clsName] || ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+      const sorted = [...valuesDesc].sort((a, b) => b - a);
+      priority.forEach((key, idx) => {
+        crBaseStats[key] = sorted[idx] ?? 8;
+      });
+    }
+
+    function calcPointBuySpent() {
+      return ABILITIES.reduce((sum, ab) => {
+        const val = Math.max(8, Math.min(15, crBaseStats[ab.key] ?? 8));
+        return sum + (POINT_BUY_COST[val] ?? 0);
+      }, 0);
+    }
+
+    function updateCrStatModeButtons() {
+      document.querySelectorAll('.cr-statmode-btn').forEach(btn => {
+        const active = btn.dataset.statmode === crStatMode;
+        btn.className = active
+          ? 'cr-statmode-btn px-2.5 py-1.5 font-semibold transition flex items-center gap-1 ui-accent-btn'
+          : 'cr-statmode-btn px-2.5 py-1.5 font-semibold transition flex items-center gap-1 hover:bg-slate-200 dark:hover:bg-obsidian-700';
+      });
     }
 
     function renderCrStats() {
-      const std = [15, 14, 13, 12, 10, 8];
-      document.getElementById('cr_statsGrid').innerHTML = ABILITIES.map((ab, i) => `
-        <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-1.5 text-center">
-          <div class="text-[10px] font-bold text-slate-500">${ab.short}</div>
-          <input data-cr-stat="${ab.key}" type="number" min="1" max="20" value="${std[i]}" class="w-full bg-transparent text-center font-bold text-sm focus:outline-none" />
-        </div>`).join('');
+      updateCrStatModeButtons();
+      const bar = document.getElementById('cr_statModeBar');
+      const grid = document.getElementById('cr_statsGrid');
+      const raceGrid = document.getElementById('cr_raceBonusGrid');
+      const clsName = document.getElementById('cr_class')?.value || 'Воин';
+      const priority = CLASS_STAT_PRIORITY[clsName] || ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+      const prioNames = priority.slice(0, 2).map(k => AB_NAMES[k]).join(', ');
+
+      if (crStatMode === 'pointbuy') {
+        const spent = calcPointBuySpent();
+        const left = POINT_BUY_BUDGET - spent;
+        bar.innerHTML = `
+          <div>Бюджет: <b class="${left < 0 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}">${left}</b> / ${POINT_BUY_BUDGET} очк. (база 8, макс. 15; 13→14 и 14→15 по 2 очка)</div>
+          <button type="button" id="btnCrPbReset" class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-obsidian-700 hover:bg-slate-200 dark:hover:bg-obsidian-700 font-semibold">Сбросить (все 8)</button>
+        `;
+        const resetBtn = document.getElementById('btnCrPbReset');
+        if (resetBtn) resetBtn.onclick = () => {
+          ABILITIES.forEach(a => crBaseStats[a.key] = 8);
+          renderCrStats();
+        };
+
+        grid.innerHTML = ABILITIES.map(ab => {
+          const base = Math.max(8, Math.min(15, crBaseStats[ab.key] ?? 8));
+          const bonus = Number(crRaceBonus[ab.key]) || 0;
+          const total = base + bonus;
+          const nextCost = base < 15 ? (POINT_BUY_COST[base + 1] - POINT_BUY_COST[base]) : 0;
+          const canInc = base < 15 && (POINT_BUY_BUDGET - spent) >= nextCost;
+          return `
+            <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-1.5 text-center space-y-1">
+              <div class="text-[10px] font-bold text-slate-500">${ab.short}</div>
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" data-pb-dec="${ab.key}" ${base <= 8 ? 'disabled' : ''} class="w-5 h-5 rounded bg-slate-200 dark:bg-obsidian-800 font-bold text-xs disabled:opacity-35">−</button>
+                <span class="w-6 text-center font-bold text-sm">${base}</span>
+                <button type="button" data-pb-inc="${ab.key}" ${!canInc ? 'disabled' : ''} class="w-5 h-5 rounded bg-slate-200 dark:bg-obsidian-800 font-bold text-xs disabled:opacity-35">+</button>
+              </div>
+              <div class="text-[10px] text-amber-600 dark:text-gold-400 font-semibold">Итог: ${total} (${fmtMod(modOf(total))})</div>
+            </div>`;
+        }).join('');
+      } else if (crStatMode === 'standard') {
+        bar.innerHTML = `
+          <div>Набор <b>15, 14, 13, 12, 10, 8</b> • Приоритет для «${escapeHtml(clsName)}»: <b>${prioNames}</b></div>
+          <button type="button" id="btnCrStdAuto" class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-obsidian-700 hover:bg-slate-200 dark:hover:bg-obsidian-700 font-semibold">Авто по классу</button>
+        `;
+        document.getElementById('btnCrStdAuto').onclick = () => {
+          assignValuesByClass(STANDARD_ARRAY);
+          renderCrStats();
+        };
+
+        grid.innerHTML = ABILITIES.map(ab => {
+          const base = crBaseStats[ab.key] ?? 10;
+          const bonus = Number(crRaceBonus[ab.key]) || 0;
+          const total = base + bonus;
+          return `
+            <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-1.5 text-center space-y-1">
+              <div class="text-[10px] font-bold text-slate-500">${ab.short}</div>
+              <select data-cr-stat-sel="${ab.key}" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 text-center font-bold text-xs py-1">
+                ${STANDARD_ARRAY.map(v => `<option value="${v}" ${base === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+              <div class="text-[10px] text-amber-600 dark:text-gold-400 font-semibold">Итог: ${total} (${fmtMod(modOf(total))})</div>
+            </div>`;
+        }).join('');
+      } else {
+        const poolHtml = crRolledDetails.length
+          ? crRolledDetails.map(d => `<span class="px-1.5 py-0.5 rounded bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 font-mono text-[10px]" title="[${d.dice.join(', ')}] → отброшен ${d.dice[0]}"><b>${d.total}</b></span>`).join(' ')
+          : '<span class="text-slate-400">нажмите «Бросить 4d6»</span>';
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5"><span>4d6 (без мин.):</span> ${poolHtml}</div>
+          <button type="button" id="btnCrRollStats" class="px-2.5 py-1 rounded-lg ui-accent-btn font-bold text-xs shadow">🎲 Бросить 4d6 × 6</button>
+        `;
+        document.getElementById('btnCrRollStats').onclick = () => {
+          crRolledDetails = Array.from({ length: 6 }, () => roll4d6DropLowest());
+          crRolledPool = crRolledDetails.map(d => d.total);
+          assignValuesByClass(crRolledPool);
+          renderCrStats();
+        };
+
+        grid.innerHTML = ABILITIES.map(ab => {
+          const base = crBaseStats[ab.key] ?? 10;
+          const bonus = Number(crRaceBonus[ab.key]) || 0;
+          const total = base + bonus;
+          const opts = crRolledPool.length ? [...new Set(crRolledPool)].sort((a, b) => b - a) : [base];
+          return `
+            <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-1.5 text-center space-y-1">
+              <div class="text-[10px] font-bold text-slate-500">${ab.short}</div>
+              <select data-cr-stat-sel="${ab.key}" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 text-center font-bold text-xs py-1">
+                ${opts.map(v => `<option value="${v}" ${base === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+              <div class="text-[10px] text-amber-600 dark:text-gold-400 font-semibold">Итог: ${total} (${fmtMod(modOf(total))})</div>
+            </div>`;
+        }).join('');
+      }
+
+      raceGrid.innerHTML = ABILITIES.map(ab => `
+        <div class="flex flex-col items-center gap-0.5">
+          <label class="text-[9px] font-bold text-slate-500">${ab.short}</label>
+          <input data-cr-rbonus="${ab.key}" type="number" min="-5" max="10" value="${crRaceBonus[ab.key] ?? 0}" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-1 py-0.5 text-center text-xs font-bold focus:outline-none focus:ring-1 focus:ring-gold-500" />
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-pb-inc]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.pbInc;
+          if (crBaseStats[k] < 15) { crBaseStats[k]++; renderCrStats(); }
+        };
+      });
+      grid.querySelectorAll('[data-pb-dec]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.pbDec;
+          if (crBaseStats[k] > 8) { crBaseStats[k]--; renderCrStats(); }
+        };
+      });
+      grid.querySelectorAll('[data-cr-stat-sel]').forEach(sel => {
+        sel.onchange = () => {
+          const k = sel.dataset.crStatSel;
+          crBaseStats[k] = parseInt(sel.value || '10', 10);
+          renderCrStats();
+        };
+      });
+      raceGrid.querySelectorAll('[data-cr-rbonus]').forEach(inp => {
+        inp.oninput = () => {
+          const k = inp.dataset.crRbonus;
+          crRaceBonus[k] = parseInt(inp.value || '0', 10) || 0;
+          renderCrStats();
+        };
+      });
+    }
+
+    function getPickList(pickType) {
+      switch (pickType) {
+        case 'martial_melee': return MARTIAL_MELEE_WEAPONS;
+        case 'simple_melee': return SIMPLE_MELEE_WEAPONS;
+        case 'martial': return MARTIAL_WEAPONS;
+        case 'simple': return SIMPLE_WEAPONS;
+        case 'instrument': return MUSICAL_INSTRUMENTS;
+        default: return [];
+      }
     }
 
     function updateCrClass() {
       const clsName = document.getElementById('cr_class').value;
       const cls = CLASSES_DATA[clsName];
       selectedCrSubclass = null;
+
+      if (crStatMode === 'standard') {
+        assignValuesByClass(STANDARD_ARRAY);
+        renderCrStats();
+      } else if (crStatMode === 'rolling' && crRolledPool.length === 6) {
+        assignValuesByClass(crRolledPool);
+        renderCrStats();
+      }
 
       document.getElementById('cr_packBox').innerHTML = (cls.equipGroups || []).map((g, gi) => {
         if (g.fixed) return `<div class="p-2 rounded-xl border border-dashed border-slate-300 dark:border-obsidian-700 text-xs"><b>${g.label}:</b> ${g.text}</div>`;
@@ -3905,11 +4106,34 @@
     }
 
     document.getElementById('btnOpenCreator').addEventListener('click', () => {
-      renderCrStats(); updateCrClass(); updateCrBg(); document.getElementById('creatorModal').classList.remove('hidden');
+      crStatMode = 'standard';
+      crRaceBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+      crRolledPool = [];
+      crRolledDetails = [];
+      assignValuesByClass(STANDARD_ARRAY);
+      renderCrStats(); updateCrClass(); updateCrBg();
+      document.getElementById('creatorModal').classList.remove('hidden');
     });
     document.getElementById('cr_class').addEventListener('change', updateCrClass);
     document.getElementById('cr_bg').addEventListener('change', updateCrBg);
-    document.getElementById('btnCrStandard').addEventListener('click', renderCrStats);
+    document.querySelectorAll('.cr-statmode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.statmode;
+        crStatMode = mode;
+        if (mode === 'pointbuy') {
+          ABILITIES.forEach(a => crBaseStats[a.key] = 8);
+        } else if (mode === 'standard') {
+          assignValuesByClass(STANDARD_ARRAY);
+        } else if (mode === 'rolling') {
+          if (!crRolledPool.length) {
+            crRolledDetails = Array.from({ length: 6 }, () => roll4d6DropLowest());
+            crRolledPool = crRolledDetails.map(d => d.total);
+          }
+          assignValuesByClass(crRolledPool);
+        }
+        renderCrStats();
+      });
+    });
     document.querySelectorAll('input[name="cr_equipMode"]').forEach(r => r.addEventListener('change', () => {
       const m = document.querySelector('input[name="cr_equipMode"]:checked').value;
       document.getElementById('cr_packBox').classList.toggle('hidden', m !== 'pack');
@@ -3930,7 +4154,9 @@
       ch.background = (bgKey === 'custom' || !bgData) ? '' : bgData.name;
       ch.hitDieType = `d${cls.hitDie}`;
       ch.hitDiceTotal = 1;
-      document.querySelectorAll('[data-cr-stat]').forEach(inp => ch.abilities[inp.dataset.crStat] = parseInt(inp.value || '10', 10));
+      ABILITIES.forEach(ab => {
+        ch.abilities[ab.key] = Math.max(1, Math.min(30, (crBaseStats[ab.key] ?? 10) + (Number(crRaceBonus[ab.key]) || 0)));
+      });
       ch.saveProf = { str: false, dex: false, con: false, int: false, wis: false, cha: false };
       cls.saves.forEach(s => ch.saveProf[s] = true);
       ch.hpMax = Math.max(1, cls.hitDie + modOf(ch.abilities.con));
