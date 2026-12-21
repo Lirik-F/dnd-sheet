@@ -815,10 +815,12 @@
           <input id="cr_race" type="text" placeholder="Человек, Полуэльф..." class="w-full mt-1 rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Предыстория (вручную)</label>
-          <input id="cr_bg" type="text" placeholder="Мудрец, Артист..." class="w-full mt-1 rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-2 text-sm" />
+          <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Предыстория (13 из PHB + своя)</label>
+          <select id="cr_bg" class="w-full mt-1 rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-2 text-sm font-semibold"></select>
         </div>
       </div>
+
+      <div id="cr_bgOptions" class="hidden space-y-2 rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-3 text-xs"></div>
 
       <div class="space-y-2">
         <div class="flex items-center justify-between">
@@ -974,7 +976,7 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     // ============================================================
-    // 1. D&D 5e (2014) REFERENCE DATA: 13 CLASSES + 57 FEATS (PH14 + TCE)
+    // 1. D&D 5e (2014) REFERENCE DATA: 13 CLASSES + 57 FEATS (PH14 + TCE) + 13 BACKGROUNDS
     // ============================================================
     const ABILITIES = [
       { key: 'str', name: 'Сила', short: 'СИЛ', skills: [
@@ -1044,6 +1046,10 @@
       'Общий', 'Дварфийский', 'Эльфийский', 'Великаний', 'Гномий', 'Гоблинский',
       'Полуросликов', 'Орочий', 'Ауран', 'Акван', 'Игнан', 'Терран',
       'Драконий', 'Бездны', 'Инфернальный', 'Небесный', 'Глубинная речь', 'Подземный', 'Сильван'
+    ];
+
+    const GAMING_SETS_LIST = [
+      'Игральные кости', 'Игральные карты', 'Драконьи шахматы', 'Трехдраконовая ставка'
     ];
 
     const ARTISAN_TOOLS_LIST = [
@@ -1977,6 +1983,202 @@
       }
     };
 
+    // Все 13 официальных предысторий PHB (2014) + «Своя предыстория»
+    const BACKGROUNDS_DATA = {
+      'custom': {
+        name: 'Своя предыстория',
+        skills: [], profs: '', items: '', gold: 0, feature: null, choices: []
+      },
+      'entertainer': {
+        name: 'Артист (Entertainer)',
+        skills: ['acrobatics', 'performance'],
+        profs: 'Инструменты (предыстория): набор для грима.',
+        items: 'Знак восхищения от поклонника (любовное письмо, локон волос или безделушка), костюм.',
+        gold: 15,
+        feature: {
+          name: 'По требованию публики',
+          desc: 'Вы всегда можете найти место для выступления (трактир, театр, двор дворянина). Вы получаете бесплатный ночлег и скромную или комфортную пищу, пока выступаете каждый вечер.'
+        },
+        choices: [
+          { id: 'bg_ent_inst', label: 'Музыкальный инструмент', list: MUSICAL_INSTRUMENTS }
+        ]
+      },
+      'urchin': {
+        name: 'Беспризорник (Urchin)',
+        skills: ['sleight', 'stealth'],
+        profs: 'Инструменты (предыстория): воровские инструменты, набор для грима.',
+        items: 'Небольшой нож, карта города, в котором вы выросли, ручная мышь, память о родителях, комплект обычной одежды.',
+        gold: 10,
+        feature: {
+          name: 'Городские тайны',
+          desc: 'Вы знаете тайные проходы и закоулки городов. Вне боя вы и ваши спутники можете передвигаться между точками города вдвое быстрее обычного.'
+        },
+        choices: []
+      },
+      'noble': {
+        name: 'Благородный (Noble)',
+        skills: ['history', 'persuasion'],
+        profs: '',
+        items: 'Комплект отличной одежды, кольцо с печаткой, свиток с генеалогическим древом.',
+        gold: 25,
+        feature: {
+          name: 'Привилегированное положение',
+          desc: 'Благодаря благородному происхождению вас охотно принимают в высшем обществе, а простолюдины стараются вам угодить.'
+        },
+        choices: [
+          { id: 'bg_nob_game', label: 'Игровой набор', list: GAMING_SETS_LIST },
+          { id: 'bg_nob_lang', label: 'Язык', list: LANGUAGES_LIST }
+        ]
+      },
+      'guild_artisan': {
+        name: 'Гильдейский ремесленник (Guild Artisan)',
+        skills: ['insight', 'persuasion'],
+        profs: '',
+        items: 'Рекомендательное письмо от вашей гильдии, комплект дорожной одежды.',
+        gold: 15,
+        feature: {
+          name: 'Членство в гильдии',
+          desc: 'Ваша гильдия обеспечивает вас ночлегом и пищей в своих отделениях, а также может оказать правовую или политическую поддержку (за ежемесячный взнос 5 зм).'
+        },
+        choices: [
+          { id: 'bg_ga_tool', label: 'Ремесленные инструменты', list: ARTISAN_TOOLS_LIST },
+          { id: 'bg_ga_lang', label: 'Язык', list: LANGUAGES_LIST }
+        ]
+      },
+      'sailor': {
+        name: 'Моряк (Sailor)',
+        skills: ['athletics', 'perception'],
+        profs: 'Инструменты (предыстория): инструменты навигатора.\nТранспорт (предыстория): водный транспорт.',
+        items: 'Кофелька (дубинка), шёлковая верёвка (50 футов), счастливый талисман (кроличья лапка или камешек с дыркой), комплект обычной одежды.',
+        gold: 10,
+        feature: {
+          name: 'Корабельный проезд',
+          desc: 'Вы можете бесплатно договориться о проезде на торговом судне для себя и своих спутников (отработав путь в составе команды).'
+        },
+        choices: []
+      },
+      'sage': {
+        name: 'Мудрец (Sage)',
+        skills: ['history', 'arcana'],
+        profs: '',
+        items: 'Бутылочка с чернилами, писчее перо, небольшой нож, письмо от покойного коллеги с вопросом, на который вы ещё не нашли ответ, комплект обычной одежды.',
+        gold: 10,
+        feature: {
+          name: 'Исследователь',
+          desc: 'Если вы не знаете какую-либо информацию, вы обычно знаете, где и у кого её можно найти (библиотека, университет, мудрец).'
+        },
+        choices: [
+          { id: 'bg_sage_lang1', label: 'Язык 1', list: LANGUAGES_LIST },
+          { id: 'bg_sage_lang2', label: 'Язык 2', list: LANGUAGES_LIST }
+        ]
+      },
+      'folk_hero': {
+        name: 'Народный герой (Folk Hero)',
+        skills: ['survival', 'animal'],
+        profs: 'Транспорт (предыстория): сухопутный транспорт.',
+        items: 'Лопата, железный горшок, комплект обычной одежды.',
+        gold: 10,
+        feature: {
+          name: 'Деревенское гостеприимство',
+          desc: 'Простые люди охотно приютят, спрячут и накормят вас и ваших спутников, если вы не представляете для них опасности.'
+        },
+        choices: [
+          { id: 'bg_fh_tool', label: 'Ремесленные инструменты', list: ARTISAN_TOOLS_LIST }
+        ]
+      },
+      'hermit': {
+        name: 'Отшельник (Hermit)',
+        skills: ['medicine', 'religion'],
+        profs: 'Инструменты (предыстория): набор травника.',
+        items: 'Свиток с записями ваших исследований или молитв, зимнее одеяло, комплект обычной одежды, набор травника.',
+        gold: 5,
+        feature: {
+          name: 'Открытие',
+          desc: 'Уединение подарило вам уникальное и важное откровение о космосе, богах или тайнах природы (обсудите детали с Мастером).'
+        },
+        choices: [
+          { id: 'bg_herm_lang', label: 'Язык', list: LANGUAGES_LIST }
+        ]
+      },
+      'criminal': {
+        name: 'Преступник (Criminal)',
+        skills: ['deception', 'stealth'],
+        profs: 'Инструменты (предыстория): воровские инструменты.',
+        items: 'Ломик, комплект тёмной обычной одежды с капюшоном.',
+        gold: 15,
+        feature: {
+          name: 'Криминальные связи',
+          desc: 'У вас есть надёжный контакт в преступном мире, через которого можно передавать сообщения и узнавать слухи в городах.'
+        },
+        choices: [
+          { id: 'bg_crim_game', label: 'Игровой набор', list: GAMING_SETS_LIST }
+        ]
+      },
+      'acolyte': {
+        name: 'Прислужник (Acolyte)',
+        skills: ['insight', 'religion'],
+        profs: '',
+        items: 'Священный символ (подарок при посвящении в сан), молитвенник или молитвенное колесо, 5 палочек благовоний, облачение, комплект обычной одежды.',
+        gold: 15,
+        feature: {
+          name: 'Приют для верующих',
+          desc: 'Вы и ваши спутники можете рассчитывать на бесплатное лечение и заботу в храмах, святилищах и других заведениях вашей веры.'
+        },
+        choices: [
+          { id: 'bg_aco_lang1', label: 'Язык 1', list: LANGUAGES_LIST },
+          { id: 'bg_aco_lang2', label: 'Язык 2', list: LANGUAGES_LIST }
+        ]
+      },
+      'soldier': {
+        name: 'Солдат (Soldier)',
+        skills: ['athletics', 'intimidation'],
+        profs: 'Транспорт (предыстория): сухопутный транспорт.',
+        items: 'Знак отличия, трофей с убитого врага (кинжал, сломанный клинок или обрывок знамени), набор игральных костей или колода карт, комплект обычной одежды.',
+        gold: 10,
+        feature: {
+          name: 'Воинское звание',
+          desc: 'Вы сохраняете воинское звание, которое заслужили за время службы. Солдаты, всё ещё преданные вашей бывшей военной организации, признают ваш авторитет.'
+        },
+        choices: [
+          { id: 'bg_sol_game', label: 'Игровой набор', list: GAMING_SETS_LIST }
+        ]
+      },
+      'outlander': {
+        name: 'Чужеземец (Outlander)',
+        skills: ['athletics', 'survival'],
+        profs: '',
+        items: 'Посох, капкан, трофей с убитого вами животного, комплект дорожной одежды.',
+        gold: 10,
+        feature: {
+          name: 'Странник',
+          desc: 'Вы хорошо запоминаете карты и особенности местности, а также всегда можете найти еду и пресную воду для себя и ещё пяти существ, если земля их предлагает.'
+        },
+        choices: [
+          { id: 'bg_out_inst', label: 'Музыкальный инструмент', list: MUSICAL_INSTRUMENTS },
+          { id: 'bg_out_lang', label: 'Язык', list: LANGUAGES_LIST }
+        ]
+      },
+      'charlatan': {
+        name: 'Шарлатан (Charlatan)',
+        skills: ['sleight', 'deception'],
+        profs: 'Инструменты (предыстория): набор для грима, набор для фальсификации.',
+        items: 'Комплект отличной одежды, набор для грима.',
+        gold: 15,
+        feature: {
+          name: 'Фальшивая личина',
+          desc: 'Вы создали себе вторую личность, включающую документы, репутацию и знакомства. Кроме того, вы можете подделывать официальные бумаги и личные письма.'
+        },
+        choices: [
+          { id: 'bg_char_scam', label: 'Инструменты для аферы', list: [
+            '10 закупоренных бутылок с подкрашенной жидкостью',
+            'Набор утяжелённых костей',
+            'Краплёная колода карт',
+            'Перстень с печаткой несуществующего герцога'
+          ]}
+        ]
+      }
+    };
+
     // ============================================================
     // 2. HELPERS & STATE
     // ============================================================
@@ -2351,7 +2553,7 @@
 
       if (extraMod !== 0) {
         total += extraMod;
-        parts.push(extraMod > 0 ? ` + ${extraMod} (черта)` : ` − ${Math.abs(extraMod)} (черта)`);
+        parts.push(extraMod > 0 ? ` + ${extraMod}` : ` − ${Math.abs(extraMod)}`);
       }
 
       const detail = `${parts.join('')} = ${total}`;
@@ -2655,6 +2857,13 @@
       renderRow('fail', ch.deathFail || 0, 'bg-red-500 border-red-400');
     }
 
+    function calcAttackHitBonus(ch, a) {
+      if (a.stat && a.stat !== 'manual') {
+        return profBonusOf(ch.level) + modOf(ch.abilities[a.stat] ?? 10);
+      }
+      return parseInt(String(a.bonus ?? '0').replace(/\s+/g, ''), 10) || 0;
+    }
+
     function renderAttacks(ch) {
       const box = document.getElementById('attacksContainer');
       if (!ch.attacks.length) {
@@ -2662,20 +2871,43 @@
         return;
       }
       box.innerHTML = ch.attacks.map(a => {
+        const atkType = a.type || 'weapon';
+        const atkStat = a.stat || 'manual';
+        const isAutoHit = atkStat !== 'manual';
+        const computedHit = fmtMod(calcAttackHitBonus(ch, a));
         const isVersatile = !!(a.versatileDamage && a.versatileDamage.trim());
         const shownDmg = (isVersatile && a.grip === '2h') ? a.versatileDamage : a.damage;
+        const statShort = { str: 'СИЛ', dex: 'ЛОВ', con: 'ТЕЛ', int: 'ИНТ', wis: 'МДР', cha: 'ХАР' }[atkStat] || '';
+        const dmgHint = (atkType === 'weapon' && isAutoHit) ? `title="Кости урона + мод. ${statShort} (${fmtMod(modOf(ch.abilities[atkStat] ?? 10))})"` : '';
         return `
         <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2 space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] pb-1 border-b border-slate-200/70 dark:border-obsidian-700/70">
+            <select data-atk="${a.id}" data-field="type" class="atk-select rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-0.5 font-semibold">
+              <option value="weapon" ${atkType === 'weapon' ? 'selected' : ''}>Оружие</option>
+              <option value="spell" ${atkType === 'spell' ? 'selected' : ''}>Заклинание</option>
+            </select>
+            <span class="text-slate-500 dark:text-slate-400">Характеристика:</span>
+            <select data-atk="${a.id}" data-field="stat" class="atk-select rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-0.5 font-semibold">
+              <option value="manual" ${atkStat === 'manual' ? 'selected' : ''}>Вручную</option>
+              <option value="str" ${atkStat === 'str' ? 'selected' : ''}>Сила (СИЛ)</option>
+              <option value="dex" ${atkStat === 'dex' ? 'selected' : ''}>Ловкость (ЛОВ)</option>
+              <option value="con" ${atkStat === 'con' ? 'selected' : ''}>Телосложение (ТЕЛ)</option>
+              <option value="int" ${atkStat === 'int' ? 'selected' : ''}>Интеллект (ИНТ)</option>
+              <option value="wis" ${atkStat === 'wis' ? 'selected' : ''}>Мудрость (МДР)</option>
+              <option value="cha" ${atkStat === 'cha' ? 'selected' : ''}>Харизма (ХАР)</option>
+            </select>
+            ${isAutoHit ? `<span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Попадание: БМ (${fmtMod(profBonusOf(ch.level))}) + ${statShort} (${fmtMod(modOf(ch.abilities[atkStat] ?? 10))})${atkType === 'weapon' ? ` · Урон: +${statShort}` : ' · Урон: как указано'}</span>` : ''}
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
             <div class="sm:col-span-3">
               <input data-atk="${a.id}" data-field="name" value="${escapeHtml(a.name)}" placeholder="Название" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-semibold" />
             </div>
             <div class="sm:col-span-2 flex gap-1">
-              <input data-atk="${a.id}" data-field="bonus" value="${escapeHtml(a.bonus)}" placeholder="+5" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-mono text-center" />
+              <input data-atk="${a.id}" data-field="bonus" value="${isAutoHit ? computedHit : escapeHtml(a.bonus)}" ${isAutoHit ? 'readonly' : ''} placeholder="+5" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 ${isAutoHit ? 'bg-slate-200/70 dark:bg-obsidian-800 text-amber-600 dark:text-gold-400 font-bold' : 'bg-white dark:bg-obsidian-900'} px-2 py-1 text-xs font-mono text-center" />
               <button data-atk-roll="hit" data-atk-id="${a.id}" title="Бросить попадание" class="px-1.5 py-1 rounded-lg ui-accent-soft text-xs">🎲</button>
             </div>
             <div class="sm:col-span-3 flex gap-1 items-center">
-              <input data-atk="${a.id}" data-field="${(isVersatile && a.grip === '2h') ? 'versatileDamage' : 'damage'}" value="${escapeHtml(shownDmg)}" placeholder="1d8+3 рубящий" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-mono" />
+              <input data-atk="${a.id}" data-field="${(isVersatile && a.grip === '2h') ? 'versatileDamage' : 'damage'}" value="${escapeHtml(shownDmg)}" ${dmgHint} placeholder="${atkType === 'weapon' ? '1d8 рубящий' : '3d6 огнём'}" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-mono" />
               ${isVersatile ? `<button data-atk-grip="${a.id}" title="Переключить хват (1 рука / 2 руки)" class="px-1.5 py-1 rounded-lg border ui-accent-soft text-[10px] font-bold shrink-0">${a.grip === '2h' ? '2H' : '1H'}</button>` : ''}
               <button data-atk-roll="dmg" data-atk-id="${a.id}" title="Бросить урон" class="px-1.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-xs shrink-0">⚔</button>
               <button data-atk-roll="crit" data-atk-id="${a.id}" title="Критический урон (x2 кубов)" class="px-1.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 text-[10px] font-bold shrink-0">x2</button>
@@ -2692,7 +2924,7 @@
             <div class="pt-1.5 border-t border-slate-200 dark:border-obsidian-700 space-y-2">
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <label class="text-slate-500 dark:text-slate-400">Урон в 2 руках (для универсального):</label>
-                <input data-atk="${a.id}" data-field="versatileDamage" value="${escapeHtml(a.versatileDamage || '')}" placeholder="напр. 1d10+3 рубящий" class="atk-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-0.5 text-xs font-mono" />
+                <input data-atk="${a.id}" data-field="versatileDamage" value="${escapeHtml(a.versatileDamage || '')}" placeholder="напр. 1d10 рубящий" class="atk-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-0.5 text-xs font-mono" />
               </div>
               <textarea data-atk="${a.id}" data-field="notes" placeholder="Дальность, особые условия, описание эффекта..." class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2 text-xs min-h-[54px] resize-y">${escapeHtml(a.notes || '')}</textarea>
             </div>` : ''}
@@ -2913,6 +3145,37 @@
     const classNames = Object.keys(CLASSES_DATA);
     document.getElementById('classList').innerHTML = classNames.map(n => `<option value="${n}">`).join('');
     document.getElementById('cr_class').innerHTML = classNames.map(n => `<option value="${n}">${n}</option>`).join('');
+    document.getElementById('cr_bg').innerHTML = Object.entries(BACKGROUNDS_DATA).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+
+    function updateCrBg() {
+      const key = document.getElementById('cr_bg').value;
+      const bg = BACKGROUNDS_DATA[key];
+      const box = document.getElementById('cr_bgOptions');
+      if (!bg || key === 'custom') {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const skillNames = bg.skills.map(sk => ALL_SKILLS.find(s => s.key === sk)?.name || sk).join(', ');
+      let html = `<div class="space-y-1">
+        <div><b>Навыки:</b> ${skillNames}</div>
+        <div><b>Золото:</b> +${bg.gold} ЗМ (добавится сразу в монеты)</div>
+        <div><b>Умение:</b> ${escapeHtml(bg.feature.name)}</div>
+      </div>`;
+      if (bg.choices && bg.choices.length) {
+        html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-obsidian-700">` +
+          bg.choices.map(ch => `
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">${escapeHtml(ch.label)}</label>
+              <select id="${ch.id}" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs">
+                ${ch.list.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('')}
+              </select>
+            </div>`).join('') +
+          `</div>`;
+      }
+      box.innerHTML = html;
+      box.classList.remove('hidden');
+    }
 
     document.getElementById('characterSelect').addEventListener('change', (e) => {
       state.activeCharId = e.target.value; saveState(); renderAll();
@@ -3288,11 +3551,14 @@
         if (!a) return;
         const isPower = (hasFeat(ch, 'great_weapon_master') && ch.toggles?.gwm) || (hasFeat(ch, 'sharpshooter') && ch.toggles?.sharpshooter);
         if (atkRoll.dataset.atkRoll === 'hit') {
-          const baseMod = parseInt(String(a.bonus).replace(/\s+/g, ''), 10) || 0;
+          const baseMod = calcAttackHitBonus(ch, a);
           rollD20Check(`Атака: ${a.name}${isPower ? ' (−5)' : ''}`, baseMod + (isPower ? -5 : 0));
         } else {
           const dmgStr = (a.versatileDamage && a.grip === '2h') ? a.versatileDamage : a.damage;
-          rollFormula(`Урон: ${a.name}`, dmgStr, atkRoll.dataset.atkRoll === 'crit', isPower ? 10 : 0);
+          const isWeaponAuto = (a.type || 'weapon') === 'weapon' && a.stat && a.stat !== 'manual';
+          const statDmgMod = isWeaponAuto ? modOf(ch.abilities[a.stat] ?? 10) : 0;
+          const extraDmg = statDmgMod + (isPower ? 10 : 0);
+          rollFormula(`Урон: ${a.name}`, dmgStr, atkRoll.dataset.atkRoll === 'crit', extraDmg);
         }
         return;
       }
@@ -3393,6 +3659,10 @@
 
     document.body.addEventListener('change', (e) => {
       const ch = curChar();
+      if (e.target.classList.contains('atk-select')) {
+        const a = ch.attacks.find(x => x.id === e.target.dataset.atk);
+        if (a) { a[e.target.dataset.field] = e.target.value; saveState(); renderAttacks(ch); }
+      }
       if (e.target.classList.contains('combat-toggle-cb')) {
         if (!ch.toggles) ch.toggles = {};
         ch.toggles[e.target.dataset.toggle] = e.target.checked;
@@ -3476,7 +3746,7 @@
     });
 
     document.getElementById('btnAddAttack').addEventListener('click', () => {
-      curChar().attacks.push({ id: uid(), name: 'Новое оружие', bonus: '+0', damage: '1d6', versatileDamage: '', grip: '1h', props: '', notes: '', expanded: false });
+      curChar().attacks.push({ id: uid(), name: 'Новое оружие', type: 'weapon', stat: 'str', bonus: '+0', damage: '1d6', versatileDamage: '', grip: '1h', props: '', notes: '', expanded: false });
       saveState(); renderAll();
     });
     document.getElementById('btnAddCounter').addEventListener('click', () => {
@@ -3635,9 +3905,10 @@
     }
 
     document.getElementById('btnOpenCreator').addEventListener('click', () => {
-      renderCrStats(); updateCrClass(); document.getElementById('creatorModal').classList.remove('hidden');
+      renderCrStats(); updateCrClass(); updateCrBg(); document.getElementById('creatorModal').classList.remove('hidden');
     });
     document.getElementById('cr_class').addEventListener('change', updateCrClass);
+    document.getElementById('cr_bg').addEventListener('change', updateCrBg);
     document.getElementById('btnCrStandard').addEventListener('click', renderCrStats);
     document.querySelectorAll('input[name="cr_equipMode"]').forEach(r => r.addEventListener('change', () => {
       const m = document.querySelector('input[name="cr_equipMode"]:checked').value;
@@ -3654,7 +3925,9 @@
       const ch = createEmptyChar(document.getElementById('cr_name').value.trim() || `${clsName} 1 ур.`);
       ch.className = clsName;
       ch.race = document.getElementById('cr_race').value.trim();
-      ch.background = document.getElementById('cr_bg').value.trim();
+      const bgKey = document.getElementById('cr_bg').value;
+      const bgData = BACKGROUNDS_DATA[bgKey];
+      ch.background = (bgKey === 'custom' || !bgData) ? '' : bgData.name;
       ch.hitDieType = `d${cls.hitDie}`;
       ch.hitDiceTotal = 1;
       document.querySelectorAll('[data-cr-stat]').forEach(inp => ch.abilities[inp.dataset.crStat] = parseInt(inp.value || '10', 10));
@@ -3695,11 +3968,12 @@
               if (typeof item === 'string') chosenNames.push(item);
               else {
                 chosenNames.push(`${item.name} (${item.dice}${item.versatileDice ? '/' + item.versatileDice : ''} ${item.dmgType})`);
-                const sm = modOf(ch.abilities[item.stat || 'str']);
+                const statKey = item.stat || 'str';
+                const sm = modOf(ch.abilities[statKey]);
                 ch.attacks.push({
-                  id: uid(), name: item.name, bonus: fmtMod(sm + 2),
-                  damage: `${item.dice}${sm ? fmtMod(sm) : ''} ${item.dmgType}`,
-                  versatileDamage: item.versatileDice ? `${item.versatileDice}${sm ? fmtMod(sm) : ''} ${item.dmgType}` : '',
+                  id: uid(), name: item.name, type: 'weapon', stat: statKey, bonus: fmtMod(sm + 2),
+                  damage: `${item.dice} ${item.dmgType}`,
+                  versatileDamage: item.versatileDice ? `${item.versatileDice} ${item.dmgType}` : '',
                   grip: '1h', props: item.props || '', notes: item.notes || '', expanded: false
                 });
               }
@@ -3709,11 +3983,12 @@
             lines.push(pick.text);
             if (pick.weapons) {
               pick.weapons.forEach(w => {
-                const sm = modOf(ch.abilities[w.stat || 'str']);
+                const statKey = w.stat || 'str';
+                const sm = modOf(ch.abilities[statKey]);
                 ch.attacks.push({
-                  id: uid(), name: w.name, bonus: fmtMod(sm + 2),
-                  damage: `${w.dice}${sm ? fmtMod(sm) : ''} ${w.dmgType}`,
-                  versatileDamage: w.versatileDice ? `${w.versatileDice}${sm ? fmtMod(sm) : ''} ${w.dmgType}` : '',
+                  id: uid(), name: w.name, type: 'weapon', stat: statKey, bonus: fmtMod(sm + 2),
+                  damage: `${w.dice} ${w.dmgType}`,
+                  versatileDamage: w.versatileDice ? `${w.versatileDice} ${w.dmgType}` : '',
                   grip: '1h', props: w.props || '', notes: w.notes || '', expanded: false
                 });
               });
@@ -3724,6 +3999,45 @@
       } else {
         ch.coins.gp = cls.startGold || 0;
         ch.equipment = '(Взято стартовое золото)';
+      }
+
+      if (bgData && bgKey !== 'custom') {
+        bgData.skills.forEach(sk => {
+          ch.skillProf[sk] = Math.max(1, ch.skillProf[sk] || 0);
+        });
+        ch.coins.gp = (ch.coins.gp || 0) + (bgData.gold || 0);
+
+        let bgItems = bgData.items || '';
+        const profLines = [];
+        if (bgData.profs) profLines.push(bgData.profs);
+
+        if (bgData.choices && bgData.choices.length) {
+          bgData.choices.forEach(c => {
+            const val = document.getElementById(c.id)?.value;
+            if (!val) return;
+            if (c.label.startsWith('Язык')) profLines.push(`Языки (предыстория): ${val}.`);
+            else if (c.label === 'Игровой набор') profLines.push(`Игровой набор (предыстория): ${val}.`);
+            else if (c.label === 'Музыкальный инструмент') {
+              profLines.push(`Муз. инструмент (предыстория): ${val}.`);
+              bgItems += (bgItems ? ' ' : '') + `Муз. инструмент: ${val}.`;
+            } else if (c.label === 'Ремесленные инструменты') {
+              profLines.push(`Инструменты (предыстория): ${val}.`);
+              bgItems += (bgItems ? ' ' : '') + `Инструменты: ${val}.`;
+            } else if (c.label === 'Инструменты для аферы') {
+              bgItems += (bgItems ? ' ' : '') + `Инструмент для аферы: ${val}.`;
+            }
+          });
+        }
+
+        if (bgItems) {
+          ch.equipment = (ch.equipment ? ch.equipment + '\n' : '') + `[Предыстория] ${bgItems}`;
+        }
+        if (profLines.length) {
+          ch.proficiencies = (ch.proficiencies ? ch.proficiencies + '\n' : '') + profLines.join('\n');
+        }
+        if (bgData.feature) {
+          ch.classFeatures += `\n\n=== Умение предыстории: ${bgData.feature.name} ===\n${bgData.feature.desc}`;
+        }
       }
 
       state.characters.push(ch);
@@ -4031,7 +4345,7 @@
             ch.armor.extraSources.push({ id: uid(), name: 'Использование двух оружий', mod: 1, enabled: true });
           }
           if (f.id === 'tavern_brawler') {
-            ch.attacks.push({ id: uid(), name: 'Безоружный удар (Драчун)', bonus: fmtMod(modOf(ch.abilities.str) + profBonusOf(nextLvl)), damage: `1d4${modOf(ch.abilities.str) ? fmtMod(modOf(ch.abilities.str)) : ''} дробящий`, versatileDamage: '', grip: '1h', props: 'Захват бонусным действием', notes: '', expanded: false });
+            ch.attacks.push({ id: uid(), name: 'Безоружный удар (Драчун)', type: 'weapon', stat: 'str', bonus: fmtMod(modOf(ch.abilities.str) + profBonusOf(nextLvl)), damage: '1d4 дробящий', versatileDamage: '', grip: '1h', props: 'Захват бонусным действием', notes: '', expanded: false });
           }
           if (f.id === 'lightly_armored') appendProfLine(ch, 'Броня (черта): лёгкие доспехи.');
           if (f.id === 'moderately_armored') appendProfLine(ch, 'Броня (черта): средние доспехи и щиты.');
