@@ -511,7 +511,7 @@
 
             <div class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3">
               <label class="block text-[10px] uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400 mb-1.5">Прочие владения и языки</label>
-              <textarea id="t_proficiencies" data-resize="proficiencies" placeholder="Доспехи, оружие, инструменты, языки..." class="resizable-box w-full rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
+              <textarea id="t_proficiencies" data-resize="proficiencies" placeholder="Броня: ...&#10;Оружие: ...&#10;Инструменты: ...&#10;Языки: Общий" class="resizable-box w-full rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
             </div>
           </div>
 
@@ -1007,7 +1007,7 @@
     const CLASSES_DATA = {
       'Варвар': {
         hitDie: 12, saves: ['str', 'con'], caster: null, subclassLevel: 3, asiLevels: [4,8,12,16,19], startGold: 50,
-        proficiencies: 'Лёгкие и средние доспехи, щиты, простое и воинское оружие.',
+        proficiencies: 'Броня: лёгкие и средние доспехи, щиты.\nОружие: простое и воинское оружие.\nИнструменты: —\nЯзыки: Общий',
         equipGroups: [
           { label: 'Основное оружие', options: [
             { text: 'Секира (1d12 рубящий)', weapons: [W('Секира', '1d12', 'рубящий', 'str', 'Двуручное, тяжёлое')] },
@@ -1045,7 +1045,7 @@
       },
       'Бард': {
         hitDie: 8, saves: ['dex', 'cha'], caster: 'full', subclassLevel: 3, asiLevels: [4,8,12,16,19], startGold: 125,
-        proficiencies: 'Лёгкие доспехи, простое оружие, ручной арбалет, длинный меч, рапира, короткий меч, 3 муз. инструмента.',
+        proficiencies: 'Броня: лёгкие доспехи.\nОружие: простое оружие, ручной арбалет, длинный меч, рапира, короткий меч.\nИнструменты: 3 музыкальных инструмента.\nЯзыки: Общий',
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Рапира (1d8 колющий, фехтовальное)', weapons: [W('Рапира', '1d8', 'колющий', 'dex', 'Фехтовальное')] },
@@ -1084,7 +1084,7 @@
       },
       'Жрец': {
         hitDie: 8, saves: ['wis', 'cha'], caster: 'full', subclassLevel: 1, asiLevels: [4,8,12,16,19], startGold: 125,
-        proficiencies: 'Лёгкие и средние доспехи, щиты, простое оружие.',
+        proficiencies: 'Броня: лёгкие и средние доспехи, щиты.\nОружие: простое оружие.\nИнструменты: —\nЯзыки: Общий',
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Булава (1d6 дробящий)', weapons: [W('Булава', '1d6', 'дробящий', 'str')] },
@@ -1124,7 +1124,7 @@
       },
       'Друид': {
         hitDie: 8, saves: ['int', 'wis'], caster: 'full', subclassLevel: 2, asiLevels: [4,8,12,16,19], startGold: 50,
-        proficiencies: 'Неметаллические лёгкие/средние доспехи и щиты, дубинки, кинжалы, посохи, скимитары, серпы, копья.',
+        proficiencies: 'Броня: неметаллические лёгкие и средние доспехи, щиты.\nОружие: дубинки, кинжалы, дротики, метат. копья, булавы, боевые посохи, скимитары, серпы, пращи, копья.\nИнструменты: набор травника.\nЯзыки: Общий, Друидический',
         equipGroups: [
           { label: 'Щит или оружие', options: [
             { text: 'Деревянный щит (+2 КД)', shieldOverride: true },
@@ -1152,7 +1152,7 @@
       },
       'Воин': {
         hitDie: 10, saves: ['str', 'con'], caster: null, subclassLevel: 3, asiLevels: [4,6,8,12,14,16,19], startGold: 125,
-        proficiencies: 'Все доспехи, щиты, простое и воинское оружие.',
+        proficiencies: 'Броня: все доспехи, щиты.\nОружие: простое и воинское оружие.\nИнструменты: —\nЯзыки: Общий',
         equipGroups: [
           { label: 'Доспех', options: [
             { text: 'Кольчуга (тяжёлый, КД 16)', armor: A('Кольчуга', 'heavy', 16, false) },
@@ -1197,7 +1197,7 @@
       },
       'Монах': {
         hitDie: 8, saves: ['str', 'dex'], caster: null, subclassLevel: 3, asiLevels: [4,8,12,16,19], startGold: 12,
-        proficiencies: 'Простое оружие, короткие мечи.',
+        proficiencies: 'Броня: —\nОружие: простое оружие, короткие мечи.\nИнструменты: 1 инструмент ремесленника или муз. инструмент.\nЯзыки: Общий',
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Короткий меч (1d6 колющий, фехт.)', weapons: [W('Короткий меч', '1d6', 'колющий', 'dex', 'Фехтовальное, лёгкое')] },
@@ -1226,7 +1226,7 @@
       },
       'Паладин': {
         hitDie: 10, saves: ['wis', 'cha'], caster: 'half', subclassLevel: 3, asiLevels: [4,8,12,16,19], startGold: 125,
-        proficiencies: 'Все доспехи, щиты, простое и воинское оружие.',
+        proficiencies: 'Броня: все доспехи, щиты.\nОружие: простое и воинское оружие.\nИнструменты: —\nЯзыки: Общий',
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Любое воинское оружие + щит (+2 КД)', shieldOverride: true, pickType: 'martial', pickCount: 1 },
@@ -1259,7 +1259,7 @@
       },
       'Следопыт': {
         hitDie: 10, saves: ['str', 'dex'], caster: 'half', subclassLevel: 3, asiLevels: [4,8,12,16,19], startGold: 125,
-        proficiencies: 'Лёгкие и средние доспехи, щиты, простое и воинское оружие.',
+        proficiencies: 'Броня: лёгкие и средние доспехи, щиты.\nОружие: простое и воинское оружие.\nИнструменты: —\nЯзыки: Общий',
         equipGroups: [
           { label: 'Доспех', options: [
             { text: 'Чешуйчатый доспех (средний, КД 14)', armor: A('Чешуйчатый доспех', 'medium', 14, false) },
@@ -1289,7 +1289,7 @@
       },
       'Плут': {
         hitDie: 8, saves: ['dex', 'int'], caster: null, subclassLevel: 3, asiLevels: [4,8,10,12,16,19], startGold: 100,
-        proficiencies: 'Лёгкие доспехи, простое оружие, ручные арбалеты, длинные мечи, рапиры, короткие мечи, воровские инструменты.',
+        proficiencies: 'Броня: лёгкие доспехи.\nОружие: простое оружие, ручные арбалеты, длинные мечи, рапиры, короткие мечи.\nИнструменты: воровские инструменты.\nЯзыки: Общий, Воровской жаргон',
         equipGroups: [
           { label: 'Основное оружие', options: [
             { text: 'Рапира (1d8 колющий, фехт.)', weapons: [W('Рапира', '1d8', 'колющий', 'dex', 'Фехтовальное')] },
@@ -1322,7 +1322,7 @@
       },
       'Чародей': {
         hitDie: 6, saves: ['con', 'cha'], caster: 'full', subclassLevel: 1, asiLevels: [4,8,12,16,19], startGold: 75,
-        proficiencies: 'Кинжалы, дротики, пращи, боевые посохи, лёгкие арбалеты.',
+        proficiencies: 'Броня: —\nОружие: кинжалы, дротики, пращи, боевые посохи, лёгкие арбалеты.\nИнструменты: —\nЯзыки: Общий',
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Лёгкий арбалет и 20 болтов', weapons: [W('Лёгкий арбалет', '1d8', 'колющий', 'dex', 'Боеприпасы (80/320), двуручное')] },
@@ -1351,7 +1351,7 @@
       },
       'Колдун': {
         hitDie: 8, saves: ['wis', 'cha'], caster: 'pact', subclassLevel: 1, asiLevels: [4,8,12,16,19], startGold: 100,
-        proficiencies: 'Лёгкие доспехи, простое оружие.',
+        proficiencies: 'Броня: лёгкие доспехи.\nОружие: простое оружие.\nИнструменты: —\nЯзыки: Общий',
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Лёгкий арбалет и 20 болтов', weapons: [W('Лёгкий арбалет', '1d8', 'колющий', 'dex', 'Боеприпасы (80/320), двуручное')] },
@@ -1383,7 +1383,7 @@
       },
       'Волшебник': {
         hitDie: 6, saves: ['int', 'wis'], caster: 'full', subclassLevel: 2, asiLevels: [4,8,12,16,19], startGold: 100,
-        proficiencies: 'Кинжалы, дротики, пращи, боевые посохи, лёгкие арбалеты.',
+        proficiencies: 'Броня: —\nОружие: кинжалы, дротики, пращи, боевые посохи, лёгкие арбалеты.\nИнструменты: —\nЯзыки: Общий',
         equipGroups: [
           { label: 'Оружие', options: [
             { text: 'Боевой посох (1d6/1d8 универс.)', weapons: [W('Боевой посох', '1d6', 'дробящий', 'str', 'Универсальное', '1d8')] },
@@ -1410,7 +1410,7 @@
       },
       'Изобретатель': {
         hitDie: 8, saves: ['con', 'int'], caster: 'artificer', subclassLevel: 3, asiLevels: [4,8,12,16,19], startGold: 125,
-        proficiencies: 'Лёгкие и средние доспехи, щиты, простое оружие, воровские инструменты и инструменты ремонтника.',
+        proficiencies: 'Броня: лёгкие и средние доспехи, щиты.\nОружие: простое оружие.\nИнструменты: воровские инструменты, инструменты ремонтника, 1 инструмент ремесленника.\nЯзыки: Общий',
         equipGroups: [
           { label: 'Доспех', options: [
             { text: 'Чешуйчатый доспех (средний, КД 14)', armor: A('Чешуйчатый доспех', 'medium', 14, false) },
@@ -1507,7 +1507,7 @@
         flaws: '',
         coins: { cp: 0, sp: 0, gp: 0, pp: 0 },
         equipment: '',
-        proficiencies: '',
+        proficiencies: 'Броня: \nОружие: \nИнструменты: \nЯзыки: Общий',
         adventureNotes: '',
         backstory: '',
         customBlocks: [],
