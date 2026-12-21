@@ -500,13 +500,13 @@
                 <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
                   <div class="text-[9px] font-bold text-purple-600 dark:text-purple-300">ПМ</div>
                   <input id="c_pp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
-                </div>
+            <div class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="block text-[10px] uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400">Прочие владения и языки</label>
+                <button id="btnAddProficiency" type="button" class="text-xs rounded-lg ui-accent-soft border px-2.5 py-1 font-semibold transition">
+                  + Добавить владение
+                </button>
               </div>
-              <textarea id="t_equipment" data-resize="equipment" placeholder="Оружие, доспехи, зелья, инструменты..." class="resizable-box w-full rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
-            </div>
-
-            <div class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3">
-              <label class="block text-[10px] uppercase tracking-wider font-bold text-amber-600 dark:text-gold-400 mb-1.5">Прочие владения и языки</label>
               <textarea id="t_proficiencies" data-resize="proficiencies" placeholder="Броня: ...&#10;Оружие: ...&#10;Инструменты: ...&#10;Языки: Общий" class="resizable-box w-full rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
             </div>
           </div>
@@ -941,37 +941,75 @@
             <select id="lu_asi1" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5"></select>
             <select id="lu_asi2" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5"></select>
           </div>
+
           <div id="lu_featControls" class="hidden space-y-2.5">
-            <div class="flex flex-wrap gap-2 items-center">
-              <input id="lu_featSearch" type="text" placeholder="Поиск черты..." class="flex-1 min-w-[160px] rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5 text-xs" />
-              <select id="lu_featSrcFilter" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5 text-xs">
-                <option value="all">Все источники (57)</option>
-                <option value="PH14">Player's Handbook (42)</option>
-                <option value="TCE">Tasha's Cauldron (15)</option>
+            <div class="flex flex-wrap gap-2">
+              <input id="lu_featSearch" type="text" placeholder="Поиск черты по названию или описанию..." class="flex-1 min-w-[180px] rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
+              <select id="lu_featSrcFilter" class="rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1.5 text-xs">
+                <option value="all">Все источники</option>
+                <option value="PH14">PH14</option>
+                <option value="TCE">TCE</option>
               </select>
             </div>
-            <div id="lu_featList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1"></div>
-            <div id="lu_featDetailsBox" class="hidden rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 p-3 space-y-2.5 text-xs">
+            <div id="lu_featList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1"></div>
+            <div id="lu_featDetailsBox" class="hidden rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-3 space-y-2 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <span id="lu_featSelTitle" class="font-bold text-sm text-amber-600 dark:text-gold-400"></span>
+                <div id="lu_featSelTitle" class="font-bold text-sm"></div>
                 <span id="lu_featSelStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
               </div>
-              <div id="lu_featSelPrereq" class="text-[11px] font-semibold"></div>
-              <div id="lu_featSelDesc" class="text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed max-h-40 overflow-y-auto pr-1"></div>
-              <div id="lu_featOptions" class="space-y-2 pt-2 border-t border-slate-200 dark:border-obsidian-700"></div>
+              <div id="lu_featSelPrereq" class="text-[11px] font-medium"></div>
+              <div id="lu_featSelDesc" class="whitespace-pre-line text-slate-600 dark:text-slate-300 leading-relaxed max-h-40 overflow-y-auto"></div>
+              <div id="lu_featOptions" class="pt-2 border-t border-slate-200 dark:border-obsidian-700 space-y-2"></div>
             </div>
           </div>
-          <div id="lu_customFeatInfo" class="hidden text-xs p-3 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-slate-600 dark:text-slate-300">
-            В раздел «Умения класса, подкласса и черты» будет добавлена запись <b>«Взята своя черта»</b>. Характеристики и прочие параметры листа автоматически не изменяются — вы сможете заполнить её вручную.
+
+          <div id="lu_customFeatInfo" class="hidden rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-3 text-xs text-slate-600 dark:text-slate-300">
+            В раздел «Умения класса, подкласса и черты» добавится запись <b>«Взята своя черта»</b> — вы сможете описать её вручную и применить нужные бонусы на листе.
           </div>
         </div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-obsidian-700">
         <button data-close="levelUpModal" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-obsidian-700 text-sm">Отмена</button>
         <button id="btnLuConfirm" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow disabled:opacity-40 disabled:cursor-not-allowed">
-          Подтвердить уровень
+          Повысить уровень
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD PROFICIENCY ==================== -->
+  <div id="profModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-2xl max-w-md w-full shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-obsidian-700 pb-2">
+        <h3 class="font-serif font-bold text-sm text-amber-600 dark:text-gold-400">Добавить владение</h3>
+        <button data-close="profModal" class="text-slate-400 hover:text-white px-2 py-0.5">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">Категория</label>
+          <select id="pf_category" class="w-full rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-gold-500">
+            <option value="armor">Броня</option>
+            <option value="weapon">Оружие</option>
+            <option value="tool">Инструменты</option>
+            <option value="lang">Языки</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">Выберите из списка</label>
+          <select id="pf_preset" class="w-full rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">Или впишите вручную (необязательно)</label>
+          <input id="pf_custom" type="text" placeholder="Если заполнено — добавится этот текст" class="w-full rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400">
+          💡 Владение сразу запишется в лист и будет учитываться при проверке требований к чертам.
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-obsidian-700">
+        <button data-close="profModal" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-obsidian-700 text-xs">Отмена</button>
+        <button id="pf_add" class="px-4 py-1.5 rounded-lg ui-accent-btn font-bold text-xs">Добавить</button>
       </div>
     </div>
   </div>
@@ -2874,7 +2912,7 @@
 
     function calcAttackHitBonus(ch, a) {
       if (a.stat && a.stat !== 'manual') {
-        return profBonusOf(ch.level) + modOf(ch.abilities[a.stat] ?? 10);
+        return profBonusOf(ch.level) + modOf(ch.abilities[a.stat] ?? 10) + (parseInt(a.hitBonus, 10) || 0);
       }
       return parseInt(String(a.bonus ?? '0').replace(/\s+/g, ''), 10) || 0;
     }
@@ -2889,6 +2927,7 @@
         const atkType = a.type || 'weapon';
         const atkStat = a.stat || 'manual';
         const isAutoHit = atkStat !== 'manual';
+        const extraHit = parseInt(a.hitBonus, 10) || 0;
         const computedHit = fmtMod(calcAttackHitBonus(ch, a));
         const isVersatile = !!(a.versatileDamage && a.versatileDamage.trim());
         const shownDmg = (isVersatile && a.grip === '2h') ? a.versatileDamage : a.damage;
@@ -2911,7 +2950,11 @@
               <option value="wis" ${atkStat === 'wis' ? 'selected' : ''}>Мудрость (МДР)</option>
               <option value="cha" ${atkStat === 'cha' ? 'selected' : ''}>Харизма (ХАР)</option>
             </select>
-            ${isAutoHit ? `<span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Попадание: БМ (${fmtMod(profBonusOf(ch.level))}) + ${statShort} (${fmtMod(modOf(ch.abilities[atkStat] ?? 10))})${atkType === 'weapon' ? ` · Урон: +${statShort}` : ' · Урон: как указано'}</span>` : ''}
+            ${isAutoHit ? `
+              <span class="text-slate-500 dark:text-slate-400 ml-1">Доп. к попадению:</span>
+              <input data-atk="${a.id}" data-field="hitBonus" type="number" value="${extraHit}" title="Дополнительный модификатор к броску попадания (напр. +1 для маг. оружия)" class="atk-hitbonus-input w-12 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-1.5 py-0.5 text-center font-bold font-mono" />
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">БМ (${fmtMod(profBonusOf(ch.level))}) + ${statShort} (${fmtMod(modOf(ch.abilities[atkStat] ?? 10))})${extraHit !== 0 ? ` ${extraHit > 0 ? '+' : '−'} ${Math.abs(extraHit)}` : ''}${atkType === 'weapon' ? ` · Урон: +${statShort}` : ' · Урон: как указано'}</span>
+            ` : ''}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
             <div class="sm:col-span-3">
@@ -3547,7 +3590,12 @@
 
       const hdPip = e.target.closest('[data-hd-idx]');
       if (hdPip) {
-        ch.hitDiceSpent = ch.hitDiceSpent < ch.hitDiceTotal ? ch.hitDiceSpent + 1 : 0;
+        const idx = parseInt(hdPip.dataset.hdIdx, 10);
+        const total = Math.max(1, ch.hitDiceTotal || 1);
+        const remaining = total - (ch.hitDiceSpent || 0);
+        // Закрашенная -> она и всё справа становятся пустыми; пустая -> она и всё слева становятся закрашенными
+        const newRemaining = idx < remaining ? idx : idx + 1;
+        ch.hitDiceSpent = Math.max(0, Math.min(total, total - newRemaining));
         saveState(); renderAll(); return;
       }
 
@@ -3601,7 +3649,14 @@
       const cntPip = e.target.closest('[data-cnt-pip]');
       if (cntPip) {
         const c = ch.counters.find(x => x.id === cntPip.dataset.cntPip);
-        if (c) { c.used = (c.used || 0) < c.max ? (c.used || 0) + 1 : 0; saveState(); renderAll(); }
+        if (c) {
+          const idx = parseInt(cntPip.dataset.cntIdx, 10);
+          const max = Math.max(1, c.max || 1);
+          const remaining = max - (c.used || 0);
+          const newRemaining = idx < remaining ? idx : idx + 1;
+          c.used = Math.max(0, Math.min(max, max - newRemaining));
+          saveState(); renderAll();
+        }
         return;
       }
       const cntStep = e.target.closest('[data-cnt-step]');
@@ -3631,7 +3686,14 @@
       const slotPip = e.target.closest('[data-slot-lvl]');
       if (slotPip) {
         const s = ch.spellSlots[parseInt(slotPip.dataset.slotLvl, 10)];
-        if (s) { s.used = s.used < s.max ? s.used + 1 : 0; saveState(); renderAll(); }
+        if (s) {
+          const idx = parseInt(slotPip.dataset.slotIdx, 10);
+          const max = Math.max(0, s.max || 0);
+          const remaining = max - (s.used || 0);
+          const newRemaining = idx < remaining ? idx : idx + 1;
+          s.used = Math.max(0, Math.min(max, max - newRemaining));
+          saveState(); renderAll();
+        }
         return;
       }
 
@@ -3727,6 +3789,10 @@
         if (s) { s.mod = parseInt(e.target.value || '0', 10) || 0; saveState(); updateACDisplay(ch); }
       }
       if (e.target.classList.contains('atk-input')) { const a = ch.attacks.find(x => x.id === e.target.dataset.atk); if (a) { a[e.target.dataset.field] = e.target.value; saveState(); } }
+      if (e.target.classList.contains('atk-hitbonus-input')) {
+        const a = ch.attacks.find(x => x.id === e.target.dataset.atk);
+        if (a) { a.hitBonus = parseInt(e.target.value || '0', 10) || 0; saveState(); renderAttacks(ch); }
+      }
       if (e.target.classList.contains('cnt-name-input')) { const c = ch.counters.find(x => x.id === e.target.dataset.cntName); if (c) { c.name = e.target.value; saveState(); } }
       if (e.target.classList.contains('counter-color-picker')) {
         const c = ch.counters.find(x => x.id === e.target.dataset.cntColor);
@@ -3761,7 +3827,7 @@
     });
 
     document.getElementById('btnAddAttack').addEventListener('click', () => {
-      curChar().attacks.push({ id: uid(), name: 'Новое оружие', type: 'weapon', stat: 'str', bonus: '+0', damage: '1d6', versatileDamage: '', grip: '1h', props: '', notes: '', expanded: false });
+      curChar().attacks.push({ id: uid(), name: 'Новое оружие', type: 'weapon', stat: 'str', hitBonus: 0, bonus: '+0', damage: '1d6', versatileDamage: '', grip: '1h', props: '', notes: '', expanded: false });
       saveState(); renderAll();
     });
     document.getElementById('btnAddCounter').addEventListener('click', () => {
@@ -3771,6 +3837,39 @@
     document.getElementById('btnAddCustomBlock').addEventListener('click', () => {
       curChar().customBlocks.push({ id: uid(), title: 'Новый блок', content: '' });
       saveState(); renderAll();
+    });
+
+    const PROF_PRESETS = {
+      armor: ['лёгкие доспехи', 'средние доспехи', 'тяжёлые доспехи', 'все доспехи', 'щиты'],
+      weapon: ['простое оружие', 'воинское оружие', 'огнестрельное оружие', ...ALL_WEAPONS_NAMES],
+      tool: [...ARTISAN_TOOLS_LIST, ...GAMING_SETS_LIST, ...MUSICAL_INSTRUMENTS, 'инструменты навигатора', 'набор для грима', 'набор для фальсификации', 'водный транспорт', 'сухопутный транспорт'],
+      lang: LANGUAGES_LIST
+    };
+    const PROF_LABELS = { armor: 'Броня', weapon: 'Оружие', tool: 'Инструменты', lang: 'Языки' };
+
+    function updateProfPresetList() {
+      const cat = document.getElementById('pf_category').value;
+      const list = PROF_PRESETS[cat] || [];
+      document.getElementById('pf_preset').innerHTML = list.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
+    }
+    document.getElementById('pf_category').addEventListener('change', updateProfPresetList);
+    document.getElementById('btnAddProficiency').addEventListener('click', () => {
+      document.getElementById('pf_custom').value = '';
+      updateProfPresetList();
+      document.getElementById('profModal').classList.remove('hidden');
+    });
+    document.getElementById('pf_add').addEventListener('click', () => {
+      const ch = curChar();
+      const cat = document.getElementById('pf_category').value;
+      const customVal = document.getElementById('pf_custom').value.trim();
+      const val = customVal || document.getElementById('pf_preset').value;
+      if (!val) return;
+      const label = PROF_LABELS[cat] || 'Владение';
+      appendProfLine(ch, `${label}: ${val}.`);
+      saveState();
+      renderAll();
+      document.getElementById('profModal').classList.add('hidden');
+      showToast('Владение добавлено', `${label}: ${val}`);
     });
     document.getElementById('btnAddSpell').addEventListener('click', () => {
       curChar().spells.push({
@@ -4302,7 +4401,7 @@
         const already = hasFeat(ch, f.id);
         const active = selectedFeatId === f.id;
         return `
-          <button type="button" data-feat-id="${f.id}" class="lu-feat-item text-left rounded-lg border p-2 text-xs transition ${active ? 'ui-accent-border ring-2 bg-amber-500/10' : 'border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 hover:border-gold-500'} ${!chk.ok || already ? 'opacity-60' : ''}">
+          <button type="button" data-feat-id="${f.id}" class="lu-feat-item text-left rounded-lg border p-2 text-xs transition ${active ? 'ui-accent-soft ui-accent-border ring-2' : 'border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 hover:border-gold-500'} ${!chk.ok || already ? 'opacity-60' : ''}">
             <div class="flex items-center justify-between gap-1">
               <span class="font-bold truncate">${escapeHtml(f.name)}</span>
               <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 shrink-0">${f.src}</span>
