@@ -411,7 +411,12 @@
             </div>
 
             <div class="md:col-span-5 fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 flex flex-col justify-center gap-2">
-              <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Спасброски от смерти</div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Спасброски от смерти</div>
+                <button id="btnRollDeathSave" class="rounded-lg ui-accent-soft border text-[11px] font-semibold px-2 py-0.5 transition">
+                  🎲 Бросить
+                </button>
+              </div>
               <div class="flex items-center justify-between text-xs">
                 <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Успехи</span>
                 <div id="deathSuccessPips" class="flex gap-2"></div>
@@ -2363,6 +2368,39 @@
       ch.hpCurrent = Math.min(ch.hpMax, ch.hpCurrent + gain);
       saveState(); renderAll();
       showToast('Кость хитов', `d${sides} + ТЕЛ = +${gain} ХП`);
+    });
+
+    document.getElementById('btnRollDeathSave').addEventListener('click', () => {
+      const ch = curChar();
+      const roll = rollDie(20);
+      if (roll === 20) {
+        ch.deathSuccess = 0;
+        ch.deathFail = 0;
+        if ((ch.hpCurrent || 0) === 0) {
+          ch.hpCurrent = 1;
+          addHistory('Спасбросок от смерти', `[20] → +1 ХП (с 0), в сознании!`, 20);
+          showToast('Спасбросок от смерти', `[20] — Вы приходите в сознание с 1 ХП!`, 'crit', 'CRIT!');
+        } else {
+          addHistory('Спасбросок от смерти', `[20] → Критический успех (хиты не изменены)`, 20);
+          showToast('Спасбросок от смерти', `[20] — Критический успех!`, 'crit', 'CRIT!');
+        }
+      } else if (roll === 1) {
+        ch.deathFail = Math.min(3, (ch.deathFail || 0) + 2);
+        const msg = ch.deathFail >= 3 ? `[1] → +2 провала (3/3 — ПЕРСОНАЖ ПОГИБ)` : `[1] → +2 провала (${ch.deathFail}/3)`;
+        addHistory('Спасбросок от смерти', msg, 1);
+        showToast('Спасбросок от смерти', msg, 'fail', 'ПРОВАЛ');
+      } else if (roll >= 10) {
+        ch.deathSuccess = Math.min(3, (ch.deathSuccess || 0) + 1);
+        const msg = ch.deathSuccess >= 3 ? `[${roll}] → Успех (3/3 — СТАБИЛИЗИРОВАН)` : `[${roll}] → Успех (${ch.deathSuccess}/3)`;
+        addHistory('Спасбросок от смерти', msg, roll);
+        showToast('Спасбросок от смерти', msg, 'normal', 'УСПЕХ');
+      } else {
+        ch.deathFail = Math.min(3, (ch.deathFail || 0) + 1);
+        const msg = ch.deathFail >= 3 ? `[${roll}] → Провал (3/3 — ПЕРСОНАЖ ПОГИБ)` : `[${roll}] → Провал (${ch.deathFail}/3)`;
+        addHistory('Спасбросок от смерти', msg, roll);
+        showToast('Спасбросок от смерти', msg, 'fail', 'ПРОВАЛ');
+      }
+      saveState(); renderAll();
     });
 
     // Rests
