@@ -635,6 +635,37 @@
 
     <!-- ==================== TAB 3: ADVENTURE ==================== -->
     <div id="tab-adventure" class="hidden space-y-4">
+      <!-- QUESTS / TASKS LIST -->
+      <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-serif font-bold text-amber-600 dark:text-gold-400">Список заданий (квестов)</h2>
+          <div class="flex items-center gap-2">
+            <select id="questFilterStatus" class="rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2.5 py-1 text-xs">
+              <option value="all">Все стадии</option>
+              <option value="active">Активные</option>
+              <option value="done">Выполненные</option>
+              <option value="failed">Проваленные</option>
+              <option value="paused">Отложенные</option>
+            </select>
+            <button id="btnAddQuest" type="button" class="text-xs rounded-lg ui-accent-soft border px-3 py-1.5 font-semibold transition">
+              + Добавить задание
+            </button>
+          </div>
+        </div>
+        <div id="questsContainer" class="space-y-2"></div>
+      </section>
+
+      <!-- NPCs AND PLAYERS -->
+      <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-serif font-bold text-amber-600 dark:text-gold-400">НПС и игроки</h2>
+          <button id="btnAddContact" type="button" class="text-xs rounded-lg ui-accent-soft border px-3 py-1.5 font-semibold transition">
+            + Добавить НПС / игрока
+          </button>
+        </div>
+        <div id="contactsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
       <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-serif font-bold text-amber-600 dark:text-gold-400">Заметки о приключении</h2>
@@ -710,7 +741,7 @@
   </aside>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[90vw] sm:max-w-sm pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 w-72 max-w-[85vw] pointer-events-none"></div>
 
   <!-- ==================== MODAL: COLOR THEME EDITOR ==================== -->
   <div id="colorsModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
@@ -1433,7 +1464,7 @@
       [2,0,0,0,0,0,0,0,0], [3,0,0,0,0,0,0,0,0], [4,2,0,0,0,0,0,0,0], [4,3,0,0,0,0,0,0,0],
       [4,3,2,0,0,0,0,0,0], [4,3,3,0,0,0,0,0,0], [4,3,3,1,0,0,0,0,0], [4,3,3,2,0,0,0,0,0],
       [4,3,3,3,1,0,0,0,0], [4,3,3,3,2,0,0,0,0], [4,3,3,3,2,1,0,0,0], [4,3,3,3,2,1,0,0,0],
-      [4,3,3,3,2,1,1,0,0], [4,3,3,3,2,1,1,0,0], [4,3,3,3,2,1,1,1,0], [4,3,3,3,2,1,1,1,0],
+      [4,3,3,3,2,1,1,0,0], [4,3,3,3,2,1,1,1,0], [4,3,3,3,2,1,1,1,0], [4,3,3,3,2,1,1,1,0],
       [4,3,3,3,2,1,1,1,1], [4,3,3,3,3,1,1,1,1], [4,3,3,3,3,2,1,1,1], [4,3,3,3,3,2,2,1,1]
     ];
 
@@ -2020,6 +2051,8 @@
         coins: { cp: 0, sp: 0, gp: 0, pp: 0 },
         equipment: '',
         proficiencies: 'Броня: \nОружие: \nИнструменты: \nЯзыки: Общий',
+        quests: [],
+        contacts: [],
         adventureNotes: '',
         backstory: '',
         customBlocks: [],
@@ -2043,6 +2076,8 @@
               if (!Array.isArray(c.feats)) c.feats = [];
               if (!c.toggles) c.toggles = { gwm: false, sharpshooter: false, defDuelist: false };
               if (c.passivePerceptionBonus === undefined) c.passivePerceptionBonus = 0;
+              if (!Array.isArray(c.quests)) c.quests = [];
+              if (!Array.isArray(c.contacts)) c.contacts = [];
               if (c.adventureNotes === undefined) c.adventureNotes = '';
               if (c.backstory === undefined) c.backstory = '';
             });
@@ -2340,20 +2375,20 @@
         : type === 'fail' || type === 'error'
         ? 'border-red-500 bg-red-950/95 text-red-100'
         : 'ui-accent-border bg-obsidian-900/95 text-slate-100';
-      el.className = `dice-pop pointer-events-auto rounded-2xl border px-4 py-2.5 shadow-2xl ${colorClass}`;
+      el.className = `dice-pop pointer-events-auto rounded-2xl border-2 px-4 py-3 shadow-2xl w-full ${colorClass}`;
       el.innerHTML = `
-        <div class="flex items-center justify-between gap-3">
-          <div class="text-xs font-semibold opacity-90 truncate">${escapeHtml(title)}</div>
-          ${badge ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ui-accent-btn">${badge}</span>` : ''}
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-semibold opacity-95 truncate">${escapeHtml(title)}</div>
+          ${badge ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ui-accent-btn shrink-0">${badge}</span>` : ''}
         </div>
-        <div class="text-base font-bold mt-0.5 font-mono">${escapeHtml(detail)}</div>
+        <div class="text-base sm:text-lg font-bold mt-1 font-mono leading-snug break-words">${escapeHtml(detail)}</div>
       `;
       c.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s ease';
         setTimeout(() => el.remove(), 260);
-      }, 4000);
+      }, 4500);
     }
 
     function escapeHtml(s) {
@@ -2446,7 +2481,84 @@
       renderCustomBlocks(ch);
       renderSpellSlots(ch);
       renderSpellsList(ch);
+      renderQuests(ch);
+      renderContacts(ch);
       renderHistory();
+    }
+
+    function renderQuests(ch) {
+      const box = document.getElementById('questsContainer');
+      if (!box) return;
+      if (!Array.isArray(ch.quests)) ch.quests = [];
+      const filter = document.getElementById('questFilterStatus')?.value || 'all';
+      const list = ch.quests.filter(q => filter === 'all' || q.status === filter);
+      if (!list.length) {
+        box.innerHTML = `<div class="text-xs text-slate-500 dark:text-slate-400 text-center py-4">Заданий пока нет. Нажмите «+ Добавить задание».</div>`;
+        return;
+      }
+      const statusBadge = {
+        active: 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300',
+        done: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
+        failed: 'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-300',
+        paused: 'border-slate-400/40 bg-slate-400/10 text-slate-500 dark:text-slate-300'
+      };
+      box.innerHTML = list.map(q => `
+        <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-3 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <input data-quest-id="${q.id}" data-field="title" value="${escapeHtml(q.title || '')}" placeholder="Название задания" class="quest-input flex-1 min-w-[160px] rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2.5 py-1 text-sm font-semibold ${q.status === 'done' ? 'line-through opacity-75' : ''}" />
+            <select data-quest-id="${q.id}" data-field="status" class="quest-status-select rounded-lg border px-2 py-1 text-xs font-semibold ${statusBadge[q.status] || statusBadge.active}">
+              <option value="active" ${q.status === 'active' ? 'selected' : ''}>Активно</option>
+              <option value="done" ${q.status === 'done' ? 'selected' : ''}>Выполнено</option>
+              <option value="failed" ${q.status === 'failed' ? 'selected' : ''}>Провалено</option>
+              <option value="paused" ${q.status === 'paused' ? 'selected' : ''}>Отложено</option>
+            </select>
+            <button data-quest-del="${q.id}" type="button" title="Удалить задание" class="text-xs text-red-500 hover:text-red-400 px-1.5 py-1">✕</button>
+          </div>
+          <textarea data-quest-id="${q.id}" data-field="desc" placeholder="Описание задания, заказчик, награда, зацепки..." class="quest-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2 text-xs min-h-[54px] resize-y">${escapeHtml(q.desc || '')}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function renderContacts(ch) {
+      const box = document.getElementById('contactsContainer');
+      if (!box) return;
+      if (!Array.isArray(ch.contacts)) ch.contacts = [];
+      if (!ch.contacts.length) {
+        box.innerHTML = `<div class="md:col-span-2 text-xs text-slate-500 dark:text-slate-400 text-center py-4">Пока нет карточек НПС или игроков. Нажмите «+ Добавить НПС / игрока».</div>`;
+        return;
+      }
+      box.innerHTML = ch.contacts.map(c => `
+        <div class="rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-3 flex gap-3 items-start">
+          <div class="flex flex-col items-center gap-1.5 shrink-0 w-20">
+            <div class="w-20 h-20 rounded-xl overflow-hidden border ui-accent-border bg-slate-200 dark:bg-obsidian-800 flex items-center justify-center">
+              ${c.image
+                ? `<img src="${escapeHtml(c.image)}" alt="Портрет" class="w-full h-full object-cover" />`
+                : `<span class="text-2xl opacity-70">${c.type === 'player' ? '🛡' : '👤'}</span>`}
+            </div>
+            <div class="flex items-center gap-1 flex-wrap justify-center w-full">
+              <label class="cursor-pointer text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 hover:bg-amber-500/20 border border-slate-300 dark:border-obsidian-700 transition" title="Загрузить файл">
+                Файл
+                <input data-contact-file="${c.id}" type="file" accept="image/*" class="contact-file-input hidden" />
+              </label>
+              <button data-contact-url="${c.id}" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 hover:bg-amber-500/20 border border-slate-300 dark:border-obsidian-700 transition" title="Вставить ссылку URL">
+                URL
+              </button>
+              ${c.image ? `<button data-contact-img-clear="${c.id}" type="button" class="text-[10px] px-1 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 hover:bg-red-500/20 text-red-500 border border-slate-300 dark:border-obsidian-700 transition" title="Удалить картинку">✕</button>` : ''}
+            </div>
+          </div>
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex items-center gap-1.5">
+              <input data-contact-id="${c.id}" data-field="name" value="${escapeHtml(c.name || '')}" placeholder="Имя НПС / игрока" class="contact-input flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2.5 py-1 text-sm font-semibold" />
+              <select data-contact-id="${c.id}" data-field="type" class="contact-type-select rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-1.5 py-1 text-[11px] font-semibold">
+                <option value="npc" ${c.type === 'npc' ? 'selected' : ''}>НПС</option>
+                <option value="player" ${c.type === 'player' ? 'selected' : ''}>Игрок</option>
+              </select>
+              <button data-contact-del="${c.id}" type="button" title="Удалить карточку" class="text-xs text-red-500 hover:text-red-400 px-1 py-1">✕</button>
+            </div>
+            <textarea data-contact-id="${c.id}" data-field="relation" placeholder="Отношение персонажа к этому НПС/игроку (союзник, должник, недоверие, друг...)" class="contact-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2 text-xs min-h-[60px] resize-y">${escapeHtml(c.relation || '')}</textarea>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderAbilities(ch, pb) {
@@ -2460,7 +2572,7 @@
         const skillsHtml = ab.skills.map(sk => {
           const lvl = ch.skillProf[sk.key] || 0;
           const total = mod + pb * lvl;
-          const badge = lvl === 2 ? 'Э' : lvl === 1 ? 'В' : '';
+          const badge = lvl === 2 ? 'К' : lvl === 1 ? 'В' : '';
           const badgeCls = lvl === 2
             ? 'ui-accent-btn ui-accent-border'
             : lvl === 1
@@ -3247,6 +3359,36 @@
         ch.spells = ch.spells.filter(x => x.id !== spDel.dataset.spDel);
         saveState(); renderAll(); return;
       }
+
+      const questDel = e.target.closest('[data-quest-del]');
+      if (questDel) {
+        ch.quests = (ch.quests || []).filter(x => x.id !== questDel.dataset.questDel);
+        saveState(); renderQuests(ch); return;
+      }
+
+      const contactDel = e.target.closest('[data-contact-del]');
+      if (contactDel) {
+        ch.contacts = (ch.contacts || []).filter(x => x.id !== contactDel.dataset.contactDel);
+        saveState(); renderContacts(ch); return;
+      }
+
+      const contactUrl = e.target.closest('[data-contact-url]');
+      if (contactUrl) {
+        const c = (ch.contacts || []).find(x => x.id === contactUrl.dataset.contactUrl);
+        if (c) {
+          openPrompt('Введите URL изображения:', c.image || '', (val) => {
+            c.image = val.trim(); saveState(); renderContacts(ch);
+          });
+        }
+        return;
+      }
+
+      const contactImgClear = e.target.closest('[data-contact-img-clear]');
+      if (contactImgClear) {
+        const c = (ch.contacts || []).find(x => x.id === contactImgClear.dataset.contactImgClear);
+        if (c) { c.image = ''; saveState(); renderContacts(ch); }
+        return;
+      }
     });
 
     document.body.addEventListener('change', (e) => {
@@ -3268,6 +3410,25 @@
       if (e.target.classList.contains('sp-prep-cb')) { const sp = ch.spells.find(x => x.id === e.target.dataset.spPrep); if (sp) { sp.prepared = e.target.checked; saveState(); } }
       if (e.target.classList.contains('sp-conc-cb')) { const sp = ch.spells.find(x => x.id === e.target.dataset.spConc); if (sp) { sp.concentration = e.target.checked; saveState(); } }
       if (e.target.classList.contains('sp-rit-cb')) { const sp = ch.spells.find(x => x.id === e.target.dataset.spRit); if (sp) { sp.ritual = e.target.checked; saveState(); } }
+      if (e.target.classList.contains('quest-status-select')) {
+        const q = (ch.quests || []).find(x => x.id === e.target.dataset.questId);
+        if (q) { q.status = e.target.value; saveState(); renderQuests(ch); }
+      }
+      if (e.target.classList.contains('contact-type-select')) {
+        const c = (ch.contacts || []).find(x => x.id === e.target.dataset.contactId);
+        if (c) { c.type = e.target.value; saveState(); renderContacts(ch); }
+      }
+      if (e.target.classList.contains('contact-file-input')) {
+        const file = e.target.files?.[0];
+        const id = e.target.dataset.contactFile;
+        if (!file || !id) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const c = (ch.contacts || []).find(x => x.id === id);
+          if (c) { c.image = reader.result; saveState(); renderContacts(ch); }
+        };
+        reader.readAsDataURL(file);
+      }
     });
 
     document.body.addEventListener('input', (e) => {
@@ -3289,6 +3450,29 @@
       if (e.target.classList.contains('cb-title-input')) { const b = ch.customBlocks.find(x => x.id === e.target.dataset.cbTitle); if (b) { b.title = e.target.value; saveState(); } }
       if (e.target.classList.contains('cb-content-input')) { const b = ch.customBlocks.find(x => x.id === e.target.dataset.cbContent); if (b) { b.content = e.target.value; saveState(); } }
       if (e.target.classList.contains('sp-input')) { const sp = ch.spells.find(x => x.id === e.target.dataset.sp); if (sp) { sp[e.target.dataset.field] = e.target.dataset.field === 'level' ? parseInt(e.target.value, 10) : e.target.value; saveState(); } }
+      if (e.target.classList.contains('quest-input')) {
+        const q = (ch.quests || []).find(x => x.id === e.target.dataset.questId);
+        if (q) { q[e.target.dataset.field] = e.target.value; saveState(); }
+      }
+      if (e.target.classList.contains('contact-input')) {
+        const c = (ch.contacts || []).find(x => x.id === e.target.dataset.contactId);
+        if (c) { c[e.target.dataset.field] = e.target.value; saveState(); }
+      }
+    });
+
+    document.getElementById('btnAddQuest').addEventListener('click', () => {
+      const ch = curChar();
+      if (!Array.isArray(ch.quests)) ch.quests = [];
+      ch.quests.unshift({ id: uid(), title: '', desc: '', status: 'active' });
+      saveState(); renderQuests(ch);
+    });
+    document.getElementById('questFilterStatus').addEventListener('change', () => renderQuests(curChar()));
+
+    document.getElementById('btnAddContact').addEventListener('click', () => {
+      const ch = curChar();
+      if (!Array.isArray(ch.contacts)) ch.contacts = [];
+      ch.contacts.push({ id: uid(), name: '', type: 'npc', image: '', relation: '' });
+      saveState(); renderContacts(ch);
     });
 
     document.getElementById('btnAddAttack').addEventListener('click', () => {
