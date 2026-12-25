@@ -2682,7 +2682,25 @@
       renderHistory();
     }
 
+    let toastBuffer = null;
+    function rollRays(title, rays, rollOne) {
+      if (rays < 2) return rollOne(0);
+      const lines = [];
+      let crit = false;
+      for (let i = 0; i < rays; i++) {
+        toastBuffer = [];
+        rollOne(i);
+        toastBuffer.forEach(t => {
+          lines.push(`Луч ${i + 1}: ${t.detail}${t.badge ? ` (${t.badge})` : ''}`);
+          if (t.type === 'crit') crit = true;
+        });
+        toastBuffer = null;
+      }
+      showToast(title, lines.join('\n'), crit ? 'crit' : 'normal');
+    }
+
     function showToast(title, detail, type = 'normal', badge = '') {
+      if (toastBuffer) return toastBuffer.push({ detail, type, badge });
       const c = document.getElementById('toastContainer');
       const el = document.createElement('div');
       const colorClass = type === 'crit'
@@ -2696,7 +2714,7 @@
           <div class="text-xs font-semibold opacity-95 truncate">${escapeHtml(title)}</div>
           ${badge ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ui-accent-btn shrink-0">${badge}</span>` : ''}
         </div>
-        <div class="text-base sm:text-lg font-bold mt-1 font-mono leading-snug break-words">${escapeHtml(detail)}</div>
+        <div class="text-base sm:text-lg font-bold mt-1 font-mono leading-snug break-words whitespace-pre-line">${escapeHtml(detail)}</div>
       `;
       c.appendChild(el);
       // не больше 3 плашек: самые старые плавно уезжают
@@ -4985,10 +5003,10 @@
 
     let casting = null;
 
-    function openCast(sp, crit) {
+    function openCast(sp, crit, hit = false) {
       const ch = curChar();
       const base = Number(sp.level) || 0;
-      casting = { id: sp.id, crit };
+      casting = { id: sp.id, crit, hit };
       document.getElementById('cast_title').textContent = sp.name || 'Заклинание';
       document.getElementById('cast_result').innerHTML = '';
       const sel = document.getElementById('cast_slot');
@@ -5008,10 +5026,10 @@
         sel.innerHTML = opts.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
         sel.value = (opts.find(o => o.left) || opts[0]).v;
       }
-      document.getElementById('cast_go').textContent = base ? 'Сотворить и потратить ячейку' : 'Бросить ещё раз';
+      document.getElementById('cast_go').textContent = hit ? 'Бросить попадание' : base ? 'Сотворить и потратить ячейку' : 'Бросить ещё раз';
       renderCrits();
       document.getElementById('castModal').classList.remove('hidden');
-      if (!base) doCast();
+      if (!base && !hit) doCast();
     }
 
     function currentCircle() {
@@ -5023,7 +5041,7 @@
       const ch = curChar();
       const sp = ch.spells.find(x => x.id === casting.id);
       const { formula, rays } = spellPool(ch, sp, currentCircle());
-      document.getElementById('cast_crits').innerHTML = !formula ? '' : Array.from({ length: rays }, (_, i) =>
+      document.getElementById('cast_crits').innerHTML = !formula || casting.hit ? '' : Array.from({ length: rays }, (_, i) =>
         `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-orange-500/40 cursor-pointer"><input type="checkbox" data-crit="${i}" ${casting.crit ? 'checked' : ''} /> ${rays > 1 ? `Крит: луч ${i + 1}` : 'Критический урон'}</label>`).join('');
     }
 
@@ -5037,6 +5055,10 @@
       const sp = ch.spells.find(x => x.id === casting.id);
       if (!sp) return;
       const circle = currentCircle();
+      if (casting.hit) {
+        document.getElementById('castModal').classList.add('hidden');
+        return rollAttack(ch, sp, circle);
+      }
       const crits = [...document.querySelectorAll('#cast_crits [data-crit]')].map(c => c.checked);
       const name = sp.name || 'Заклинание';
       document.getElementById('cast_result').innerHTML = '';
@@ -5045,26 +5067,23 @@
         const pool = kind === 'pact' ? pactSlot(ch).counter : ch.spellSlots[circle - 1];
         if ((pool.used || 0) < pool.max) {
           pool.used = (pool.used || 0) + 1;
-          sp.lastCircle = circle;
           saveState(); renderAll();
           resultLine('Ячейка потрачена', `${circle} круг`);
           const opt = document.getElementById('cast_slot').selectedOptions[0];
           const left = pool.max - pool.used;
           opt.textContent = opt.textContent.replace(/\((осталось \d+|нет ячеек)\)/, left ? `(осталось ${left})` : '(нет ячеек)');
         } else {
-          sp.lastCircle = circle;
-          saveState();
           document.getElementById('noSlot_text').textContent = `Ячеек ${circle} круга не осталось. Бросок всё равно выполнен.`;
           document.getElementById('noSlotModal').classList.remove('hidden');
         }
       }
       const { formula, rays } = spellPool(ch, sp, circle);
       if (!formula) return resultLine(name, 'Заклинание сотворено');
-      for (let i = 0; i < rays; i++) {
+      rollRays(name, rays, (i) => {
         const title = rays > 1 ? `${name}, луч ${i + 1}` : name;
         if (rollFormula(title, formula, !!crits[i]) !== null) resultLine(crits[i] ? `${title} (крит)` : title, state.rollHistory[0].detail);
         else resultLine(title, 'Не удалось разобрать формулу');
-      }
+      });
     }
 
     document.getElementById('cast_slot').addEventListener('change', () => {
@@ -5080,13 +5099,17 @@
       const sp = ch.spells.find(x => x.id === (spHit || spCast || spCrit));
       if (!sp) return;
       if (!spHit) return openCast(sp, !!spCrit);
-      // Для лучей берётся круг последнего сотворения
-      const base = Number(sp.level) || 0;
-      const { rays } = spellPool(ch, sp, Math.max(base, sp.lastCircle || 0));
-      for (let i = 0; i < rays; i++) {
-        rollD20Check(`Атака: ${sp.name || 'Заклинание'}${rays > 1 ? `, луч ${i + 1}` : ''}`, magicStats(ch).atk);
-      }
+      // Заклинаниям с лучами сначала нужен круг: от него зависит их число
+      const hasRays = (parseInt(sp.rays, 10) || 1) > 1 || (parseInt(sp.raysUp, 10) || 0) > 0;
+      if (Number(sp.level) && hasRays) return openCast(sp, false, true);
+      rollAttack(ch, sp, Number(sp.level) || 0);
     });
+
+    function rollAttack(ch, sp, circle) {
+      const title = `Атака: ${sp.name || 'Заклинание'}`;
+      const { rays } = spellPool(ch, sp, circle);
+      rollRays(title, rays, (i) => rollD20Check(rays > 1 ? `${title}, луч ${i + 1}` : title, magicStats(ch).atk));
+    }
 
     renderAll();
   </script>
