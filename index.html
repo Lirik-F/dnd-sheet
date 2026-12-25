@@ -3060,6 +3060,7 @@
             <div class="sm:col-span-2 flex gap-1">
               <input data-atk="${a.id}" data-field="bonus" value="${isAutoHit ? computedHit : escapeHtml(a.bonus)}" ${isAutoHit ? 'readonly' : ''} placeholder="+5" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 ${isAutoHit ? 'bg-slate-200/70 dark:bg-obsidian-800 text-amber-600 dark:text-gold-400 font-bold' : 'bg-white dark:bg-obsidian-900'} px-2 py-1 text-xs font-mono text-center" />
               <button data-atk-roll="hit" data-atk-id="${a.id}" title="Бросить попадание" class="px-1.5 py-1 rounded-lg ui-accent-soft text-xs">🎲</button>
+              ${isBarb(ch) && /метат/i.test(a.props || '') ? `<button data-throw="${a.id}" title="Бросок оружия: попадание и урон" class="px-1.5 py-1 rounded-lg ui-accent-soft text-[10px] font-bold">Метнуть</button>` : ''}
             </div>
             <div class="sm:col-span-3 flex gap-1 items-center">
               <input data-atk="${a.id}" data-field="${(isVersatile && a.grip === '2h') ? 'versatileDamage' : 'damage'}" value="${escapeHtml(shownDmg)}" ${dmgHint} placeholder="${atkType === 'weapon' ? '1d8 рубящий' : '3d6 огнём'}" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-mono" />
@@ -4839,6 +4840,7 @@
       }
 
       barbLevelUp(ch, nextLvl);
+      pathLevelUp(ch, nextLvl);
 
       // Рост модификатора ТЕЛ добавляет хиты за все уровни
       const conGain = (modOf(ch.abilities.con) - oldConMod) * nextLvl;
@@ -5229,7 +5231,7 @@
     ['btnShortRest', 'btnLongRest'].forEach(id => document.getElementById(id).addEventListener('click', () => {
       const ch = curChar();
       if (!ch.barb) return;
-      ch.barb = { rage: false, reckless: false, danger: false, dc: 10 };
+      Object.assign(ch.barb, { rage: false, reckless: false, danger: false, dc: 10 });
       saveState(); renderAll();
     }));
 
@@ -5322,6 +5324,155 @@
       }
       if (next === 20) ['str', 'con'].forEach(k => ch.abilities[k] = Math.min(24, ch.abilities[k] + 4));
     }
+
+    // ============================================================
+    // 10. ПУТИ ВАРВАРА (часть 1)
+    // ============================================================
+    const PATHS = {"Путь берсерка": [{"lvl": 3, "name": "Бешенство", "desc": "Находясь в состоянии ярости, вы можете впасть в бешенство. В этом случае, пока ваша ярость не прекратилась, вы можете в каждый свой ход после текущего совершать бонусным действием одну рукопашную атаку оружием. После окончания ярости вы получаете одну степень истощения."}, {"lvl": 6, "name": "Бездумная ярость", "desc": "Вы не можете быть испуганы или очарованы, пока находитесь в состоянии ярости. Если вы были испуганы или очарованы до того, как впали в состояние ярости, эти эффекты приостанавливаются до окончания вашей ярости."}, {"lvl": 10, "name": "Пугающее присутствие", "desc": "Вы можете действием пугать других своим ужасающим видом. Чтобы сделать это, выберите существо в пределах 30 футов от себя, которое вы можете видеть. Если оно может видеть или слышать вас, оно должно совершить успешный спасбросок Мудрости (Сл равна 8 + ваш бонус мастерства + ваш модификатор Харизмы), иначе станет испуганным вами до конца вашего следующего хода. В последующие ходы вы можете действием поддерживать этот эффект до конца своего следующего хода.\nЭффект оканчивается, если цель оказалась вне линии обзора, или далее чем в 60 футах от вас. Если существо преуспело в спасброске, вы не можете использовать на нём это умение следующие 24 часа."}, {"lvl": 14, "name": "Ответный удар", "desc": "При получении урона от существа, находящегося в пределах 5 футов от вас, вы можете реакцией совершить по нему рукопашную атаку оружием."}], "Путь тотемного воина": [{"lvl": 3, "name": "Искатель духов", "desc": "Ваш путь, тесно связанный с дикой природой, даёт вам близость с животными. Вы получаете возможность накладывать заклинания животные чувства [beast sense] и разговор с животными [speak with animals], но только в виде ритуалов."}, {"lvl": 3, "name": "Тотемный дух", "desc": "Вы выбираете своего тотемного духа и получаете его умения. Вы должны сделать или приобрести тотем: физический предмет (амулет или похожее украшение), содержащий мех или кожу, перья, когти, зубы или кости тотемного животного. Если хотите, можете приобрести незначительные физические изменения, напоминающие ваше тотемное животное. Например, если вашим тотемным животным является медведь, вы можете получить необычную волосатость и толстокожесть, а если это орёл, то ваши глаза могут приобрести ярко-жёлтый цвет. Ваше тотемное животное должно относиться к одному из перечисленных ниже, но быть естественным для вашей родной местности. Например, вместо орла может быть ястреб или гриф.", "opts": {"Волк": "Волк. Пока вы находитесь в состоянии ярости, ваши друзья совершают броски рукопашных атак по всем враждебным вам существам, находящимся в пределах 5 футов от вас, с преимуществом. Дух волка делает вас вожаком стаи.", "Медведь": "Медведь. В состоянии ярости вы получаете сопротивление урону всех видов, кроме урона психической энергией. Дух медведя делает вас достаточно крепким, чтобы выдержать любое испытание.", "Орёл": "Орёл. Когда вы находитесь в состоянии ярости и не носите тяжёлых доспехов, другие существа совершают провоцированные атаки по вам с помехой. В свой ход вы можете совершать Рывок бонусным действием. Дух орла превращает вас в хищника, с лёгкостью носящегося по полю боя.", "Лось": "Лось (Источник: «Sword Coast Adventurer’s Guide»). Когда вы находитесь в состоянии ярости и не носите тяжёлых доспехов, ваша скорость ходьбы увеличивается на 15 футов. Дух лося делает вас необычайно подвижным.", "Тигр": "Тигр (Источник «Sword Coast Adventurer’s Guide»). Пока вы находитесь в ярости, вы можете добавить 10 футов к дальности вашего прыжка в длину и 3 фута к прыжку в высоту. Дух тигра помогает вам набрасываться на врагов."}}, {"lvl": 6, "name": "Аспект зверя", "desc": "Вы получаете волшебное свойство, зависящее от выбранного вами тотемного животного. Вы можете выбрать то же животное, что и на 3-м уровне, либо другое.", "opts": {"Волк": "Волк. Вы получаете чутьё охотящегося волка. Вы можете идти по следу существа, путешествуя в быстром темпе, или передвигаться скрытно, путешествуя в нормальном темпе.", "Медведь": "Медведь. Вы получаете мощь медведя. Ваша способность переносить тяжести (включая максимальный вес нагрузки и подъёма) удваивается, и вы совершаете с преимуществом проверки Силы, совершённые, чтобы толкать, тянуть, поднимать или ломать предметы.", "Орёл": "Орёл. Вы получаете зоркость орла. Вы без затруднений можете видеть на расстоянии до одной мили, и способны различить мельчайшие детали, как если бы вы смотрели на что-то не более чем в 100 футах от вас (30 метров). Кроме того, тусклое освещение более не накладывает помеху на проверки Мудрости (Восприятие).", "Лось": "Лось (Источник: «Sword Coast Adventurer’s Guide»). Пешим или конным, ваша скорость путешествий удваивается, также удваивается скорость до 10 ваших спутников, если они находятся не далее, чем 60 футов от вас, и вы не являетесь недееспособным (смотрите главу 8 «Книги Игрока» для информации о скорости путешествий). Дух лося позволяет вам путешествовать дальше и быстрее.", "Тигр": "Тигр (Источник: «Sword Coast Adventurer’s Guide»). Вы получаете владение двумя из следующих навыков на выбор: Акробатика, Атлетика, Выживание или Скрытность. Дух тигра оттачивает ваше умение выживать."}}, {"lvl": 10, "name": "Гуляющий с духами", "desc": "Вы получаете возможность накладывать заклинание общение с природой [commune with nature] в качестве ритуала. Когда вы делаете это, призрачная версия одного из ваших тотемных животных является вам и сообщает необходимую информацию."}, {"lvl": 14, "name": "Гармония тотема", "desc": "Вы получаете волшебное свойство, зависящее от выбранного вами тотемного животного. Вы можете выбрать то же животное, что и ранее, либо другое.", "opts": {"Волк": "Волк. Пока вы в состоянии ярости, вы можете в свой ход бонусным действием сбить с ног существо Большого или менее размера, когда попадаете по нему атакой рукопашным оружием.", "Медведь": "Медведь. Пока вы в состоянии ярости, все враждебные существа в пределах 5 футов от вас совершают с помехой броски атак, нацеленных не на вас и не на другое существо с таким же свойством. Противники получают иммунитет к этому эффекту, если не могут видеть или слышать вас, либо если они не могут быть напуганы.", "Орёл": "Орёл. Находясь в состоянии ярости, вы приобретаете скорость полёта, равную вашей скорости ходьбы. Это преимущество работает только в коротком промежутке времени. Если вы завершите свой ход в воздухе, где ничто не будет вас поддерживать, вы упадёте.", "Лось": "Лось (Источник: «Sword Coast Adventurer’s Guide»). Когда вы находитесь в состоянии ярости, вы можете использовать бонусное действие во время передвижения, чтобы пройти через место, занимаемое существом Большого или меньшего размера. Это существо должно преуспеть в спасброске Силы (Сл = 8 + ваш модификатор Силы + ваш бонус мастерства), иначе окажется сбитым с ног и получит 1к12 + ваш модификатор Силы дробящего урона.", "Тигр": "Тигр (Источник: «Sword Coast Adventurer’s Guide»). Когда вы находитесь в состоянии ярости, при перемещении по прямой как минимум на 20 футов к цели Большого или меньшего размера и до совершения атаки рукопашным оружием, вы можете потратить бонусное действие на совершение дополнительной атаки рукопашным оружием по этому существу."}}], "Путь бушующего в бою": [{"lvl": 3, "name": "Броня бушующего в бою", "desc": "Вы получаете возможность использовать шипованный доспех (см. врезку «Шипованный доспех») в качестве оружия.\nПока вы носите шипованный доспех и находитесь в ярости, вы можете бонусным действием совершить одну рукопашную атаку оружием по цели в 5 футах от вас, используя шипы на броне. Если атака успешна, шипы наносят 1к4 колющего урона.\nИспользуйте модификатор Силы для совершения атаки и броска урона.\nКроме того, когда вы используете действие Атака, чтобы схватить существо, цель получает 3 колющего урона, если проверка захвата была успешной."}, {"lvl": 6, "name": "Полное безрассудство", "desc": "Когда вы используете умение «Безрассудная атака», находясь в ярости, вы также получаете временные хиты, равные вашему модификатору Телосложения (минимум 1). Те из них, что остались, когда заканчивается ярость, исчезают."}, {"lvl": 10, "name": "Налёт бушующего в бою", "desc": "Вы можете совершать действие Рывок бонусным действием, пока вы в ярости."}, {"lvl": 14, "name": "Шипованная расплата", "desc": "Когда существо в пределах 5 футов от вас попадает по вам рукопашной атакой, атакующий получает 3 колющего урона, если вы в ярости, не являетесь недееспособным и одеты в шипованный доспех.\nШипованный доспех\nШипованный доспех — это редкий вид среднего доспеха, изготавливаемого дварфами. Он состоит из кожаной куртки и поножей, покрытых шипами, обычно сделанными из металла.\nСтоимость: 75 зм\nКД: 14 + модификатор Ловкости (максимум 2)\nСкрытность: Помеха\nВес: 45 фунтов"}]};
+    CLASSES_DATA['Варвар'].subclasses.push({ name: 'Путь бушующего в бою', src: 'SCAG', desc: 'Только дварфы: шипованный доспех как оружие.' });
+
+    const onPath = (ch, name, lvl) => isBarb(ch) && ch.subclass === name && ch.level >= lvl;
+    const totem = (ch, lvl) => onPath(ch, 'Путь тотемного воина', lvl) ? ch.barb?.['totem' + lvl] : null;
+    const TIGER_SKILLS = ['acrobatics', 'athletics', 'survival', 'stealth'];
+    const EXHAUSTION = ['нет', 'помеха на проверки характеристик', 'скорость вдвое меньше', 'помеха на атаки и спасброски', 'максимум хитов вдвое меньше', 'скорость 0', 'смерть'];
+    const selCls = 'rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1';
+
+    // Конец ярости: пропадают временные хиты и начисляется истощение за бешенство
+    function pathCleanup(ch) {
+      const st = ch.barb;
+      if (!st || st.rage || !(st.rageTemp || st.frenzy)) return;
+      if (st.rageTemp) ch.hpTemp = 0;
+      if (st.frenzy) st.exhaustion = Math.min(6, (st.exhaustion || 0) + 1);
+      st.rageTemp = st.frenzy = false;
+      saveState();
+    }
+    const pathRender = renderAll;
+    renderAll = function () { pathCleanup(curChar()); pathRender(); renderPath(); };
+
+    function renderPath() {
+      const ch = curChar();
+      if (!isBarb(ch)) return;
+      const bar = document.getElementById('barbBar');
+      const btn = (k, text, on) => `<button type="button" data-path="${k}" class="px-2.5 py-1 rounded-lg border font-semibold ${on ? 'bg-red-500/20 border-red-500/50 text-red-500' : 'border-slate-300 dark:border-obsidian-700'}">${text}</button>`;
+      let html = '';
+      if (onPath(ch, 'Путь берсерка', 3) && raging(ch)) html += btn('frenzy', ch.barb.frenzy ? 'Бешенство: вкл' : 'Бешенство', ch.barb.frenzy);
+      if (onPath(ch, 'Путь берсерка', 10)) html += btn('fear', 'Пугающее присутствие');
+      if (totem(ch, 14) === 'Лось' && raging(ch)) html += btn('elk', 'Натиск лося');
+      if (onPath(ch, 'Путь бушующего в бою', 3)) html += btn('spikes', 'Надеть шипованный доспех');
+      const ex = ch.barb?.exhaustion || 0;
+      if (onPath(ch, 'Путь берсерка', 3) || ex) {
+        html += `<span class="inline-flex items-center gap-1.5" title="Эффекты степеней складываются">Истощение: ${btn('exDown', '−')}<b>${ex}</b>${btn('exUp', '+')}<span class="opacity-70">${EXHAUSTION[ex]}</span></span>`;
+      }
+      bar.insertAdjacentHTML('beforeend', html);
+      const speed = (parseInt(ch.speed, 10) || 0) + (ch.level >= 5 && noHeavy(ch) ? 10 : 0);
+      if (totem(ch, 3) === 'Лось' && raging(ch)) document.getElementById('barbSpeed').textContent = `с бонусом: ${speed + 15} фт.`;
+      const label = document.getElementById('barbResist').nextSibling;
+      label.textContent = totem(ch, 3) === 'Медведь' ? ' Урон не психический (пополам)' : ' Урон дробящий / колющий / рубящий (пополам)';
+    }
+
+    document.getElementById('barbBar').addEventListener('click', (e) => {
+      const k = e.target.closest('[data-path]')?.dataset.path;
+      const ch = curChar();
+      // Полное безрассудство
+      if (e.target.closest('[data-barb="reckless"]') && ch.barb?.reckless && raging(ch) && onPath(ch, 'Путь бушующего в бою', 6)) {
+        const temp = Math.max(1, modOf(ch.abilities.con));
+        if (temp > (ch.hpTemp || 0)) { ch.hpTemp = temp; ch.barb.rageTemp = true; saveState(); renderAll(); }
+      }
+      if (!k) return;
+      const st = barbState(ch);
+      if (k === 'fear') return showToast('Пугающее присутствие', `Спасбросок Мудрости, Сл ${8 + profBonusOf(ch.level) + modOf(ch.abilities.cha)}`);
+      if (k === 'elk') {
+        showToast('Натиск лося', `Спасбросок Силы, Сл ${8 + profBonusOf(ch.level) + modOf(ch.abilities.str)}`);
+        return rollFormula('Натиск лося: урон', `1d12+${modOf(ch.abilities.str)}`);
+      }
+      if (k === 'frenzy') st.frenzy = true;
+      if (k === 'exUp') st.exhaustion = Math.min(6, (st.exhaustion || 0) + 1);
+      if (k === 'exDown') st.exhaustion = Math.max(0, (st.exhaustion || 0) - 1);
+      if (k === 'spikes') {
+        Object.assign(ch.armor, { name: 'Шипованный доспех', type: 'medium', baseAC: 14 });
+        if (!ch.attacks.some(a => a.name === 'Шипы доспеха')) {
+          ch.attacks.push({ id: uid(), name: 'Шипы доспеха', type: 'weapon', stat: 'str', bonus: '+0', damage: '1d4 колющий', versatileDamage: '', grip: '1h', props: 'Бонусным действием в ярости', notes: '', expanded: false });
+        }
+      }
+      saveState(); renderAll();
+    });
+
+    // Метательный бросок: бонус ярости получает только великан
+    document.getElementById('attacksContainer').addEventListener('click', (e) => {
+      const id = e.target.closest('[data-throw]')?.dataset.throw;
+      if (!id) return;
+      const ch = curChar();
+      const a = ch.attacks.find(x => x.id === id);
+      const bonus = raging(ch) && a.stat === 'str' && onPath(ch, 'Путь великана', 3) ? (ch.level >= 16 ? 4 : ch.level >= 9 ? 3 : 2) : 0;
+      const hit = calcAttackHitBonus(ch, a);
+      const crit = rollD20Check(`Бросок: ${a.name}`, hit) - hit === 20;
+      rollFormula(`Урон броска: ${a.name}`, a.damage, crit, (a.stat && a.stat !== 'manual' ? modOf(ch.abilities[a.stat]) : 0) + bonus);
+    });
+
+    // Выборы пути при повышении уровня
+    document.getElementById('lu_barb').insertAdjacentHTML('afterend', '<div id="lu_path" class="space-y-2 text-xs"></div>');
+    const luPath = () => selectedSubclassInModal?.name || curChar().subclass;
+
+    function renderLuPath() {
+      const ch = curChar();
+      const next = ch.level + 1;
+      const box = document.getElementById('lu_path');
+      const list = isBarb(ch) ? (PATHS[luPath()] || []).filter(f => f.lvl === next) : [];
+      box.innerHTML = list.map(f => `<div class="rounded-xl border border-slate-300 dark:border-obsidian-700 p-3 space-y-1.5"><div class="font-bold">${f.name}</div><div class="whitespace-pre-line">${f.desc}</div>${f.opts
+        ? `<select id="lu_totem" class="${selCls}">${Object.keys(f.opts).map(k => `<option>${k}</option>`).join('')}</select><div id="lu_totemText"></div><div id="lu_tiger" class="hidden gap-2">${[1, 2].map(i => `<select id="lu_tiger${i}" class="${selCls}">${TIGER_SKILLS.filter(k => !ch.skillProf[k]).map((k, n) => `<option value="${k}" ${n === i - 1 ? 'selected' : ''}>${skillName(k)}</option>`).join('')}</select>`).join('')}</div>` : ''}</div>`).join('');
+      if (next === 3 && isBarb(ch) && luPath() === 'Путь бушующего в бою' && !/дв[ао]рф/i.test(ch.race)) {
+        box.insertAdjacentHTML('afterbegin', '<div class="rounded-xl border border-red-500/50 text-red-500 p-2">Этот путь по правилам только для дварфов. Выбрать его всё равно можно.</div>');
+      }
+      updateLuTotem();
+    }
+
+    function updateLuTotem() {
+      const sel = document.getElementById('lu_totem');
+      if (!sel) return;
+      const f = PATHS[luPath()].find(x => x.lvl === curChar().level + 1 && x.opts);
+      document.getElementById('lu_totemText').textContent = f.opts[sel.value];
+      const tiger = document.getElementById('lu_tiger');
+      const show = f.lvl === 6 && sel.value === 'Тигр';
+      tiger.classList.toggle('hidden', !show);
+      tiger.classList.toggle('flex', show);
+    }
+    document.getElementById('lu_path').addEventListener('change', (e) => { if (e.target.id === 'lu_totem') updateLuTotem(); });
+    document.getElementById('lu_subclassGrid').addEventListener('click', renderLuPath);
+    document.getElementById('btnLevelUp').addEventListener('click', renderLuPath);
+
+    function addRitual(ch, lvl, name, level) {
+      if (ch.spells.some(x => x.name === name)) return;
+      ch.spells.push({ id: uid(), name, level, school: 'Прорицание', castTime: '', range: '', duration: '', components: '', concentration: false, ritual: true, desc: 'Только как ритуал (тотемный воин).', prepared: true, barbLvl: lvl });
+    }
+
+    function pathLevelUp(ch, next) {
+      if (!isBarb(ch)) return;
+      (PATHS[ch.subclass] || []).filter(f => f.lvl === next).forEach(f => {
+        let text = f.desc;
+        const pick = f.opts && document.getElementById('lu_totem')?.value;
+        if (pick) {
+          barbState(ch)['totem' + next] = pick;
+          text += '\n' + f.opts[pick];
+          if (next === 6 && pick === 'Тигр') {
+            [1, 2].forEach(i => { const k = document.getElementById('lu_tiger' + i).value; if (k) ch.skillProf[k] = Math.max(1, ch.skillProf[k] || 0); });
+          }
+        }
+        ch.classFeatures += `\n\n• ${f.name}: ${text}`;
+      });
+      if (ch.subclass === 'Путь тотемного воина') {
+        if (next === 3) { addRitual(ch, 3, 'Животные чувства', 2); addRitual(ch, 3, 'Разговор с животными', 1); }
+        if (next === 10) addRitual(ch, 10, 'Общение с природой', 5);
+      }
+    }
+
+    // После отката уровня убираем выданные им ритуалы
+    document.addEventListener('click', (e) => {
+      if (e.target.id !== 'cf_ok') return;
+      const ch = curChar();
+      if (!ch.spells.some(x => x.barbLvl > ch.level)) return;
+      ch.spells = ch.spells.filter(x => !(x.barbLvl > ch.level));
+      saveState(); renderAll();
+    });
 
     renderAll();
   </script>
