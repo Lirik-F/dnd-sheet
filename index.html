@@ -533,6 +533,27 @@
     <!-- ==================== TAB 2: SPELLS ==================== -->
     <div id="tab-spells" class="hidden space-y-4">
       <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 space-y-3">
+        <h2 class="text-sm font-serif font-bold text-amber-600 dark:text-gold-400">Заклинательная характеристика</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">Характеристика</label>
+            <select id="mg_ability" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5 font-semibold"></select>
+          </div>
+          <div class="rounded-xl ui-accent-soft border p-2.5 text-center">
+            <div class="text-[10px] uppercase tracking-wider font-semibold">Бонус попадания</div>
+            <div id="mg_atk" class="text-2xl font-bold"></div>
+            <label class="inline-flex items-center gap-1.5 text-xs">Модификатор <input id="mg_atkMod" type="number" class="w-16 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5 text-center font-bold" /></label>
+            <div id="mg_atkExplain" class="text-[11px] opacity-80 mt-1"></div>
+          </div>
+          <div class="rounded-xl ui-accent-soft border p-2.5 text-center">
+            <div class="text-[10px] uppercase tracking-wider font-semibold">Сл спасброска</div>
+            <div id="mg_dc" class="text-2xl font-bold"></div>
+            <label class="inline-flex items-center gap-1.5 text-xs">Модификатор <input id="mg_dcMod" type="number" class="w-16 rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5 text-center font-bold" /></label>
+            <div id="mg_dcExplain" class="text-[11px] opacity-80 mt-1"></div>
+          </div>
+        </div>
+      </section>
+      <section class="fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-serif font-bold text-amber-600 dark:text-gold-400">Ячейки заклинаний (1–9 круг, расход справа налево)</h2>
           <button id="btnResetSlots" class="text-xs rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-600 dark:text-indigo-300 border border-indigo-500/40 px-3 py-1 font-semibold transition">
@@ -1015,6 +1036,27 @@
         <button data-close="profModal" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-obsidian-700 text-xs">Отмена</button>
         <button id="pf_add" class="px-4 py-1.5 rounded-lg ui-accent-btn font-bold text-xs">Добавить</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CAST SPELL ==================== -->
+  <div id="castModal" class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="cast_title" class="font-serif font-bold text-sm text-amber-600 dark:text-gold-400"></h3>
+        <button data-close="castModal" class="text-slate-400 px-2">✕</button>
+      </div>
+      <select id="cast_slot" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1.5 text-sm font-semibold"></select>
+      <div id="cast_crits" class="flex flex-wrap gap-2 text-xs"></div>
+      <div id="cast_result" class="space-y-1.5"></div>
+      <button id="cast_go" class="w-full py-2 rounded-xl ui-accent-btn font-bold text-sm"></button>
+    </div>
+  </div>
+  <div id="noSlotModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-obsidian-900 border-2 border-red-500 rounded-2xl max-w-sm w-full p-4 space-y-3 text-center">
+      <h3 class="font-bold text-red-500">Нет подходящей ячейки</h3>
+      <p id="noSlot_text" class="text-sm"></p>
+      <button data-close="noSlotModal" class="px-5 py-1.5 rounded-lg ui-accent-btn font-bold text-xs">Понятно</button>
     </div>
   </div>
 
@@ -2765,6 +2807,7 @@
       renderCounters(ch);
       renderCustomBlocks(ch);
       renderSpellSlots(ch);
+      renderMagic(ch);
       renderSpellsList(ch);
       renderQuests(ch);
       renderContacts(ch);
@@ -3210,6 +3253,18 @@
               <input data-sp-rit="${sp.id}" type="checkbox" ${sp.ritual ? 'checked' : ''} class="sp-rit-cb w-3.5 h-3.5 rounded" />
               <span>Ритуал</span>
             </label>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 items-end text-[10px] text-slate-500 dark:text-slate-400">
+            <label>Формула броска<input data-sp="${sp.id}" data-field="formula" value="${escapeHtml(sp.formula ?? '')}" placeholder="1d8+мод" title="Кости заклинания; «мод» — модификатор заклинательной характеристики"  class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px] w-full" /></label>
+            <label>Рост пула<input data-sp="${sp.id}" data-field="upDice" value="${escapeHtml(sp.upDice ?? '')}" placeholder="2d8" title="Что добавляется при усилении"  class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px] w-full" /></label>
+            <label>${Number(sp.level) ? 'Раз в N кругов' : 'Рост: ур. 5, 11, 17'}<input data-sp="${sp.id}" data-field="upEvery" value="${escapeHtml(sp.upEvery ?? '')}" placeholder="1" title="Для заговоров не используется" ${Number(sp.level) ? '' : 'disabled'} class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px] w-full" /></label>
+            <label>Лучей / снарядов<input data-sp="${sp.id}" data-field="rays" value="${escapeHtml(sp.rays ?? '')}" placeholder="1" title="Каждый луч бросается отдельно"  class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px] w-full" /></label>
+            <label>+ лучей за шаг<input data-sp="${sp.id}" data-field="raysUp" value="${escapeHtml(sp.raysUp ?? '')}" placeholder="0" title="Сколько лучей добавляет усиление"  class="sp-input rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-[11px] w-full" /></label>
+          </div>
+          <div class="flex flex-wrap gap-1.5 justify-end">
+            <button type="button" data-sp-hit="${sp.id}" class="px-3 py-1 rounded-lg ui-accent-soft border text-xs font-semibold">🎲 Попадание ${fmtMod(magicStats(ch).atk)}</button>
+            <button type="button" data-sp-crit="${sp.id}" title="Сотворить с критическим уроном" class="px-2.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 text-xs font-bold">x2</button>
+            <button type="button" data-sp-cast="${sp.id}" class="px-4 py-1 rounded-lg ui-accent-btn text-xs font-bold">✦ Сотворить</button>
           </div>
           <textarea data-sp="${sp.id}" data-field="desc" placeholder="Описание эффекта, спасбросок, урон на более высоких кругах..." class="sp-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2 text-xs min-h-[48px] resize-y">${escapeHtml(sp.desc || '')}</textarea>
         </div>
@@ -4854,6 +4909,184 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') hideKitTip(); });
     document.addEventListener('scroll', e => { if (e.target.id !== 'kitTip') hideKitTip(); }, true);
     document.addEventListener('input', e => { if (['t_equipment', 't_proficiencies'].includes(e.target.id)) updateKitChips(); });
+
+    // ============================================================
+    // 8. MAGIC
+    // ============================================================
+    const CLASS_CAST_ABILITY = {
+      'Чародей': 'cha', 'Бард': 'cha', 'Паладин': 'cha', 'Колдун': 'cha',
+      'Жрец': 'wis', 'Друид': 'wis', 'Монах': 'wis', 'Следопыт': 'wis',
+      'Волшебник': 'int', 'Изобретатель': 'int', 'Воин': 'int', 'Плут': 'int',
+      'Варвар': 'con'
+    };
+
+    function magicStats(ch) {
+      const m = ch.magic || {};
+      const auto = CLASS_CAST_ABILITY[(ch.className || '').trim()] || 'int';
+      const key = m.ability || auto;
+      const mod = modOf(ch.abilities[key]);
+      const pb = profBonusOf(ch.level);
+      const atkMod = parseInt(m.atkMod, 10) || 0;
+      const dcMod = parseInt(m.dcMod, 10) || 0;
+      return { auto, key, mod, pb, atkMod, dcMod, atk: pb + mod + atkMod, dc: 8 + pb + mod + dcMod };
+    }
+
+    function renderMagic(ch) {
+      const st = magicStats(ch);
+      const sel = document.getElementById('mg_ability');
+      sel.innerHTML = `<option value="">По классу: ${AB_NAMES[st.auto]}</option>` +
+        Object.entries(AB_NAMES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+      sel.value = ch.magic?.ability || '';
+      setVal('mg_atkMod', st.atkMod);
+      setVal('mg_dcMod', st.dcMod);
+      document.getElementById('mg_atk').textContent = fmtMod(st.atk);
+      document.getElementById('mg_dc').textContent = st.dc;
+      const tail = (x) => x ? ` ${fmtMod(x)}` : '';
+      document.getElementById('mg_atkExplain').textContent = `БМ ${fmtMod(st.pb)}, хар. ${fmtMod(st.mod)}${tail(st.atkMod)}`;
+      document.getElementById('mg_dcExplain').textContent = `8, БМ ${fmtMod(st.pb)}, хар. ${fmtMod(st.mod)}${tail(st.dcMod)}`;
+    }
+
+    ['ability', 'atkMod', 'dcMod'].forEach(k => {
+      document.getElementById(`mg_${k}`).addEventListener(k === 'ability' ? 'change' : 'input', (e) => {
+        const ch = curChar();
+        ch.magic = { ...ch.magic, [k]: e.target.value };
+        saveState(); renderMagic(ch); renderSpellsList(ch);
+      });
+    });
+    document.getElementById('f_className').addEventListener('input', () => { renderMagic(curChar()); renderSpellsList(curChar()); });
+    document.body.addEventListener('change', (e) => {
+      if (e.target.matches('select.sp-input')) renderSpellsList(curChar());
+    });
+
+    // Пул и число лучей с учётом круга (заговоры растут от уровня персонажа)
+    function spellPool(ch, sp, circle) {
+      const base = Number(sp.level) || 0;
+      const steps = base
+        ? Math.floor(Math.max(0, circle - base) / Math.max(1, parseInt(sp.upEvery, 10) || 1))
+        : [5, 11, 17].filter(l => ch.level >= l).length;
+      const rays = Math.min(20, Math.max(1, (parseInt(sp.rays, 10) || 1) + steps * (parseInt(sp.raysUp, 10) || 0)));
+      let formula = (sp.formula || '').trim();
+      const up = (sp.upDice || '').trim();
+      if (formula && up && steps) {
+        formula += '+' + up.replace(/\s+/g, '').split('+')
+          .map(t => /[dкk]/i.test(t)
+            ? t.replace(/^(\d*)/, (m, n) => (Number(n) || 1) * steps)
+            : (parseInt(t, 10) || 0) * steps)
+          .join('+');
+      }
+      formula = formula.replace(/мод/gi, magicStats(ch).mod);
+      return { formula, rays };
+    }
+
+    function pactSlot(ch) {
+      const counter = ch.counters.find(c => c.name === 'Ячейки договора');
+      return counter && { counter, level: Math.min(5, Math.ceil(ch.level / 2)) };
+    }
+
+    let casting = null;
+
+    function openCast(sp, crit) {
+      const ch = curChar();
+      const base = Number(sp.level) || 0;
+      casting = { id: sp.id, crit };
+      document.getElementById('cast_title').textContent = sp.name || 'Заклинание';
+      document.getElementById('cast_result').innerHTML = '';
+      const sel = document.getElementById('cast_slot');
+      sel.classList.toggle('hidden', !base);
+      if (base) {
+        const opts = [];
+        const pact = pactSlot(ch);
+        if (pact && pact.level >= base) {
+          const left = Math.max(0, pact.counter.max - (pact.counter.used || 0));
+          opts.push({ v: `pact:${pact.level}`, left, t: `Ячейка договора, ${pact.level} круг (осталось ${left})` });
+        }
+        for (let l = base; l <= 9; l++) {
+          const slot = ch.spellSlots[l - 1];
+          const left = Math.max(0, slot.max - slot.used);
+          opts.push({ v: `slot:${l}`, left, t: `${l} круг (${left ? 'осталось ' + left : 'нет ячеек'})` });
+        }
+        sel.innerHTML = opts.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+        sel.value = (opts.find(o => o.left) || opts[0]).v;
+      }
+      document.getElementById('cast_go').textContent = base ? 'Сотворить и потратить ячейку' : 'Бросить ещё раз';
+      renderCrits();
+      document.getElementById('castModal').classList.remove('hidden');
+      if (!base) doCast();
+    }
+
+    function currentCircle() {
+      const sel = document.getElementById('cast_slot');
+      return sel.classList.contains('hidden') ? 0 : Number(sel.value.split(':')[1]);
+    }
+
+    function renderCrits() {
+      const ch = curChar();
+      const sp = ch.spells.find(x => x.id === casting.id);
+      const { formula, rays } = spellPool(ch, sp, currentCircle());
+      document.getElementById('cast_crits').innerHTML = !formula ? '' : Array.from({ length: rays }, (_, i) =>
+        `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-orange-500/40 cursor-pointer"><input type="checkbox" data-crit="${i}" ${casting.crit ? 'checked' : ''} /> ${rays > 1 ? `Крит: луч ${i + 1}` : 'Критический урон'}</label>`).join('');
+    }
+
+    function resultLine(title, text) {
+      document.getElementById('cast_result').insertAdjacentHTML('beforeend',
+        `<div class="dice-pop rounded-xl ui-accent-soft border p-2"><div class="text-[11px] font-semibold">${escapeHtml(title)}</div><div class="font-mono font-bold text-sm break-words">${escapeHtml(text)}</div></div>`);
+    }
+
+    function doCast() {
+      const ch = curChar();
+      const sp = ch.spells.find(x => x.id === casting.id);
+      if (!sp) return;
+      const circle = currentCircle();
+      const crits = [...document.querySelectorAll('#cast_crits [data-crit]')].map(c => c.checked);
+      const name = sp.name || 'Заклинание';
+      document.getElementById('cast_result').innerHTML = '';
+      if (circle) {
+        const [kind] = document.getElementById('cast_slot').value.split(':');
+        const pool = kind === 'pact' ? pactSlot(ch).counter : ch.spellSlots[circle - 1];
+        if ((pool.used || 0) < pool.max) {
+          pool.used = (pool.used || 0) + 1;
+          sp.lastCircle = circle;
+          saveState(); renderAll();
+          resultLine('Ячейка потрачена', `${circle} круг`);
+          const opt = document.getElementById('cast_slot').selectedOptions[0];
+          const left = pool.max - pool.used;
+          opt.textContent = opt.textContent.replace(/\((осталось \d+|нет ячеек)\)/, left ? `(осталось ${left})` : '(нет ячеек)');
+        } else {
+          sp.lastCircle = circle;
+          saveState();
+          document.getElementById('noSlot_text').textContent = `Ячеек ${circle} круга не осталось. Бросок всё равно выполнен.`;
+          document.getElementById('noSlotModal').classList.remove('hidden');
+        }
+      }
+      const { formula, rays } = spellPool(ch, sp, circle);
+      if (!formula) return resultLine(name, 'Заклинание сотворено');
+      for (let i = 0; i < rays; i++) {
+        const title = rays > 1 ? `${name}, луч ${i + 1}` : name;
+        if (rollFormula(title, formula, !!crits[i]) !== null) resultLine(crits[i] ? `${title} (крит)` : title, state.rollHistory[0].detail);
+        else resultLine(title, 'Не удалось разобрать формулу');
+      }
+    }
+
+    document.getElementById('cast_slot').addEventListener('change', () => {
+      document.getElementById('cast_result').innerHTML = '';
+      renderCrits();
+    });
+    document.getElementById('cast_go').addEventListener('click', doCast);
+    document.getElementById('spellsListContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sp-hit], [data-sp-cast], [data-sp-crit]');
+      if (!btn) return;
+      const ch = curChar();
+      const { spHit, spCast, spCrit } = btn.dataset;
+      const sp = ch.spells.find(x => x.id === (spHit || spCast || spCrit));
+      if (!sp) return;
+      if (!spHit) return openCast(sp, !!spCrit);
+      // Для лучей берётся круг последнего сотворения
+      const base = Number(sp.level) || 0;
+      const { rays } = spellPool(ch, sp, Math.max(base, sp.lastCircle || 0));
+      for (let i = 0; i < rays; i++) {
+        rollD20Check(`Атака: ${sp.name || 'Заклинание'}${rays > 1 ? `, луч ${i + 1}` : ''}`, magicStats(ch).atk);
+      }
+    });
 
     renderAll();
   </script>
