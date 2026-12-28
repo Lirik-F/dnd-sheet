@@ -2923,7 +2923,7 @@
 
         const skillsHtml = ab.skills.map(sk => {
           const lvl = ch.skillProf[sk.key] || 0;
-          const total = mod + pb * lvl + (lvl ? 0 : jack(ch));
+          const total = mod + pb * lvl + (lvl ? 0 : jack(ch)) + toolBonus(ch, sk.key);
           const half = !lvl && jack(ch) > 0;
           const badge = lvl === 2 ? 'К' : lvl === 1 ? 'В' : half ? '½' : '';
           const badgeCls = lvl === 2
@@ -2952,8 +2952,8 @@
             <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-obsidian-700 pb-2">
               <div>
                 <div class="text-xs font-serif font-bold uppercase tracking-wider text-amber-600 dark:text-gold-400">${ab.name}</div>
-                <button data-roll-label="Проверка: ${ab.name}" data-roll-mod="${mod + jack(ch)}" class="d20-btn text-[11px] text-slate-500 dark:text-slate-400 hover:text-amber-500">
-                  Бросок ${fmtMod(mod + jack(ch))} 🎲
+                <button data-roll-label="Проверка: ${ab.name}" data-roll-mod="${mod + jack(ch) + toolBonus(ch, ab.key)}" class="d20-btn text-[11px] text-slate-500 dark:text-slate-400 hover:text-amber-500">
+                  Бросок ${fmtMod(mod + jack(ch) + toolBonus(ch, ab.key))} 🎲
                 </button>
               </div>
               <div class="flex items-center gap-2">
@@ -3075,6 +3075,7 @@
               ${isVersatile ? `<button data-atk-grip="${a.id}" title="Переключить хват (1 рука / 2 руки)" class="px-1.5 py-1 rounded-lg border ui-accent-soft text-[10px] font-bold shrink-0">${a.grip === '2h' ? '2H' : '1H'}</button>` : ''}
               <button data-atk-roll="dmg" data-atk-id="${a.id}" title="Бросить урон" class="px-1.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-xs shrink-0">⚔</button>
               <button data-atk-roll="crit" data-atk-id="${a.id}" title="Критический урон (x2 кубов)" class="px-1.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 text-[10px] font-bold shrink-0">x2</button>
+              ${canSneak(ch, a) ? `<button data-sneak="${a.id}" title="Скрытая атака: только кости скрытой атаки" class="px-1.5 py-1 rounded-lg bg-violet-500/25 hover:bg-violet-500/40 text-[10px] font-bold shrink-0">Скрытая</button>` : ''}
               ${canSmite(ch, a) ? `<button data-smite="${a.id}" title="Божественная кара: только урон кары" class="px-1.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-[10px] font-bold shrink-0">Кара</button>` : ''}
               ${canOffhand(ch, a) ? `<button data-off="${a.id}" title="Атака второй рукой: попадание и урон" class="px-1.5 py-1 rounded-lg ui-accent-soft border text-[10px] font-bold shrink-0">2-я рука</button>` : ''}
             </div>
@@ -3463,7 +3464,7 @@
       const ch = curChar();
       let dmg = Math.abs(parseInt(document.getElementById('dmgHealAmount').value || '0', 10));
       if (!dmg) return;
-      dmg = originResist(stormResist(dmg, barbResist(dmg)));
+      dmg = rogueDodge(originResist(stormResist(dmg, barbResist(dmg))));
       const fromTemp = Math.min(ch.hpTemp || 0, dmg);
       ch.hpTemp = (ch.hpTemp || 0) - fromTemp;
       dmg -= fromTemp;
@@ -4507,6 +4508,7 @@
       sorcCreate(ch);
       originCreate(ch);
       palCreate(ch);
+      rogueCreate(ch);
       state.characters.push(ch);
       state.activeCharId = ch.id;
       saveState();
@@ -4864,6 +4866,9 @@
       originLevelUp(ch, nextLvl);
       palLevelUp(ch, nextLvl);
       oathLevelUp(ch, nextLvl);
+      rogueLevelUp(ch, nextLvl);
+      archLevelUp(ch, nextLvl);
+      arch2LevelUp(ch, nextLvl);
       bardLevelUp(ch, nextLvl);
 
       // Рост модификатора ТЕЛ добавляет хиты за все уровни
@@ -7998,6 +8003,539 @@
       const ch = curChar();
       if (isPal(ch) && ch.pal) { Object.assign(ch.pal, { conq: false, athlete: false, legend: false, will: false, bulwark: false }); saveState(); renderAll(); }
     }));
+
+    // ============================================================
+    // 25. ПЛУТ
+    // ============================================================
+    const ROGUE = {"КОМПЕТЕНТНОСТЬ": {"lvl": 1, "opt": false, "name": "Компетентность", "desc": "Выберите два ваших владения в навыках или одно владение навыком и владение воровскими инструментами. Ваш бонус мастерства удваивается для всех проверок характеристик, которые вы совершаете, используя любое из выбранных владений.\nНа 6-м уровне вы можете выбрать ещё два владения (навыки или воровские инструменты), чтобы получить эту же выгоду."}, "СКРЫТАЯ АТАКА": {"lvl": 1, "opt": false, "name": "Скрытая атака", "desc": "Вы знаете, как точно наносить удар и использовать отвлечение врага. Один раз в ход вы можете причинить дополнительные 1к6 урона одному из существ, по которому вы попали атакой, совершённой с преимуществом. Атака должна использовать дальнобойное оружие или оружие со свойством «фехтовальное». Вам не нужно иметь преимущество при броске атаки, если другой враг цели находится в пределах 5 футов от неё. Этот враг не должен быть недееспособным, и у вас не должно быть помехи для броска атаки.\nДополнительный урон увеличивается, когда вы получаете уровни в этом классе, как показано в колонке «скрытая атака»."}, "ВОРОВСКОЙ ЖАРГОН": {"lvl": 1, "opt": false, "name": "Воровской жаргон", "desc": "Во время плутовского обучения вы выучили воровской жаргон, тайную смесь диалекта, жаргона и шифра, который позволяет скрывать сообщения в, казалось бы, обычном разговоре. Только другое существо, знающее воровской жаргон, понимает такие сообщения. Это занимает в четыре раза больше времени, нежели передача тех же слов прямым текстом.\nКроме того, вы понимаете набор секретных знаков и символов, используемый для передачи коротких и простых сообщений. Например, является ли область опасной или территорией гильдии воров, находится ли поблизости добыча, простодушны ли люди в округе, и предоставляют ли здесь безопасное убежище для воров в бегах."}, "ХИТРОЕ ДЕЙСТВИЕ": {"lvl": 2, "opt": false, "name": "Хитрое действие", "desc": "Ваше мышление и ловкость позволяют двигаться и действовать быстрее. Вы можете в каждом своем ходу боя совершать бонусное действие. Это действие может быть использовано только для Рывка, Отхода или Засады."}, "АРХЕТИП ПЛУТА": {"lvl": 3, "opt": false, "name": "Архетип плута", "desc": "Вы выбираете архетип, который отображает ваши плутовские способности. Подробности всех архетипов находятся ниже. Выбранный вами архетип предоставляет умения на 3-м, 9-м, 13-м и 17-м уровнях."}, "ТОЧНОЕ ПРИЦЕЛИВАНИЕ": {"lvl": 3, "opt": true, "name": "Точное прицеливание", "desc": "Бонусным действием вы можете дать себе преимущество на следующий бросок атаки в текущем ходу. Вы можете использовать это бонусное действие только в том случае, если не перемещались в этом ходу. После того, как вы используете его, ваша скорость станет равной 0 до конца текущего хода."}, "УВЕЛИЧЕНИЕ ХАРАКТЕРИСТИК": {"lvl": 4, "opt": false, "name": "Увеличение характеристик", "desc": "При достижении 4-го, 8-го, 10-го, 12-го, 16-го и 19-го уровней вы можете повысить значение одной из ваших характеристик на 2 или двух характеристик на 1. Как обычно, значение характеристики при этом не должно превысить 20.\nЕсли ваш Мастер разрешает использование черт, вы можете отказаться от преимуществ этого умения при повышении значений характеристик и вместо этого взять черту."}, "НЕВЕРОЯТНОЕ УКЛОНЕНИЕ": {"lvl": 5, "opt": false, "name": "Невероятное уклонение", "desc": "Когда нападающий, которого вы можете видеть, попадает по вам атакой, вы можете реакцией уменьшить вдвое урон, причиняемый вам этой атакой."}, "УВЁРТЛИВОСТЬ": {"lvl": 7, "opt": false, "name": "Увёртливость", "desc": "Вы можете ловко увернуться от зональных эффектов, например, огненного дыхания красного дракона или заклинания град [ice storm]. Если вы попадаете под действие эффекта, который позволяет вам совершить спасбросок Ловкости, чтобы получить только половину урона, вместо этого вы не получаете вовсе никакого урона, если спасбросок был успешен, и получаете только половину урона, если он был провален."}, "НАДЁЖНЫЙ ТАЛАНТ": {"lvl": 11, "opt": false, "name": "Надёжный талант", "desc": "Вы улучшаете выбранные навыки, пока они не достигнут совершенства. Каждый раз, когда вы совершаете проверку характеристики, которая позволяет добавить бонус мастерства, вы можете при выпадении на к20 результата «1–9» считать, что выпало «10»."}, "СЛЕПОЕ ЗРЕНИЕ": {"lvl": 14, "opt": false, "name": "Слепое зрение", "desc": "Если вы можете слышать, то знаете о местонахождении всех скрытых и невидимых существ в пределах 10 футов от себя."}, "СКОЛЬЗКИЙ УМ": {"lvl": 15, "opt": false, "name": "Скользкий ум", "desc": "Вы увеличиваете силу мышления. Вы получаете владение спасбросками Мудрости."}, "НЕУЛОВИМОСТЬ": {"lvl": 18, "opt": false, "name": "Неуловимость", "desc": "Вы можете уклоняться так хорошо, что противник крайне редко может взять над вами верх. Никакие броски атаки не получают преимущества над вами, пока вы не станете недееспособным."}, "УДАЧА": {"lvl": 20, "opt": false, "name": "Удача", "desc": "Вы получаете сверхъестественный дар преуспевать, когда это нужнее всего. Если ваша атака промахивается по цели, находящейся в пределах досягаемости, вы можете изменить промах на попадание. В качестве альтернативы, если вы провалили проверку характеристики, вы можете заменить результат, выпавший на к20, на «20».\nИспользовав это умение, вы не можете использовать его повторно, пока не завершите короткий или продолжительный отдых."}};
+    {
+      const f = {};
+      Object.values(ROGUE).filter(x => !x.opt).forEach(x => (f[x.lvl] ||= []).push({ name: x.name, desc: x.desc }));
+      [8, 10, 12, 16, 19].forEach(l => (f[l] ||= []).unshift(f[4][0]));
+      CLASSES_DATA['Плут'].features = f;
+    }
+    const isRogue = (ch) => ch.className === 'Плут';
+    const TOOLS = 'tools';
+    const expertName = (k) => k === TOOLS ? 'Воровские инструменты' : skillName(k);
+    const toolsOn = (ch) => isRogue(ch) && !!ch.rogue?.tools;
+    const toolExpert = (ch) => !!ch.rogue?.toolLvl && ch.level >= ch.rogue.toolLvl;
+    function toolBonus(ch, key) {
+      if (!toolsOn(ch)) return 0;
+      const lvl = ch.skillProf.sleight || 0;
+      const mult = toolExpert(ch) ? 2 : 1;
+      if (key === 'sleight') return profBonusOf(ch.level) * (Math.max(lvl, lvl ? (toolExpert(ch) ? 2 : lvl) : mult) - lvl);
+      if (key === 'dex' && !lvl) return profBonusOf(ch.level) * mult;
+      return 0;
+    }
+    function canSneak(ch, a) { return isRogue(ch) && (a.type || 'weapon') === 'weapon' && /фехтоваль|боеприпас/i.test(a.props || ''); }
+
+    const rogueAdv = moonAdv;
+    moonAdv = (label) => {
+      const ch = curChar();
+      return rogueAdv(label) || (isRogue(ch) && !!ch.rogue?.aim && label.startsWith('Атака')) ||
+        (toolsOn(ch) && !!ch.skillProf.sleight && label === 'Ловкость рук');
+    };
+    const rogueMin = silverTongue;
+    silverTongue = (label) => {
+      const ch = curChar();
+      if (rogueMin(label)) return true;
+      if (!isRogue(ch) || ch.level < 11) return false;
+      if (label === 'Проверка: Ловкость') return toolBonus(ch, 'dex') > 0;
+      const skill = ALL_SKILLS.find(x => x.name === label);
+      return !!skill && (!!ch.skillProf[skill.key] || (skill.key === 'sleight' && toolsOn(ch)));
+    };
+    let rogueCheck = null;
+    const rogueD20 = rollD20Check;
+    rollD20Check = function (label, mod, modeOverride) {
+      const total = rogueD20(label, mod, modeOverride);
+      const ch = curChar();
+      if (!/^(Атака|Спасбросок|Бросок)/.test(label)) rogueCheck = { label, mod, id: ch.id };
+      if (label.startsWith('Атака') && ch.rogue?.aim) { ch.rogue.aim = false; saveState(); renderAll(); }
+      return total;
+    };
+
+    // Невероятное уклонение
+    document.getElementById('barbResistRow').insertAdjacentHTML('afterend', '<label id="dodgeRow" class="hidden items-center gap-1.5 text-[11px]"><input id="dodgeBox" type="checkbox" /> Невероятное уклонение: этот урон пополам</label>');
+    function rogueDodge(dmg) {
+      const box = document.getElementById('dodgeBox');
+      const ch = curChar();
+      if (!isRogue(ch) || ch.level < 5 || !box.checked) return dmg;
+      box.checked = false;
+      return Math.floor(dmg / 2);
+    }
+
+    function evasion() {
+      palOpen('Увёртливость', `<label class="block">Сложность спасброска<input id="evDC" type="number" min="1" value="15" class="w-full ${selCls}" /></label>
+        <label class="block">Полный урон эффекта<input id="evDmg" type="number" min="0" class="w-full ${selCls}" /></label>${palButton('ok', '🎲 Спасбросок Ловкости')}`, () => {
+        const ch = curChar();
+        const dc = Number(document.getElementById('evDC').value) || 0;
+        const full = Math.max(0, Math.floor(Number(document.getElementById('evDmg').value) || 0));
+        const mod = modOf(ch.abilities.dex) + (ch.saveProf.dex ? profBonusOf(ch.level) : 0) + auraBonus(ch);
+        const ok = rollD20Check('Спасбросок: Ловкость', mod) >= dc;
+        let dmg = ok ? 0 : Math.floor(full / 2);
+        showToast('Увёртливость', ok ? 'Успех: урона нет.' : `Провал: урон ${dmg}.`);
+        const temp = Math.min(ch.hpTemp || 0, dmg);
+        ch.hpTemp = (ch.hpTemp || 0) - temp;
+        ch.hpCurrent = Math.max(0, ch.hpCurrent - (dmg - temp));
+        palClose(); saveState(); renderAll();
+      });
+    }
+    function luck() {
+      const ch = curChar();
+      const check = rogueCheck?.id === ch.id ? rogueCheck : null;
+      palOpen('Удача', (check ? palButton('check', `${escapeHtml(check.label)}: считать на кости 20`) : '<div>Проверок пока не было.</div>') + palButton('hit', 'Промах атаки → попадание'), (k) => {
+        if (!spendCounter(ch, 'Удача плута')) return;
+        palClose();
+        showToast('Удача', k === 'check' ? `${check.label}: 20 ${fmtMod(check.mod)} = ${20 + check.mod}` : 'Промах превращён в попадание.');
+        if (k === 'check') rogueCheck = null;
+      });
+    }
+
+    document.getElementById('attacksContainer').addEventListener('click', (e) => {
+      const id = e.target.closest('[data-sneak]')?.dataset.sneak;
+      if (!id) return;
+      const ch = curChar();
+      const a = ch.attacks.find(x => x.id === id);
+      const dice = Math.ceil(ch.level / 2);
+      palOpen(`Скрытая атака: ${a.name}`, `<div class="text-xs">Раз в ход: при преимуществе или если враг цели в 5 фт. от неё, без помехи.</div>
+        <label class="flex gap-2"><input type="checkbox" id="sneakCrit" ${palNat20 ? 'checked' : ''} /> Критическое попадание</label>${palButton('ok', `Бросить ${dice}d6`)}`, () => {
+        const crit = document.getElementById('sneakCrit').checked;
+        palNat20 = false;
+        palClose();
+        rollFormula('Скрытая атака', `${dice}d6`, crit);
+      });
+    });
+
+    const rogueRender = renderAll;
+    renderAll = function () {
+      const ch = curChar();
+      if (isRogue(ch) && ch.level >= 20 && !ch.counters.some(c => c.name === 'Удача плута')) {
+        ch.counters.push({ id: uid(), name: 'Удача плута', max: 1, used: 0, rest: 'short', color: state.customColors?.pip || DEFAULT_COLORS.pip });
+        saveState();
+      }
+      rogueRender();
+      const dodge = document.getElementById('dodgeRow');
+      const on = isRogue(ch) && ch.level >= 5;
+      dodge.classList.toggle('hidden', !on);
+      dodge.classList.toggle('flex', on);
+      if (!isRogue(ch)) return;
+      const btn = (k, text, active) => `<button type="button" data-rogue="${k}" class="px-2.5 py-1 rounded-lg border font-semibold ${active ? 'bg-violet-500/20 border-violet-500/50 text-violet-500' : 'border-slate-300 dark:border-obsidian-700'}">${text}</button>`;
+      let html = btn('tools', ch.rogue?.tools ? '🗝 Воровские инструменты: в руках' : '🗝 Воровские инструменты', ch.rogue?.tools);
+      if (ch.level >= 3 && ch.classFeatures.includes('• ' + ROGUE['ТОЧНОЕ ПРИЦЕЛИВАНИЕ'].name)) html += btn('aim', 'Точное прицеливание', ch.rogue?.aim);
+      if (ch.level >= 7) html += btn('evasion', 'Увёртливость');
+      if (ch.level >= 20) html += btn('luck', 'Удача');
+      html += `<span class="w-full">Скрытая атака ${Math.ceil(ch.level / 2)}к6.${ch.level >= 2 ? ' Бонусным действием: Рывок, Отход, Засада.' : ''}${ch.level >= 14 ? ' Слепое зрение 10 фт.' : ''}${ch.level >= 18 ? ' По вам нет преимущества на атаки.' : ''}</span>`;
+      document.getElementById('barbBar').insertAdjacentHTML('beforeend', html);
+    };
+    document.getElementById('barbBar').addEventListener('click', (e) => {
+      const k = e.target.closest('[data-rogue]')?.dataset.rogue;
+      if (!k) return;
+      if (k === 'evasion') return evasion();
+      if (k === 'luck') return luck();
+      const ch = curChar();
+      ch.rogue = { ...ch.rogue, [k]: !ch.rogue?.[k] };
+      if (k === 'aim' && ch.rogue.aim) showToast('Точное прицеливание', 'Скорость 0 до конца хода.');
+      saveState(); renderAll();
+    });
+
+    // Создание
+    const ROGUE_SKILLS = ['acrobatics', 'investigation', 'athletics', 'perception', 'performance', 'intimidation', 'sleight', 'deception', 'insight', 'stealth', 'persuasion'];
+    document.getElementById('cr_pal').insertAdjacentHTML('afterend', '<div id="cr_rogue" class="space-y-1.5 text-xs"></div>');
+    const rPicked = (name) => [...document.querySelectorAll(`#cr_rogue input[name="${name}"]:checked`)].map(i => i.value);
+    function renderCrRogue() {
+      const el = document.getElementById('cr_rogue');
+      if (document.getElementById('cr_class').value !== 'Плут') return void (el.innerHTML = '');
+      const taken = BACKGROUNDS_DATA[document.getElementById('cr_bg').value]?.skills || [];
+      const skills = rPicked('rsk').filter(k => !taken.includes(k));
+      const available = [...new Set([...skills, ...taken]), TOOLS];
+      const exp = rPicked('rex').filter(k => available.includes(k));
+      const chips = (name, keys, sel, max, blocked) => '<div class="flex flex-wrap gap-1.5">' + keys.map(k =>
+        `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-obsidian-700 ${blocked.includes(k) ? 'opacity-50' : ''}"><input type="checkbox" name="${name}" value="${k}" ${sel.includes(k) ? 'checked' : ''} ${blocked.includes(k) || (!sel.includes(k) && sel.length >= max) ? 'disabled' : ''} /> ${expertName(k)}</label>`).join('') + '</div>';
+      el.innerHTML = '<div class="font-bold">Навыки плута: выберите 4</div>' + chips('rsk', ROGUE_SKILLS, skills, 4, taken) +
+        '<div class="font-bold">Компетентность: выберите 2</div>' + chips('rex', available, exp, 2, []);
+    }
+    ['cr_class', 'cr_bg', 'cr_rogue'].forEach(id => document.getElementById(id).addEventListener('change', renderCrRogue));
+    document.getElementById('btnOpenCreator').addEventListener('click', () => { document.getElementById('cr_rogue').innerHTML = ''; renderCrRogue(); });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#btnCrSubmit') || document.getElementById('cr_class').value !== 'Плут' || (rPicked('rsk').length === 4 && rPicked('rex').length === 2)) return;
+      e.stopImmediatePropagation();
+      showToast('Выбор плута', 'Выберите 4 навыка и 2 компетентности.', 'error');
+    }, true);
+    function applyExpert(ch, keys, lvl) {
+      keys.forEach(k => {
+        if (k === TOOLS) ch.rogue = { ...ch.rogue, toolLvl: lvl };
+        else ch.skillProf[k] = 2;
+      });
+      ch.classFeatures += `\n\nКомпетентность (${lvl} ур.): ${keys.map(expertName).join(', ')}.`;
+    }
+    function rogueCreate(ch) {
+      if (!isRogue(ch)) return;
+      rPicked('rsk').forEach(k => ch.skillProf[k] = 1);
+      applyExpert(ch, rPicked('rex'), 1);
+    }
+
+    // Повышение уровня
+    document.getElementById('lu_oath').insertAdjacentHTML('afterend', '<div id="lu_rogue" class="space-y-2 text-xs"></div>');
+    function renderLuRogue() {
+      const ch = curChar();
+      const next = ch.level + 1;
+      const el = document.getElementById('lu_rogue');
+      el.innerHTML = '';
+      if (!isRogue(ch)) return;
+      if (next === 3) {
+        const x = ROGUE['ТОЧНОЕ ПРИЦЕЛИВАНИЕ'];
+        el.innerHTML = `<div class="${box} space-y-1.5"><label class="flex gap-2 font-bold"><input type="checkbox" id="lu_aim" /> Взять: ${x.name} (опционально)</label><div>${x.desc}</div></div>`;
+      }
+      if (next === 6) {
+        const list = ALL_SKILLS.filter(x => ch.skillProf[x.key] === 1).map(x => x.key).concat(ch.rogue?.toolLvl ? [] : [TOOLS]);
+        el.innerHTML = '<div class="font-bold">Компетентность: выберите ещё 2</div><div class="flex flex-wrap gap-2">' + [0, 1].map(i =>
+          `<select id="lu_rex${i}" class="${selCls}">${list.map((k, n) => `<option value="${k}" ${n === i ? 'selected' : ''}>${expertName(k)}</option>`).join('')}</select>`).join('') + '</div>';
+      }
+    }
+    document.getElementById('btnLevelUp').addEventListener('click', renderLuRogue);
+    document.addEventListener('click', (e) => {
+      const a = document.getElementById('lu_rex0')?.value;
+      if (!e.target.closest('#btnLuConfirm') || !isRogue(curChar()) || !a || a !== document.getElementById('lu_rex1')?.value) return;
+      e.stopImmediatePropagation();
+      showToast('Компетентность', 'Выберите два разных варианта.', 'error');
+    }, true);
+    function rogueLevelUp(ch, next) {
+      if (!isRogue(ch)) return;
+      const x = ROGUE['ТОЧНОЕ ПРИЦЕЛИВАНИЕ'];
+      if (next === 3 && document.getElementById('lu_aim')?.checked) ch.classFeatures += `\n\n• ${x.name}: ${x.desc}`;
+      const exp = [0, 1].map(i => document.getElementById('lu_rex' + i)?.value).filter(Boolean);
+      if (next === 6 && exp.length) applyExpert(ch, exp, 6);
+      if (next === 15) ch.saveProf.wis = true;
+    }
+
+    // ============================================================
+    // 26. АРХЕТИПЫ ПЛУТА (часть 1)
+    // ============================================================
+    const ARCH = {"Вор": [{"lvl": 3, "name": "Быстрые руки", "desc": "Вы можете бонусным действием, предоставленным вашим Хитрым действием, совершить проверку Ловкости (Ловкость рук), использовать воровские инструменты, чтобы обезвредить ловушку или вскрыть замок, или же совершить действие Использование предмета."}, {"lvl": 3, "name": "Форточник", "desc": "Вы получаете возможность лазать быстрее, чем обычно; лазание больше не стоит вам дополнительного движения.\nКроме того, когда вы совершаете прыжок с разбега, расстояние, которое вы преодолеваете, увеличивается на число футов, равное вашему модификатору Ловкости."}, {"lvl": 9, "name": "Высокая скрытность", "desc": "Вы совершаете с преимуществом проверки Ловкости (Скрытность), если в этом ходу перемещались не более чем на половину своей скорости."}, {"lvl": 13, "name": "Использование магических предметов", "desc": "Вы узнаёте достаточно о магических процессах, чтобы импровизировать при использовании предметов, даже если раньше вы не умели ими пользоваться. Вы игнорируете все требования класса, расы и уровня при использовании магических предметов."}, {"lvl": 17, "name": "Воровские рефлексы", "desc": "Вы обретаете большой опыт организации засад и быстрого отступления при опасности. Вы можете совершить два хода во время первого раунда боя. Совершите первый ход согласно своей нормальной инициативе, и второй ход с инициативой на 10 меньше. Вы не можете использовать это умение, если захвачены врасплох."}], "Убийца": [{"lvl": 3, "name": "Дополнительные владения", "desc": "Вы получаете владение набором для грима и инструментами отравителя."}, {"lvl": 3, "name": "Ликвидация", "desc": "Вы становитесь смертоносными для врагов. Вы совершаете с преимуществом броски атаки по всем существам, которые ещё не совершали ход в этом бою. Кроме того, все попадания по существам, захваченным врасплох, являются критическими попаданиями."}, {"lvl": 9, "name": "Мастер проникновения", "desc": "Вы можете создавать себе ложную биографию. Вы должны потратить семь дней и 25 зм, чтобы сделать её достоверной и установить нужные связи. Вы не можете взять биографию, принадлежащую другому лицу. Например, вы можете приобрести соответствующую одежду, рекомендательные письма и официального вида сертификаты, чтобы обозначить себя в качестве члена торгового дома из далёкого города, или внушить, что вы из группы богатых торговцев.\nПосле принятия новой личности в качестве маскировки другие существа верят, что вы являетесь этой личностью, пока не подадите очевидный повод решить обратное."}, {"lvl": 13, "name": "Самозванец", "desc": "Вы получаете способность безошибочно подражать чужой речи, почерку и привычкам. Вы должны провести не менее трёх часов изучения этих трёх компонентов поведения существа, слушая его речь, рассматривая почерк и наблюдая за привычками.\nВаши уловки не видны для случайного наблюдателя. Если осторожное существо подозревает что-то неладное, вы совершаете с преимуществом все проверки Харизмы (Обман), чтобы избежать обнаружения."}, {"lvl": 17, "name": "Смертельный удар", "desc": "Вы становитесь мастером мгновенной смерти. Если вы атакуете и попадаете по существу, захваченному врасплох, оно должно совершить спасбросок Телосложения (Сл 8 + ваш модификатор Ловкости + ваш бонус мастерства). Проваленный спасбросок означает удвоение урона от вашей атаки по этому существу."}], "Мистический ловкач": [{"lvl": 3, "name": "Использование заклинаний", "desc": "Вы получаете способность накладывать заклинания. Правила по использованию заклинаний есть в этой статье: использование заклинаний.\nЗаговоры. Вы знаете три заговора: волшебная рука [mage hand] и два других заговора по своему выбору из списка заклинаний волшебника. Вы узнаёте ещё один заговор волшебника на 10-м уровне.\nЯчейки заклинаний. В приведённой ниже таблице показано, сколько у вас есть ячеек заклинаний для сотворения заклинаний волшебника для накладывания заклинаний 1-го уровня и выше. Для накладывания одного из этих заклинаний вы должны потратить ячейку заклинаний с уровнем не ниже уровня заклинания. Вы восстанавливаете все потраченные ячейки заклинаний, когда заканчиваете продолжительный отдых.\nНапример, если вы знаете заклинание 1-го уровня очарование личности [charm person] и у вас есть ячейки заклинания 1-го и 2-го уровня, вы можете наложить это заклинание, используя любую из этих ячеек.\nИзвестные заклинания первого и более высоких уровней. Вы знаете три заклинания волшебника 1-го уровня по своему выбору, два из которых должны быть выбраны из школ Иллюзий или Очарования.\nКолонка «известные заклинания» показывает, когда вы сможете выучить новые заклинания волшебника 1-го уровня и выше. Все эти заклинания должны принадлежать школе Иллюзии или Очарования, и должны быть того уровня, для которого у вас есть ячейки заклинаний. Например, когда вы получите 7-й уровень в этом классе, вы можете узнать одно новое заклинание 1-го или 2-го уровня. Заклинания, которые вы узнаёте на 8-м, 14-м и 20-м уровнях могут принадлежать любой школе магии. Каждый раз, когда вы получаете уровень в этом классе, вы можете заменить одно известное заклинание волшебника другим заклинанием по своему выбору из списка заклинаний волшебника. Уровень нового заклинания не должен превышать уровень самой большой ячейки заклинаний, и оно должно принадлежать школе Иллюзий или Очарования, если только вы не заменяете заклинание, полученное на 8, 14 или 20 уровне из любой школы магии.\nБазовая характеристика заклинаний. При накладывании заклинаний волшебника вы используете Интеллект, так как вы узнаёте их с помощью специальных исследований и запоминания. Вы используете Интеллект в случаях, когда заклинание ссылается на базовую характеристику. Кроме того, вы используете модификатор Интеллекта при определении Сл спасбросков от ваших заклинаний волшебника, и при броске атаки заклинаниями.\nСл спасброска = 8 + ваш бонус мастерства + ваш модификатор Интеллекта\nМодификатор броска атаки = ваш бонус мастерства + ваш модификатор Интеллекта"}, {"lvl": 3, "name": "Улучшенная волшебная рука", "desc": "Когда вы накладываете заклинание волшебная рука [mage hand], вы можете создать руку невидимой, и совершать ею следующие дополнительные действия:\nВы можете положить один предмет, удерживаемый рукой, в контейнер, носимый или несомый другим существом.\nВы можете достать предмет из контейнера, носимого или несомого другим существом.\nВы можете использовать воровские инструменты для вскрытия замков и обезвреживания ловушек в дистанции этого заклинания.\nВы можете выполнить одно из этих действий, не будучи замеченным, если успешно совершите проверку Ловкости (Ловкость рук) против проверки Мудрости (Восприятие) существа.\nКроме того, вы можете использовать бонусное действие, предоставленное умением «Хитрое действие», для управления рукой."}, {"lvl": 9, "name": "Магическая засада", "desc": "Если вы накладываете заклинание на существо, от которого скрыты, существо в этом ходу совершает с помехой спасброски от этого заклинания."}, {"lvl": 13, "name": "Многогранный ловкач", "desc": "Вы получаете возможность отвлекать цель своей волшебной рукой. В свой ход вы бонусным действием можете обозначить существо в пределах 5 футов от руки, наложенной этим заклинанием. Если вы так делаете, то до конца этого хода совершаете броски атаки по этому существу с преимуществом."}, {"lvl": 17, "name": "Вор заклинаний", "desc": "Вы получаете способность магически воровать у другого колдующего знания о том, как накладывать заклинание.\nСразу после накладывания заклинания существом, целью которого являетесь вы, или же если вы попали в область действия этого заклинания, вы можете реакцией заставить существо совершить спасбросок его базовой характеристики. Сл равна вашей Сл спасброска заклинания. Если спасбросок провален, вы отрицаете эффект заклинания на себе, и крадёте знание этого заклинания, если оно как минимум 1 уровня, и вы можете накладывать заклинания этого уровня (оно не обязано быть заклинанием волшебника). Вы знаете это заклинание в течение следующих 8 часов и можете его накладывать, используя свои ячейки заклинаний. Существо, у которого вы украли заклинание, не может его накладывать на протяжении 8 часов.\nИспользовав это умение, вы не можете использовать его повторно до окончания продолжительного отдыха."}]};
+    const arch = (ch, name, lvl = 3) => isRogue(ch) && ch.subclass === name && ch.level >= lvl;
+    const TRICK_SLOTS = (lvl) => lvl >= 19 ? [4, 3, 3, 1] : lvl >= 16 ? [4, 3, 3] : lvl >= 13 ? [4, 3, 2] : lvl >= 10 ? [4, 3] : lvl >= 7 ? [4, 2] : lvl >= 4 ? [3] : [2];
+    const TRICK_KNOWN = [3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13];
+
+    const archAdv = moonAdv;
+    moonAdv = (label) => {
+      const ch = curChar();
+      const r = ch.rogue || {};
+      return archAdv(label) ||
+        (arch(ch, 'Вор', 9) && !!r.still && label === 'Скрытность') ||
+        (arch(ch, 'Убийца') && !!r.first && label.startsWith('Атака')) ||
+        (arch(ch, 'Убийца', 13) && !!r.impostor && label === 'Обман') ||
+        (arch(ch, 'Мистический ловкач', 13) && !!r.hand && label.startsWith('Атака'));
+    };
+
+    const archRender = renderAll;
+    renderAll = function () {
+      archRender();
+      const ch = curChar();
+      if (!isRogue(ch) || ch.level < 3) return;
+      const r = ch.rogue || {};
+      const btn = (k, text, on) => `<button type="button" data-arch="${k}" class="px-2.5 py-1 rounded-lg border font-semibold ${on ? 'bg-violet-500/20 border-violet-500/50 text-violet-500' : 'border-slate-300 dark:border-obsidian-700'}">${text}</button>`;
+      let html = '';
+      if (arch(ch, 'Вор', 9)) html += btn('still', 'Высокая скрытность', r.still);
+      if (arch(ch, 'Вор', 17)) html += btn('turn2', 'Второй ход: инициатива −10');
+      if (arch(ch, 'Убийца')) html += btn('first', 'Цель ещё не ходила', r.first);
+      if (arch(ch, 'Убийца', 13)) html += btn('impostor', 'Самозванец: Обман', r.impostor);
+      if (arch(ch, 'Мистический ловкач', 13)) html += btn('hand', 'Отвлечение рукой', r.hand);
+      if (arch(ch, 'Мистический ловкач', 17)) html += btn('thief', 'Вор заклинаний');
+      document.getElementById('barbBar').insertAdjacentHTML('beforeend', html);
+    };
+    document.getElementById('barbBar').addEventListener('click', (e) => {
+      const k = e.target.closest('[data-arch]')?.dataset.arch;
+      if (!k) return;
+      const ch = curChar();
+      if (k === 'turn2') return void rollD20Check('Инициатива', modOf(ch.abilities.dex) + (ch.initiativeBonus || 0) - 10);
+      if (k === 'thief') {
+        if (spendCounter(ch, 'Вор заклинаний')) showToast('Вор заклинаний', `Спасбросок базовой характеристики, Сл ${magicStats(ch).dc}.`);
+        return;
+      }
+      ch.rogue = { ...ch.rogue, [k]: !ch.rogue?.[k] };
+      saveState(); renderAll();
+    });
+
+    // Убийца: захваченная врасплох цель в окне скрытой атаки
+    document.getElementById('attacksContainer').addEventListener('click', (e) => {
+      if (!e.target.closest('[data-sneak]') || !arch(curChar(), 'Убийца')) return;
+      document.getElementById('sneakCrit').closest('label').insertAdjacentHTML('beforebegin', '<label class="flex gap-2"><input type="checkbox" id="sneakSurprise" /> Цель захвачена врасплох (крит)</label>');
+    });
+    document.getElementById('palBody').addEventListener('change', (e) => {
+      if (e.target.id !== 'sneakSurprise' || !e.target.checked) return;
+      const ch = curChar();
+      document.getElementById('sneakCrit').checked = true;
+      if (arch(ch, 'Убийца', 17)) showToast('Смертельный удар', `Спасбросок Телосложения, Сл ${8 + modOf(ch.abilities.dex) + profBonusOf(ch.level)}: при провале урон удваивается.`);
+    });
+
+    // Повышение уровня
+    document.getElementById('lu_rogue').insertAdjacentHTML('afterend', '<div id="lu_arch" class="space-y-2 text-xs"></div>');
+    function renderLuArch() {
+      const ch = curChar();
+      const next = ch.level + 1;
+      const list = isRogue(ch) ? (ARCH[luPath()] || []).filter(f => f.lvl === next) : [];
+      document.getElementById('lu_arch').innerHTML = list.map(f => `<div class="${box}"><div class="font-bold">${f.name}</div><div class="whitespace-pre-line">${f.desc}</div></div>`).join('');
+    }
+    document.getElementById('btnLevelUp').addEventListener('click', renderLuArch);
+    document.getElementById('lu_subclassGrid').addEventListener('click', renderLuArch);
+    function archLevelUp(ch, next) {
+      if (!isRogue(ch) || next < 3) return;
+      (ARCH[ch.subclass] || []).filter(f => f.lvl === next).forEach(f => ch.classFeatures += `\n\n• ${f.name}: ${f.desc}`);
+      if (ch.subclass === 'Убийца' && next === 3) appendProfLine(ch, 'Инструменты (архетип): набор для грима, набор отравителя.');
+      if (ch.subclass === 'Мистический ловкач') {
+        TRICK_SLOTS(next).forEach((max, i) => ch.spellSlots[i].max = max);
+        if (next === 3 && !ch.spells.some(x => x.name === 'Волшебная рука')) {
+          ch.spells.push({ id: uid(), name: 'Волшебная рука', level: 0, school: 'Вызов', castTime: '1 действие', range: '30 фт.', duration: '1 минута', components: 'В, С', concentration: false, ritual: false, desc: 'Мистический ловкач: руку можно сделать невидимой.', prepared: true, barbLvl: 3 });
+        }
+        ch.classFeatures += `\n\nЗаговоров всего: ${next >= 10 ? 4 : 3}. Известных заклинаний волшебника всего: ${TRICK_KNOWN[next - 3]} (до ${TRICK_SLOTS(next).length} круга).`;
+        if (next === 17 && !ch.counters.some(c => c.name === 'Вор заклинаний')) ch.counters.push({ id: uid(), name: 'Вор заклинаний', max: 1, used: 0, rest: 'long', color: state.customColors?.pip || DEFAULT_COLORS.pip });
+      }
+    }
+
+    // ============================================================
+    // 27. АРХЕТИПЫ ПЛУТА (части 2 и 3)
+    // ============================================================
+    Object.assign(ARCH, {"Дуэлянт": [{"lvl": 3, "name": "Ловкое маневрирование", "desc": "Вы узнаёте, как наносить удары и сразу же ускользать от контратаки. На протяжении вашего хода, если вы совершаете рукопашную атаку по существу, то до конца вашего хода это существо не может совершать провоцированные атаки против вас."}, {"lvl": 3, "name": "Лихая удаль", "desc": "Вы бросаетесь в бой смело и без колебаний. Вы добавляете свой модификатор Харизмы к результату броска инициативы. Кроме того, теперь для использования скрытой атаки вам не требуется совершать с преимуществом бросок атаки по существу, если оно находится в 5 футах от вас, в пределах 5 футов от вас больше нет других существ и у вас нет помехи на этот бросок. Все прочие правила для классового умения «Скрытая атака» применяются к вам как обычно."}, {"lvl": 9, "name": "Щегольство", "desc": "Ваше обаяние становится необычайно привлекательным. Вы можете действием провести состязание вашей Харизмы (Убеждение) против Мудрости (Проницательность) существа. Существо должно слышать вас и понимать ваш язык.\nЕсли вы преуспеваете в этом состязании и существо враждебно к вам, оно совершает с помехой броски атаки по другим целям, кроме вас, и не может совершать провоцированные атаки по другим целям, кроме вас.\nЭтот эффект длится 1 минуту, пока ваш союзник не атакует вашу цель, не воздействует на неё заклинанием или цель не удалится от вас на 60 или более футов.\nЕсли вы преуспеваете в этом состязании и существо не враждебно к вам, оно очаровано вами на 1 минуту. Пока существо очаровано, оно считает вас дружественным к себе. Этот эффект заканчивается немедленно, если вы или ваши союзники причините цели вред."}, {"lvl": 13, "name": "Элегантный манёвр", "desc": "В свой ход вы можете использовать бонусное действие для того, чтобы совершить с преимуществом следующую проверку Ловкости (Акробатика) или Силы (Атлетика) на протяжении этого хода."}, {"lvl": 17, "name": "Мастер дуэлянт", "desc": "Ваше мастерство фехтования позволяет вам обратить провал в успех в бою. Если вы промахиваетесь при броске атаки, вы можете совершить бросок снова с преимуществом. Использовав это умение, вы не можете использовать его повторно до окончания короткого или продолжительного отдыха."}], "Комбинатор": [{"lvl": 3, "name": "Интриган", "desc": "Вы получаете владение набором для грима, набором для фальсификации и одним игровым набором на свой выбор. Вы также учите два языка по вашему выбору. В дополнение к этому, вы можете безошибочно подражать манере и акценту речи существа, разговор которого вы слышите как минимум одну минуту, что позволяет вам выдавать себя за носителя языка из определённой страны, если вы знаете язык."}, {"lvl": 3, "name": "Мастер тактики", "desc": "Вы можете использовать действие Помощь бонусным действием. Когда вы используете действие Помощь союзнику в атаке существа, цель этой атаки может быть в 30 футах от вас, а не в 5 футах, если цель может видеть или слышать вас."}, {"lvl": 9, "name": "Проницательный манипулятор", "desc": "Если вы потратите как минимум 1 минуту, наблюдая или взаимодействуя с другим существом вне боя, вы можете точно определить соотношение его возможностей и ваших. Мастер ответит, является ли существо равным, превосходящим или уступающим вам по двум из характеристик на ваш выбор:\nЗначение Интеллекта\nЗначение Мудрости\nЗначение Харизмы\nУровень в классе (если таковой имеется)\nПо усмотрению Мастера, вы также можете раскрыть для себя часть истории существа или одну из его черт характера, если таковые имеются."}, {"lvl": 13, "name": "Подмена", "desc": "Вы можете заставить другое существо получить атаку, предназначенную вам. Когда вы являетесь целью атаки, и в радиусе 5 футов от вас есть существо, дающее вам укрытие от атаки, вы можете реакцией перенаправить атаку с вас на это существо."}, {"lvl": 17, "name": "Душа обмана", "desc": "Ваши мысли нельзя прочитать телепатией или другими средствами, если вы не позволите. Вы можете подменить свои мысли на ложные, совершив проверку Харизмы (Обмана) против проверки Мудрости (Проницательности) чтеца мыслей. Кроме того, неважно, что вы говорите, магия, определяющая ложь, покажет, что вы правдивы, если вы того захотите, и вас нельзя принудить сказать правду с помощью магии."}], "Скаут": [{"lvl": 3, "name": "Зачинщик", "desc": "К вам трудно подобраться во время боя. Вы можете реакцией переместиться на расстояние до половины вашей скорости, когда враг заканчивает свой ход в пределах 5 футов от вас. Это передвижение не вызывает провоцированных атак по вам."}, {"lvl": 3, "name": "Выживальщик", "desc": "Вы получаете владение навыками Природа и Выживание, если вы ещё не владеете ими.\nВаш бонус мастерства удваивается при любых проверках характеристик, совершённых с использованием любого из этих навыков."}, {"lvl": 9, "name": "Превосходная мобильность", "desc": "Ваша скорость ходьбы увеличивается на 10 футов. Если у вас есть скорость лазания или плавания, это увеличение также затрагивает и их."}, {"lvl": 13, "name": "Мастер засад", "desc": "Вы превосходно руководите засадами и действуете первым в бою.\nВы совершаете броски инициативы с преимуществом.\nВ дополнение к этому, по первому существу, по которому вы попадаете в первый раунд боя, становится легче попасть другим: броски атаки по такой цели совершаются с преимуществом до начала вашего следующего хода"}, {"lvl": 17, "name": "Внезапный удар", "desc": "Вы можете наносить удары со смертоносной скоростью. Если в свой ход вы совершаете действие Атака, то можете совершить одну дополнительную атаку бонусным действием. К этой дополнительной атаке может применяться умение «Скрытая атака», даже если вы уже использовали его в этот ход, но вы не можете применять скрытую атаку против одной и той же цели более одного раза за ход."}], "Сыщик": [{"lvl": 3, "name": "Слух на обман", "desc": "Вы вырабатываете талант подмечать ложь.\nКогда вы совершаете проверку Мудрости (Проницательность), чтобы распознать, обманывает ли существо, считайте выпавшие на к20 результаты «7» и ниже за «8»."}, {"lvl": 3, "name": "Внимательный взгляд", "desc": "Вы можете бонусным действием совершить проверку Мудрости (Восприятие) с целью заметить спрятанное существо или предмет, либо проверку Интеллекта (Расследование) с целью найти или расшифровать улики."}, {"lvl": 3, "name": "Проницательный бой", "desc": "Вы получаете способность распознать тактику врага и выработать противодействующую ей.\nБонусным действием вы можете совершить проверку Мудрости (Проницательность) против существа, которое вы видите и которое не недееспособно, против проверки Харизмы (Обман) цели. При успехе вы можете использовать скрытую атаку против цели даже если у вас нет преимущества на бросок атаки, кроме случая, если у вас помеха на этот бросок.\nЭтот эффект длится 1 минуту либо до тех пор, когда вы успешно используете это умение против другой цели."}, {"lvl": 9, "name": "Неторопливый взгляд", "desc": "Вы совершаете с преимуществом все проверки Мудрости (Восприятие) и Интеллекта (Расследование), если в текущем ходу вы перемещаетесь не более, чем на половину своей скорости."}, {"lvl": 13, "name": "Безошибочный взгляд", "desc": "Ваши чувства практически невозможно обмануть.\nДействием вы можете почувствовать наличие иллюзий, перевёртышей не в их первоначальной форме и прочей магии, предназначенной для обмана чувств, в пределах 30 футов от себя, если вы в этот момент не ослеплены и не оглушены. Вы чувствуете, что присутствует какой-то направленный на обман чувств эффект, но не знаете, что именно сокрыто или какова его истинная природа.\nВы можете использовать это умение количество раз, равное модификатору вашей Мудрости (минимум 1), и восстанавливаете потраченные использования после окончания продолжительного отдыха."}, {"lvl": 17, "name": "Взгляд на слабость", "desc": "Вы учитесь играть на слабостях существа, внимательно изучив его тактику и передвижения. Пока против существа действует ваше умение «Проницательный бой», урон от вашей «Скрытой атаки» против этого существа увеличиваются на 3к6."}], "Фантом": [{"lvl": 3, "name": "Шёпот мёртвых", "desc": "Отголоски тех, кто умер, окутывают вас. Каждый раз, когда вы заканчиваете короткий или продолжительный отдых, призрачная сущность делится с вами знаниями, позволяя получить владение одним навыком или инструментом, которым вы ещё не владеете. Вы теряете это владение при использовании этого умения для замены владения на другое."}, {"lvl": 3, "name": "Могильные вопли", "desc": "Когда из-за вас противник оказывается на волосок от гибели, вы можете направить силу смерти и нанести урон кому-то ещё. Сразу после того, как вы нанесёте урон «Скрытой атакой» по существу в свой ход, вы можете выбрать целью второе существо, которое вы видите в пределах 30 футов от первого существа. Совершите бросок половины костей «Скрытой атаки» на вашем уровне (с округлением в большую сторону), и второе существо получит урон некротической энергией, равный выпавшему на костях значению. На мгновение вокруг него будут слышны вопли мёртвых.\nВы можете использовать это умение количество раз, равное вашему бонусу мастерства. Вы восстанавливаете все потраченные использования после окончания продолжительного отдыха."}, {"lvl": 9, "name": "Частица души усопшего", "desc": "Когда в вашем присутствии кто-то умирает, вы можете запечатлеть частицу души этого существа в виде физической сущности. Когда существо, которое вы можете видеть в радиусе 30 футов от вас, погибает, вы можете реакцией открыть ладонь своей свободной руки и создать в ней Крошечную безделушку. Форму безделушки определяет Мастер, или вы можете совершить бросок по таблице «Безделушки» для её определения.\nМаксимальное количество подобных безделушек равно вашему бонусу мастерства, и вы не можете создавать новые, если достигли максимального количества.\nВы можете использовать безделушки следующим образом:\nПока безделушка находится у вас, вы совершаете с преимуществом спасброски от смерти и спасброски Телосложения, поскольку ваша жизненная сила возрастает за счёт сущности, содержащейся в этой безделушке.\nКогда вы в свой ход наносите урон «Скрытой атакой», вы можете уничтожить одну из своих безделушек, находящихся при вас, а затем немедленно использовать умение «Могильные вопли» без расходования использований.\nДействием вы можете уничтожить одну из своих безделушек вне зависимости от того, где она находится. Совершая это действие, вы можете задать один вопрос духу, заключенному в этой безделушке. Дух появляется перед вами и отвечает на языке, который он знал при жизни. Ответ не обязан быть правдивым, более того, он будет максимально кратким, так как дух стремится скорее покинуть этот мир. Дух знает только то, что он знал при жизни, по выбору Мастера."}, {"lvl": 13, "name": "Призрачная походка", "desc": "Вы можете частично перейти в царство мёртвых, став подобием призрака. Бонусным действием вы принимаете призрачную форму. Находясь в этой форме, вы получаете скорость полёта, равную 10 футам, можете парить, а броски атаки по вам совершаются с помехой. Вы также можете перемещаться сквозь других существ и предметы, как если бы они были труднопроходимой местностью, но вы получите 1к10 урона силовым полем, если окончите ход внутри существа или объекта.\nВы остаётесь в этой форме 10 минут или до тех пор, пока не окончите её бонусным действием. Чтобы использовать это умение вновь, вы должны закончить продолжительный отдых или уничтожить одну из своих безделушек в качестве части бонусного действия для активации «Призрачной походки»."}, {"lvl": 17, "name": "Друг смерти", "desc": "Ваша связь со смертью стала настолько тесной, что вы получаете следующие преимущества:\nКогда вы используете «Могильные вопли», вы можете нанести урон некротической энергией как первому, так и второму существу.\nВ конце продолжительного отдыха в вашей руке появляется безделушка, если у вас нет никаких безделушек, так как духи мертвецов тянутся к вам."}], "Клинок души": [{"lvl": 3, "name": "Псионическая сила", "desc": "В вас скрыт источник псионической энергии. Эта псионическая энергия представляется в виде костей псионической энергии к6. Количество имеющихся у вас костей псионической энергии равно вашему удвоенному бонусу мастерства. Эти кости питают ваши псионические силы, которые подробно описаны ниже.\nНекоторые из ваших сил расходуют кости псионической энергии так, как указано в описании силы. Вы не можете использовать способности, если все ваши кости псионической энергии израсходованы. Вы восстанавливаете все израсходованные кости псионической энергии, когда заканчиваете продолжительный отдых. Кроме того, бонусным действием вы можете восстановить себе одну израсходованную кость псионической энергии, но не можете сделать это снова, пока не закончите короткий или продолжительный отдых.\nТип вашей кости псионической энергии меняется по мере роста уровня в этом классе: на 5-м уровне (к8), на 11-м уровне (к10) и на 17-м уровне (к12).\nВаши кости псионической энергии расходуются на следующие способности:\nПси-усиленная сноровка. Когда ваши непсионические методы подводят вас, псионические могут помочь: если вы проваливаете проверку характеристики, используя навык или инструмент, которым вы владеете, вы можете совершить бросок кости псионической энергии и добавить выпавшее значение к значению, полученному при проверке, потенциально обращая провал в успех. Вы расходуете кость только в том случае, если бросок успешен.\nПсихический шёпот. Вы можете установить телепатическую связь с другими — это идеально для тихого проникновения. Действием выберите одно или нескольких существ, которых вы можете видеть — вы можете связаться с количеством существ, равном вашему бонусу мастерства или меньше, после чего бросьте кость псионической энергии. Результат броска определяет то, в течение скольких часов выбранные существа могут телепатически общаться с вами, а вы с ними. Чтобы отправлять или получать сообщения (действий не требуется), вы и другие существа должны быть на расстоянии не дальше 1 мили друг от друга.\nСущество не может использовать эту телепатию, если оно не может говорить ни на одном языке.\nОно может оборвать телепатическую связь в любой момент (действий не требуется). Вам и существу необязательно говорить на общем языке, чтобы понимать друг друга.\nКогда вы впервые используете эту способность после окончания продолжительного отдыха, вы не расходуете кость псионической энергии. Во всех остальных случаях, когда вы используете способность, ваша кость расходуется."}, {"lvl": 3, "name": "Психические клинки", "desc": "Вы можете проявлять свои псионические силы в виде мерцающих клинков из психической энергии. Когда вы собираетесь совершить действие Атака, вы можете проявить психический клинок в своей свободной руке и совершить атаку им.\nЭтот магический клинок — простое рукопашное оружие, обладающее свойствами «фехтовальное» и «метательное». Его нормальная дистанция равна 60 футам, зоны максимальной дистанции у оружия нет. При попадании оно наносит урон психической энергией, равный 1к6 + модификатор характеристики, которую вы использовали для совершения броска атаки. Клинок мгновенно исчезает после попадания или промаха по цели, а также не оставляет следов на цели, если наносит урон.\nПосле того, как вы атакуете этим клинком, вы можете бонусным действием совершить рукопашную или дальнобойную атаку оружием, используя второй психический клинок при условии, что у вас свободна другая рука для его создания. Кость урона этой бонусной атаки равна 1к4, а не 1к6."}, {"lvl": 9, "name": "Клинки души", "desc": "Ваши психические клинки теперь являются выражением вашей души, наполненной пси-энергией, и даруют вам следующие способности, расходующие ваши кости псионической энергии:\nСамонаводящиеся удары. Если вы совершаете бросок атаки, используя свои психические клинки, и промахиваетесь по цели, то вы можете совершить бросок одной кости псионической энергии и добавить выпавший результат к броску атаки.\nЕсли вы попадаете атакой с использованием этого бонуса, то ваша кость псионической энергии расходуется.\nПсихическая телепортация. Бонусным действием вы проявляете один из своих психических клинков, расходуете кость псионической энергии и бросаете её, после чего вы мечете клинок в видимое вами свободное пространство на количество футов, не превышающее 10-кратный результат броска кости псионической энергии. После этого вы телепортируетесь в это пространство, а клинок исчезает."}, {"lvl": 13, "name": "Психическая завеса", "desc": "Вы можете соткать завесу из психической энергии, которая укроет вас. Действием вы можете магическим образом стать невидимым вместе со всем, что вы несёте или носите, на 1 час или до тех пор, пока вы самостоятельно не окончите этот эффект (действия не требуется). Эта невидимость заканчивается раньше, если вы наносите существу урон или заставляете его совершить спасбросок.\nКогда вы используете действие подобным образом, вы не сможете сделать это вновь, пока не закончите продолжительный отдых или не потратите кость псионической энергии на повторное использование этого умения."}, {"lvl": 17, "name": "Раздирание разума", "desc": "Вы можете прорезать своими психическими клинками разум существа. Когда вы используете свои психические клинки, чтобы нанести урон от «Скрытой атаки» существу, вы можете заставить это существо совершить спасбросок Мудрости (Сл 8 + ваш бонус мастерства + ваш модификатор Ловкости). Если существо проваливает спасбросок, то оно становится ошеломлённым на 1 минуту. Ошеломлённое существо может повторять спасбросок в конце каждого своего хода, оканчивая на себе эффект при успехе.\nКогда вы используете умение подобным образом, вы не сможете сделать это вновь, пока не закончите продолжительный отдых или не потратите 3 кости псионической энергии на повторное использование этого умения."}]});
+    CLASSES_DATA['Плут'].subclasses.push(
+      { name: 'Комбинатор', src: 'XGtE', desc: 'Интриги, тактика и влияние на людей.' },
+      { name: 'Скаут', src: 'XGtE', desc: 'Разведчик и выживальщик.' },
+      { name: 'Сыщик', src: 'XGtE', desc: 'Раскрытие тайн и чтение намерений.' },
+      { name: 'Фантом', src: 'TCoE', desc: 'Мистическая связь со смертью.' });
+    const psiDie = (lvl) => lvl >= 17 ? 12 : lvl >= 11 ? 10 : lvl >= 5 ? 8 : 6;
+    const WHISPER_TOOLS = [...ARTISAN_TOOLS_LIST, ...GAMING_SETS_LIST, ...MUSICAL_INSTRUMENTS];
+
+    let rAtk = null;
+    let liarRoll = false;
+    const archD20 = rollD20Check;
+    rollD20Check = function (label, mod, modeOverride) {
+      const ch = curChar();
+      const bonus = label === 'Инициатива' && arch(ch, 'Дуэлянт') ? modOf(ch.abilities.cha) : 0;
+      let total = archD20(label, mod + bonus, modeOverride);
+      if (liarRoll && total - mod < 8) {
+        total = 8 + mod;
+        showToast('Слух на обман', `Кость считается за 8: ${total}`);
+      }
+      if (label.startsWith('Атака')) rAtk = { label, mod, id: ch.id };
+      return total;
+    };
+    const arch2Adv = moonAdv;
+    moonAdv = (label) => {
+      const ch = curChar();
+      const r = ch.rogue || {};
+      return arch2Adv(label) ||
+        (arch(ch, 'Дуэлянт', 13) && !!r.elegant && ['Акробатика', 'Атлетика'].includes(label)) ||
+        (arch(ch, 'Скаут', 13) && (label === 'Инициатива' || (!!r.ambush && label.startsWith('Атака')))) ||
+        (arch(ch, 'Сыщик', 9) && !!r.steady && ['Внимательность', 'Анализ'].includes(label)) ||
+        (arch(ch, 'Фантом', 9) && r.trinkets > 0 && label === 'Спасбросок: Телосложение');
+    };
+
+    // Шёпот мёртвых
+    function whisper() {
+      const ch = curChar();
+      const w = ch.rogue?.whisper;
+      const list = ALL_SKILLS.filter(x => !ch.skillProf[x.key]).map(x => ['s:' + x.key, x.name])
+        .concat(WHISPER_TOOLS.filter(t => !ch.proficiencies.includes(t)).map(t => ['t:' + t, t]));
+      const now = w ? (w.startsWith('s:') ? skillName(w.slice(2)) : w.slice(2)) : '';
+      palOpen('Шёпот мёртвых', `${now ? `<div>Сейчас: <b>${escapeHtml(now)}</b></div>` : ''}<select id="whisperSel" class="w-full ${selCls}">${options(list)}</select>${palButton('new', 'Взять это владение')}${now ? palButton('keep', 'Оставить предыдущие') : ''}`, (k) => {
+        if (k === 'new') {
+          if (w?.startsWith('s:')) ch.skillProf[w.slice(2)] = 0;
+          if (w?.startsWith('t:')) ch.proficiencies = ch.proficiencies.replace(`\nИнструменты (шёпот): ${w.slice(2)}.`, '');
+          const v = document.getElementById('whisperSel').value;
+          if (v.startsWith('s:')) ch.skillProf[v.slice(2)] = 1;
+          else appendProfLine(ch, `Инструменты (шёпот): ${v.slice(2)}.`);
+          ch.rogue = { ...ch.rogue, whisper: v };
+        }
+        palClose(); saveState(); renderAll();
+      });
+    }
+    ['btnShortRest', 'btnLongRest'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+      const ch = curChar();
+      if (!isRogue(ch)) return;
+      ch.rogue = { ...ch.rogue, veil: false, ghost: false };
+      if (id === 'btnLongRest') {
+        ch.rogue.freeTalk = false;
+        if (arch(ch, 'Фантом', 17) && !ch.rogue.trinkets) ch.rogue.trinkets = 1;
+      }
+      saveState(); renderAll();
+      if (arch(ch, 'Фантом')) whisper();
+    }));
+    document.getElementById('btnLuConfirm').addEventListener('click', () => {
+      const ch = curChar();
+      if (arch(ch, 'Фантом') && !ch.rogue?.whisper) whisper();
+    });
+
+    const arch2Render = renderAll;
+    renderAll = function () {
+      const ch = curChar();
+      const set = (name, max, rest) => {
+        const c = ch.counters.find(x => x.name === name);
+        if (!c) ch.counters.push({ id: uid(), name, max, used: 0, rest, color: state.customColors?.pip || DEFAULT_COLORS.pip });
+        else if (c.max !== max) { c.max = max; c.used = Math.min(c.used || 0, max); }
+        else return;
+        saveState();
+      };
+      const pb = profBonusOf(ch.level);
+      if (arch(ch, 'Дуэлянт', 17)) set('Мастер дуэлянт', 1, 'short');
+      if (arch(ch, 'Сыщик', 13)) set('Безошибочный взгляд', Math.max(1, modOf(ch.abilities.wis)), 'long');
+      if (arch(ch, 'Фантом')) set('Могильные вопли', pb, 'long');
+      if (arch(ch, 'Фантом', 13)) set('Призрачная походка', 1, 'long');
+      if (arch(ch, 'Клинок души')) { set('Кости пси-энергии', 2 * pb, 'long'); set('Восстановление пси-кости', 1, 'short'); }
+      if (arch(ch, 'Клинок души', 13)) set('Психическая завеса', 1, 'long');
+      if (arch(ch, 'Клинок души', 17)) set('Раздирание разума', 1, 'long');
+      arch2Render();
+      if (!isRogue(ch) || ch.level < 3) return;
+      if (arch(ch, 'Скаут', 9)) document.getElementById('barbSpeed').textContent = `с мобильностью: ${(parseInt(ch.speed, 10) || 0) + 10} фт.`;
+      const r = ch.rogue || {};
+      const btn = (k, text, on) => `<button type="button" data-a2="${k}" class="px-2.5 py-1 rounded-lg border font-semibold ${on ? 'bg-violet-500/20 border-violet-500/50 text-violet-500' : 'border-slate-300 dark:border-obsidian-700'}">${text}</button>`;
+      let html = '';
+      if (arch(ch, 'Дуэлянт', 9)) html += btn('charm', 'Щегольство');
+      if (arch(ch, 'Дуэлянт', 13)) html += btn('elegant', 'Элегантный манёвр', r.elegant);
+      if (arch(ch, 'Дуэлянт', 17)) html += btn('reroll', 'Переброс промаха');
+      if (arch(ch, 'Скаут', 13)) html += btn('ambush', 'Атаки по цели засады', r.ambush);
+      if (arch(ch, 'Сыщик')) html += btn('liar', 'Слух на обман') + btn('see', 'Заметить') + btn('search', 'Улики') + btn('insight', 'Проницательный бой');
+      if (arch(ch, 'Сыщик', 9)) html += btn('steady', 'Неторопливый взгляд', r.steady);
+      if (arch(ch, 'Сыщик', 13)) html += btn('unerring', 'Безошибочный взгляд');
+      if (arch(ch, 'Фантом')) html += btn('wail', 'Могильные вопли');
+      if (arch(ch, 'Фантом', 9)) html += `<span class="inline-flex items-center gap-1">Безделушки: ${btn('tDown', '−')}<b>${r.trinkets || 0}/${pb}</b>${btn('tUp', '+')}</span>` + btn('tWail', 'Вопли за безделушку');
+      if (arch(ch, 'Фантом', 13)) html += btn('ghost', 'Призрачная походка', r.ghost);
+      if (arch(ch, 'Клинок души')) {
+        html += `<span class="w-full">Кость пси-энергии: к${psiDie(ch.level)}</span>` + btn('knack', 'Пси-сноровка') + btn('talk', 'Психический шёпот') + btn('regain', 'Вернуть кость');
+        if (ch.level >= 9) html += btn('homing', 'Самонаводящийся удар') + btn('jump', 'Телепортация');
+        if (ch.level >= 13) html += btn('veil', 'Психическая завеса', r.veil);
+        if (ch.level >= 17) html += btn('rend', 'Раздирание разума');
+      }
+      document.getElementById('barbBar').insertAdjacentHTML('beforeend', html);
+    };
+
+    function psiSpend(ch, n = 1) {
+      const c = ch.counters.find(x => x.name === 'Кости пси-энергии');
+      if (!c || c.max - (c.used || 0) < n) { showToast('Пси-энергия', 'Не хватает костей.', 'error'); return false; }
+      c.used = (c.used || 0) + n;
+      saveState(); renderAll();
+      return true;
+    }
+    // Кость тратится только при успехе
+    function psiCheck(title, last, error) {
+      const ch = curChar();
+      if (last?.id !== ch.id) return showToast(title, error, 'error');
+      const c = ch.counters.find(x => x.name === 'Кости пси-энергии');
+      if (!c || c.used >= c.max) return showToast(title, 'Не хватает костей.', 'error');
+      const roll = rollDie(psiDie(ch.level));
+      palOpen(title, `<div>${escapeHtml(last.label)}: ${last.total} + ${roll} = <b>${last.total + roll}</b>. Успех?</div>${palButton('yes', 'Да, потратить кость')}${palButton('no', 'Нет')}`, (k) => {
+        palClose();
+        if (k === 'yes') psiSpend(ch);
+      });
+    }
+    function wail(ch) {
+      rollFormula('Могильные вопли (некротический урон)', `${Math.ceil(Math.ceil(ch.level / 2) / 2)}d6`);
+    }
+
+    document.getElementById('barbBar').addEventListener('click', (e) => {
+      const k = e.target.closest('[data-a2]')?.dataset.a2;
+      if (!k) return;
+      const ch = curChar();
+      const r = ch.rogue = ch.rogue || {};
+      const pb = profBonusOf(ch.level);
+      const roll = (name) => {
+        const sk = ABILITIES.flatMap(a => a.skills.map(x => ({ ...x, ab: a.key }))).find(x => x.name === name);
+        return rollD20Check(name, modOf(ch.abilities[sk.ab]) + pb * (ch.skillProf[sk.key] || 0));
+      };
+      const dc = 8 + pb + modOf(ch.abilities.dex);
+      if (['elegant', 'ambush', 'steady'].includes(k)) r[k] = !r[k];
+      if (k === 'charm') roll('Убеждение');
+      if (k === 'reroll') {
+        if (rAtk?.id !== ch.id) return showToast('Переброс', 'Сначала бросьте атаку.', 'error');
+        if (spendCounter(ch, 'Мастер дуэлянт')) rollD20Check(rAtk.label, rAtk.mod, 'adv');
+      }
+      if (k === 'liar') { liarRoll = true; roll('Проницательность'); liarRoll = false; }
+      if (k === 'see') roll('Внимательность');
+      if (k === 'search') roll('Анализ');
+      if (k === 'insight') { roll('Проницательность'); showToast('Проницательный бой', 'Против Обмана цели. При успехе скрытая атака без преимущества.'); }
+      if (k === 'unerring' && spendCounter(ch, 'Безошибочный взгляд')) showToast('Безошибочный взгляд', 'Обман чувств в 30 фт.');
+      if (k === 'wail' && spendCounter(ch, 'Могильные вопли')) wail(ch);
+      if (k === 'tUp') r.trinkets = Math.min(pb, (r.trinkets || 0) + 1);
+      if (k === 'tDown') r.trinkets = Math.max(0, (r.trinkets || 0) - 1);
+      if (k === 'tWail') {
+        if (!r.trinkets) return showToast('Безделушки', 'Безделушек нет.', 'error');
+        r.trinkets--;
+        wail(ch);
+      }
+      if (k === 'ghost') {
+        const c = ch.counters.find(x => x.name === 'Призрачная походка');
+        if (r.ghost) r.ghost = false;
+        else if (c && c.used < c.max) { spendCounter(ch, c.name); r.ghost = true; }
+        else if (r.trinkets) { r.trinkets--; r.ghost = true; }
+        else return showToast('Призрачная походка', 'Нет ни использования, ни безделушки.', 'error');
+      }
+      if (k === 'knack') return psiCheck('Пси-сноровка', rogueCheck && { ...rogueCheck, total: rogueCheck.total }, 'Сначала бросьте проверку.');
+      if (k === 'homing') return psiCheck('Самонаводящийся удар', rAtk, 'Сначала бросьте атаку.');
+      if (k === 'talk' && (!r.freeTalk || psiSpend(ch))) {
+        r.freeTalk = true;
+        showToast('Психический шёпот', `До ${pb} существ на ${rollDie(psiDie(ch.level))} ч.`);
+      }
+      if (k === 'regain') {
+        const c = ch.counters.find(x => x.name === 'Кости пси-энергии');
+        if (c?.used && spendCounter(ch, 'Восстановление пси-кости')) c.used--;
+      }
+      if (k === 'jump' && psiSpend(ch)) showToast('Психическая телепортация', `До ${10 * rollDie(psiDie(ch.level))} фт.`);
+      if (k === 'veil') {
+        const c = ch.counters.find(x => x.name === 'Психическая завеса');
+        if (r.veil) r.veil = false;
+        else if (c && c.used < c.max) { spendCounter(ch, c.name); r.veil = true; }
+        else if (psiSpend(ch)) r.veil = true;
+      }
+      if (k === 'rend') {
+        const c = ch.counters.find(x => x.name === 'Раздирание разума');
+        const ok = c && c.used < c.max ? spendCounter(ch, c.name) : psiSpend(ch, 3);
+        if (ok) showToast('Раздирание разума', `Спасбросок Мудрости, Сл ${dc}, иначе ошеломление.`);
+      }
+      saveState(); renderAll();
+    });
+    // Итог последней проверки для пси-сноровки
+    const totalD20 = rollD20Check;
+    rollD20Check = function (label, mod, modeOverride) {
+      const total = totalD20(label, mod, modeOverride);
+      if (rogueCheck?.label === label) rogueCheck.total = total;
+      return total;
+    };
+
+    // Сыщик: +3к6 в окне скрытой атаки
+    document.getElementById('attacksContainer').addEventListener('click', (e) => {
+      if (!e.target.closest('[data-sneak]') || !arch(curChar(), 'Сыщик', 17)) return;
+      document.getElementById('sneakCrit').closest('label').insertAdjacentHTML('beforebegin', '<label class="flex gap-2"><input type="checkbox" id="sneakWeak" /> +3к6: цель под «Проницательным боем»</label>');
+    });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#palBody [data-pm="ok"]') && document.getElementById('sneakWeak')?.checked) {
+        rollFormula('Взгляд на слабость', '3d6', document.getElementById('sneakCrit').checked);
+      }
+    }, true);
+
+    // Комбинатор: выбор набора и языков
+    document.getElementById('lu_arch').insertAdjacentHTML('afterend', '<div id="lu_arch2" class="space-y-2 text-xs"></div>');
+    function renderLuArch2() {
+      const ch = curChar();
+      const el = document.getElementById('lu_arch2');
+      el.innerHTML = '';
+      if (!isRogue(ch) || ch.level !== 2 || luPath() !== 'Комбинатор') return;
+      const langs = LANGUAGES_LIST.filter(x => !ch.proficiencies.includes(x)).map(x => [x, x]);
+      el.innerHTML = `<label class="block font-bold">Игровой набор<select id="lu_game" class="w-full ${selCls}">${options(GAMING_SETS_LIST.map(x => [x, x]))}</select></label><div class="font-bold">Два языка</div><div class="flex gap-2">${[0, 1].map(i => `<select id="lu_lng${i}" class="${selCls}">${langs.map(([v], n) => `<option ${n === i ? 'selected' : ''}>${v}</option>`).join('')}</select>`).join('')}</div>`;
+    }
+    document.getElementById('btnLevelUp').addEventListener('click', renderLuArch2);
+    document.getElementById('lu_subclassGrid').addEventListener('click', renderLuArch2);
+    function arch2LevelUp(ch, next) {
+      if (!isRogue(ch) || next !== 3) return;
+      const val = (id) => document.getElementById(id)?.value;
+      if (ch.subclass === 'Комбинатор') {
+        appendProfLine(ch, `Инструменты (архетип): набор для грима, набор для фальсификации, ${val('lu_game')}.`);
+        appendProfLine(ch, `Языки (архетип): ${[...new Set([val('lu_lng0'), val('lu_lng1')])].join(', ')}.`);
+      }
+      if (ch.subclass === 'Скаут') ['nature', 'survival'].forEach(k => ch.skillProf[k] = 2);
+      if (ch.subclass === 'Клинок души') {
+        [['Психический клинок', '1d6'], ['Психический клинок (второй)', '1d4']].forEach(([name, dice]) => {
+          if (!ch.attacks.some(a => a.name === name)) ch.attacks.push({ id: uid(), name, type: 'weapon', stat: 'dex', bonus: '+0', damage: `${dice} психический`, versatileDamage: '', grip: '1h', props: 'Фехтовальное, метательное (60)', notes: '', expanded: false });
+        });
+      }
+    }
 
     renderAll();
   </script>
