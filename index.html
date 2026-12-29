@@ -9023,7 +9023,7 @@
         el.innerHTML = artCard('Стальной защитник', `<div>Средний конструкт. КД ${ch.level >= 15 ? 17 : 15}. Скорость 40 фт. СИЛ 14 (+2), ЛОВ 12 (+1), ТЕЛ 14 (+2), ИНТ 4 (−3), МДР 10, ХАР 6 (−2). Кости хитов ${ch.level}к8.</div>
           <div>Спасброски: Лов ${fmtMod(1 + pb)}, Тел ${fmtMod(2 + pb)}. Атлетика ${fmtMod(2 + pb)}, Внимательность ${fmtMod(2 * pb)} (пассивная ${10 + 2 * pb}). Иммунитет: яд, отравление, очарование, истощение. Тёмное зрение 60 фт.</div>
           <div><b>Бдительный:</b> не застать врасплох. <b>Отражение атаки</b> (реакция): помеха атаке не по защитнику в 5 фт.</div>
-          <div class="flex flex-wrap items-center gap-2"><b>Хиты:</b>${b('dDown', '−')}<b>${Math.min(art.defHp ?? max, max)} / ${max}</b>${b('dUp', '+')}${b('strike', `🎲 Удар ${atk}, 1d8+${pb}`)}${b('repair', 'Ремонт 2d8+БМ')}${b('dMend', 'Починка 2d6')}${b('revive', 'Оживить (ячейка)')}${ch.level >= 15 ? b('deflect', 'Урон отражения') : ''}</div>`);
+          <div class="flex flex-wrap items-center gap-2"><b>Хиты:</b>${b('dDown', '−')}<b>${Math.min(art.defHp ?? max, max)} / ${max}</b>${b('dUp', '+')}${b('strike', `🎲 Удар ${atk}, 1d8+${pb}`)}${b('repair', 'Ремонт 2d8+БМ')}${hasMending(ch) ? b('dMend', 'Починка 2d6') : ''}${b('revive', 'Оживить (ячейка)')}${ch.level >= 15 ? b('deflect', 'Урон отражения') : ''}</div>`);
       }
       if (spec(ch, 'Бронник')) {
         bar += b('worn', art.worn ? 'Мистический доспех: надет' : 'Мистический доспех: снят') + b('model', `Модель: ${art.model || 'не выбрана'}`);
@@ -9183,6 +9183,12 @@
       }
       if (ch.subclass === 'Боевой кузнец') appendProfLine(ch, 'Оружие (специализация): воинское оружие.');
     }
+
+    // «Починка» у защитника — только если заклинание есть в списке
+    function hasMending(ch) { return ch.spells.some(x => /^\s*починка\s*([\[(].*)?$/i.test(x.name || '')); }
+    document.getElementById('spellsListContainer').addEventListener('change', (e) => {
+      if (e.target.dataset.field === 'name') renderAll();
+    });
 
     renderAll();
   </script>
