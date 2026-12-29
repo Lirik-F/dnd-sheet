@@ -8707,7 +8707,7 @@
           cards += artCard('Слуга-гомункул', `<div>Крошечный конструкт. КД 13. Скорость 20 фт., полёт 30 фт. СИЛ 4 (−3), ЛОВ 15 (+2), ТЕЛ 12 (+1), ИНТ 10, МДР 10, ХАР 7 (−2). Кости хитов ${ch.level}к4.</div>
             <div>Спасброски: Лов ${fmtMod(2 + pb)}. Внимательность ${fmtMod(2 * pb)}, Скрытность ${fmtMod(2 + pb)}, пассивная Внимательность ${10 + 2 * pb}. Иммунитет: яд, отравление, истощение. Тёмное зрение 60 фт.</div>
             <div><b>Увёртливость.</b> Спасбросок Ловкости: успех без урона, провал половина. <b>Канал магии</b> (реакция): накладывает ваше заклинание касания, в пределах 120 фт.</div>
-            <div class="flex flex-wrap items-center gap-2"><b>Хиты:</b><button data-art="homDown" class="${chip}">−</button><b>${hp} / ${max}</b><button data-art="homUp" class="${chip}">+</button><button data-art="mend" class="${chip}">Починка 2d6</button><button data-art="strike" class="${chip}">🎲 Силовой удар ${fmtMod(magicStats(ch).atk)}, 1d4+${pb}</button></div>`);
+            <div class="flex flex-wrap items-center gap-2"><b>Хиты:</b><button data-art="homDown" class="${chip}">−</button><b>${hp} / ${max}</b><button data-art="homUp" class="${chip}">+</button>${hasMending(ch) ? `<button data-art="mend" class="${chip}">Починка 2d6</button>` : ''}<button data-art="strike" class="${chip}">🎲 Силовой удар ${fmtMod(magicStats(ch).atk)}, 1d4+${pb}</button></div>`);
         }
         if (ch.level >= 2) document.getElementById('preparedInfo').textContent = `Подготовлено: ${ch.spells.filter(x => x.prepared && Number(x.level) && !x.spec).length} из ${Math.max(1, modOf(ch.abilities.int) + Math.floor(ch.level / 2))}. Заговоров: ${artCantrips(ch.level)}.`;
         if (has(ch, 'Движимый магией доспех')) document.getElementById('barbSpeed').textContent = `с доспехом: ${(parseInt(ch.speed, 10) || 0) + 5} фт.`;
@@ -9015,7 +9015,7 @@
       }
       if (spec(ch, 'Артиллерист')) {
         bar += b('cannon', 'Создать пушку');
-        el.innerHTML = (art.cannons || []).map((c, i) => artCard(`Мистическая пушка: ${c.type}`, `<div>КД 18. Характеристики 10 (+0). Иммунитет: яд, психическая энергия.${ch.level >= 15 ? ' Союзники в 10 фт.: укрытие наполовину.' : ''}</div><div class="flex flex-wrap items-center gap-2"><b>Хиты:</b>${b('cDown:' + i, '−')}<b>${Math.min(c.hp, 5 * ch.level)} / ${5 * ch.level}</b>${b('cUp:' + i, '+')}${b('cMend:' + i, 'Починка 2d6')}${b('fire:' + i, '🎲 Активировать')}${ch.level >= 9 ? b('boom:' + i, 'Взорвать') : ''}${b('cDel:' + i, '✕')}</div>`)).join('');
+        el.innerHTML = (art.cannons || []).map((c, i) => artCard(`Мистическая пушка: ${c.type}`, `<div>КД 18. Характеристики 10 (+0). Иммунитет: яд, психическая энергия.${ch.level >= 15 ? ' Союзники в 10 фт.: укрытие наполовину.' : ''}</div><div class="flex flex-wrap items-center gap-2"><b>Хиты:</b>${b('cDown:' + i, '−')}<b>${Math.min(c.hp, 5 * ch.level)} / ${5 * ch.level}</b>${b('cUp:' + i, '+')}${hasMending(ch) ? b('cMend:' + i, 'Починка 2d6') : ''}${b('fire:' + i, '🎲 Активировать')}${ch.level >= 9 ? b('boom:' + i, 'Взорвать') : ''}${b('cDel:' + i, '✕')}</div>`)).join('');
       }
       if (spec(ch, 'Боевой кузнец')) {
         const max = 2 + modOf(ch.abilities.int) + 5 * ch.level;
