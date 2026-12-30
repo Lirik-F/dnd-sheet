@@ -9230,15 +9230,27 @@
       if (e.target.classList.contains('sp-prep-cb')) setTimeout(wizInfo);
     });
 
+    // Отдельный счётчик зарядов: половина уровня с округлением вверх
+    function wizCharges(ch) {
+      if (!isWiz(ch)) return;
+      const max = Math.ceil(ch.level / 2);
+      const c = ch.counters.find(x => x.name === 'Заряды восстановления');
+      if (!c) ch.counters.push({ id: uid(), name: 'Заряды восстановления', max, used: 0, rest: 'long', color: state.customColors?.pip || DEFAULT_COLORS.pip });
+      else if (c.max !== max) { c.max = max; c.used = Math.min(c.used || 0, max); }
+      else return;
+      saveState();
+    }
+
     const wizRender = renderAll;
     renderAll = function () {
+      wizCharges(curChar());
       wizRender();
       wizInfo();
       const ch = curChar();
       if (!isWiz(ch)) return;
       const btn = (k, text) => `<button type="button" data-wiz="${k}" class="${chip}">${text}</button>`;
       const names = (ids) => ids.map(id => ch.spells.find(x => x.id === id)?.name).filter(Boolean).join(', ') || 'не выбраны';
-      let html = btn('recover', `Магическое восстановление (до ${Math.ceil(ch.level / 2)} ${ch.level <= 2 ? 'круга' : 'кругов'})`);
+      let html = btn('recover', 'Магическое восстановление');
       if (ch.level >= 18) html += btn('mastery', `Мастерство: ${escapeHtml(names(ch.wiz?.mastery || []))}`);
       if (ch.level >= 20) html += btn('signature', `Фирменные: ${escapeHtml(names(ch.wiz?.signature || []))}`);
       document.getElementById('barbBar').insertAdjacentHTML('beforeend', html);
@@ -9247,17 +9259,19 @@
     function recovery() {
       const ch = curChar();
       const c = ch.counters.find(x => x.name === 'Маг. восстановление');
-      if (!c || c.used >= c.max) return showToast('Магическое восстановление', 'Уже использовано до длинного отдыха.', 'error');
+      const pool = ch.counters.find(x => x.name === 'Заряды восстановления');
+      const limit = pool ? pool.max - (pool.used || 0) : 0;
+      if (!c || limit < 1) return showToast('Магическое восстановление', 'Зарядов не осталось до длинного отдыха.', 'error');
       const rows = ch.spellSlots.slice(0, 5).map((x, i) => [i, x.used]).filter(x => x[1] > 0);
       if (!rows.length) return showToast('Магическое восстановление', 'Нет потраченных ячеек 1–5 круга.', 'error');
-      const limit = Math.ceil(ch.level / 2);
-      palOpen('Магическое восстановление', `<div>Сумма кругов не больше ${limit}.</div>` + rows.map(([i, used]) =>
+      palOpen('Магическое восстановление', `<div>Осталось зарядов: ${limit}. Ячейка стоит столько зарядов, какой у неё круг.</div>` + rows.map(([i, used]) =>
         `<label class="flex items-center justify-between gap-2">${i + 1} круг (потрачено ${used})<input data-rec="${i}" type="number" min="0" max="${used}" value="0" class="w-20 ${selCls}" /></label>`).join('') + palButton('ok', 'Восстановить'), () => {
         const picks = [...document.querySelectorAll('[data-rec]')].map(x => [Number(x.dataset.rec), Math.max(0, Math.min(Number(x.max), Math.floor(Number(x.value) || 0)))]);
         const sum = picks.reduce((t, [i, n]) => t + (i + 1) * n, 0);
         if (!sum || sum > limit) return showToast('Магическое восстановление', `Выберите ячейки с суммой кругов от 1 до ${limit}.`, 'error');
         picks.forEach(([i, n]) => ch.spellSlots[i].used -= n);
-        c.used++;
+        c.used = c.max;
+        pool.used = (pool.used || 0) + sum;
         palClose(); saveState(); renderAll();
       });
     }
@@ -9317,8 +9331,8 @@
       if (!isWiz(ch)) return;
       if (ch.wiz) ch.wiz.used = {};
       saveState(); renderAll();
-      const c = ch.counters.find(x => x.name === 'Маг. восстановление');
-      if (c && c.used < c.max && ch.spellSlots.slice(0, 5).some(x => x.used)) recovery();
+      const c = ch.counters.find(x => x.name === 'Заряды восстановления');
+      if (c && (c.used || 0) < c.max && ch.spellSlots.slice(0, 5).some(x => x.used)) recovery();
     });
     document.getElementById('btnLongRest').addEventListener('click', () => {
       const ch = curChar();
