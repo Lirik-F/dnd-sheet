@@ -2600,11 +2600,13 @@
         r2 = rollDie(20);
         chosen = mode === 'adv' ? Math.max(r1, r2) : Math.min(r1, r2);
       }
+      const omened = omen !== null;
+      if (omened) { chosen = omen; omen = null; }
       const silver = chosen < 10 && silverTongue(label);
       if (silver) chosen = 10;
       const total = barbMin(label, chosen + mod);
       const diceStr = r2 === null ? `[${r1}]` : `[${r1}, ${r2}] → ${chosen}`;
-      const detail = `${diceStr} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} = ${total}${total > chosen + mod ? ' (Неукротимая мощь)' : ''}${silver ? ' (минимум 10)' : ''}`;
+      const detail = `${diceStr} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} = ${total}${total > chosen + mod ? ' (Неукротимая мощь)' : ''}${silver ? ' (минимум 10)' : ''}${omened ? ' (знамение)' : ''}`;
       const badge = chosen === 20 ? 'CRIT!' : chosen === 1 ? 'ПРОВАЛ' : (mode === 'adv' ? 'ПРЕИМ.' : mode === 'dis' ? 'ПОМЕХА' : '');
       addHistory(label, detail, total);
       showToast(label, detail, chosen === 20 ? 'crit' : chosen === 1 ? 'fail' : 'normal', badge);
@@ -2645,7 +2647,7 @@
           const rolls = [];
           let sum = 0;
           for (let i = 0; i < count; i++) {
-            let r = rollDie(sides);
+            let r = maxRoll ? sides : rollDie(sides);
             if (gwfReroll && r <= 2) r = rollDie(sides);
             rolls.push(r);
             sum += r;
@@ -3466,7 +3468,7 @@
       const ch = curChar();
       let dmg = Math.abs(parseInt(document.getElementById('dmgHealAmount').value || '0', 10));
       if (!dmg) return;
-      dmg = rogueDodge(originResist(stormResist(dmg, barbResist(dmg))));
+      dmg = wardAbsorb(rogueDodge(originResist(stormResist(dmg, barbResist(dmg)))));
       const fromTemp = Math.min(ch.hpTemp || 0, dmg);
       ch.hpTemp = (ch.hpTemp || 0) - fromTemp;
       dmg -= fromTemp;
@@ -4876,6 +4878,7 @@
       artLevelUp(ch, nextLvl);
       specLevelUp(ch, nextLvl);
       wizLevelUp(ch, nextLvl);
+      schoolLevelUp(ch, nextLvl);
       bardLevelUp(ch, nextLvl);
 
       // Рост модификатора ТЕЛ добавляет хиты за все уровни
@@ -5122,7 +5125,7 @@
       }
       const { formula, rays } = spellPool(ch, sp, circle);
       if (!formula) return resultLine(name, 'Заклинание сотворено');
-      const focus = focusBonus() + originBonus() + specCast();
+      const focus = focusBonus() + originBonus() + specCast() + schoolBonus();
       rollRays(name, rays, (i) => {
         const title = rays > 1 ? `${name}, луч ${i + 1}` : name;
         if (rollFormula(title, formula, !!crits[i], i === 0 ? focus : 0) !== null) resultLine(crits[i] ? `${title} (крит)` : title, state.rollHistory[0].detail);
@@ -9396,6 +9399,217 @@
       if (ch.level === 18 && !ch.wiz?.mastery) chooseSpells('mastery');
       if (ch.level === 20 && !ch.wiz?.signature) chooseSpells('signature');
     });
+
+    // ============================================================
+    // 31. МАГИЧЕСКИЕ ТРАДИЦИИ (часть 1)
+    // ============================================================
+    const SCHOOLS = {"Школа Воплощения": [{"lvl": 2, "name": "Мастер воплощения", "desc": "Золото и время, которое вы тратите на копирование заклинания школы Воплощения в свою книгу заклинаний, уменьшаются вдвое."}, {"lvl": 2, "name": "Построение заклинаний", "desc": "Когда вы накладываете разрушительное заклинание, то можете создать относительно безопасные участки внутри зоны поражения, которые оно не затрагивает. При накладывании заклинания школы Воплощения, воздействующего на других существ, которых вы видите, вы можете выбрать количество существ, равное 1 + уровень заклинания. Выбранные существа автоматически преуспевают в спасбросках от этого заклинания и не получают урона, если по описанию должны получить половину урона от заклинания при успешном спасброске."}, {"lvl": 6, "name": "Мощный заговор", "desc": "Ваши наносящие урон заговоры воздействуют даже на тех существ, которые избегают основного эффекта. Если существо преуспевает в спасброске от вашего заговора, оно получает половину урона от него (если есть), но не получает дополнительных эффектов от него."}, {"lvl": 10, "name": "Усиленное воплощение", "desc": "При броске урона от заклинания школы Воплощения волшебника, наложенного вами, вы добавляете к одному броску урона свой модификатор Интеллекта."}, {"lvl": 14, "name": "Перегрузка", "desc": "Вы можете увеличить силу своих простейших заклинаний. Когда вы накладываете наносящее урон заклинание волшебника от 1-го до 5-го уровня, вы можете нанести им максимальный урон.\nБез вреда для себя вы можете использовать это умение один раз. Если вы повторно используете это умение до окончания продолжительного отдыха, то получаете 2к12 урона некротической энергией за каждый уровень заклинания сразу после его накладывания. Каждый следующий раз при использовании данного умения до окончания продолжительного отдыха урон некротической энергией увеличивается на 1к12 за каждый уровень. Этот урон игнорирует сопротивление и иммунитет."}], "Школа Ограждения": [{"lvl": 2, "name": "Мастер ограждения", "desc": "Золото и время, которое вы тратите на копирование заклинания школы Ограждения в свою книгу заклинаний, уменьшаются вдвое."}, {"lvl": 2, "name": "Магическая защита", "desc": "Вы можете плести вокруг себя магию для защиты. Когда вы накладываете заклинание школы Ограждения 1-го уровня или выше, вы можете одновременно с этим использовать прядь магии для создания магической защиты, существующей до окончания продолжительного отдыха. Защита имеет максимальные хиты, равные вашему удвоенному уровню волшебника + модификатор Интеллекта. Когда вы получаете урон, его вместо вас получает защита. Если урон опускает хиты защиты до 0, то оставшийся после этого урон получаете вы. Когда у защиты остаётся 0 хитов, она не может поглощать урон, но её магия остаётся. Если вы накладываете заклинание школы Ограждения 1-го уровня или выше, защита восстанавливает количество хитов, равное удвоенному уровню заклинания. Единожды создав защиту, вы не можете создать её вновь, пока не закончите продолжительный отдых."}, {"lvl": 6, "name": "Проекция защиты", "desc": "Когда видимое вами существо, находящееся в пределах 30 футов от вас, получает урон, вы можете реакцией поглотить этот урон вашей «Магической защитой». Если урон опускает хиты защиты до 0, то защищаемое существо получает весь оставшийся урон."}, {"lvl": 10, "name": "Улучшенное ограждение", "desc": "Когда вы накладываете заклинание школы Ограждения, которое требует совершить проверку характеристики частью накладываемого заклинания (как в случае заклинаний контрзаклинание [counterspell] и рассеивание магии [dispel magic]), вы добавляете к этой проверке ваш бонус мастерства."}, {"lvl": 14, "name": "Сопротивление заклинаниям", "desc": "Вы совершаете спасброски от заклинаний с преимуществом.\nКроме того, вы получаете сопротивление урону от заклинаний."}], "Школа Прорицания": [{"lvl": 2, "name": "Мастер прорицания", "desc": "Золото и время, которое вы тратите на копирование заклинания школы Прорицания в свою книгу заклинаний, уменьшаются вдвое."}, {"lvl": 2, "name": "Знамение", "desc": "Когда вы выбираете эту школу, в вашем сознании возникают проблески будущего. Когда вы заканчиваете продолжительный отдых, сделайте два броска к20 и запишите их результаты. Вы можете заменить любой бросок атаки, спасбросок, или проверку характеристики, совершенную вами или существом, которое вы можете видеть, одним из этих бросков предсказания. Вы должны сделать выбор о том, что так поступаете, до броска, и вы можете заменить значение броска подобным путём только один раз за ход.\nКаждый бросок предсказания может быть использован только один раз. Когда вы заканчиваете продолжительный отдых, вы теряете все неиспользованные броски предсказания."}, {"lvl": 6, "name": "Эксперт прорицания", "desc": "Вы так легко накладываете заклинания школы Прорицания, что расходуете лишь малую часть своих сил. Когда вы накладываете заклинание школы Прорицания 2-го уровня или выше, используя ячейку заклинаний, вы восстанавливаете одну уже израсходованную ячейку заклинаний. Восстанавливаемая ячейка должна быть ниже уровнем, чем заклинание, которое вы накладываете, и не может быть выше 5-го уровня."}, {"lvl": 10, "name": "Третий глаз", "desc": "Вы можете действием увеличить силу восприятия. Когда вы так поступаете, выберите одно преимущество, которое будет длиться, пока вы не станете недееспособны или пока вы не совершите короткий или продолжительный отдых. Вы не можете использовать это умение повторно, пока не завершите отдых.\nБольшое понимание. Вы можете читать на любых языках.\nВидеть невидимое. Вы можете видеть находящихся на линии обзора невидимых существ и предметы в пределах 10 футов.\nТёмное зрение. Вы получаете тёмное зрение в пределах 60 футов.\nЭфирный взгляд. Ваше зрение простирается на Эфирный план в пределах 60 футов."}, {"lvl": 14, "name": "Великое знамение", "desc": "Видения в ваших грёзах усиливаются и рисуют более точную картину того, что грядёт. Вы совершаете три броска к20 для вашего умения «Знамение» вместо двух."}], "Военная магия": [{"lvl": 2, "name": "Магическое отражение", "desc": "Вы обучаетесь тому, как плести магию так, чтобы укрепить своё сопротивление всякому вреду.\nКогда по вам попадает атака или вы проваливаете спасбросок, вы можете реакцией получить бонус +2 к КД от этой атаки или бонус +4 к этому спасброску.\nКогда вы использовали это умение, вы не можете накладывать никаких заклинаний, кроме заговоров до конца своего следующего хода."}, {"lvl": 2, "name": "Тактическая смекалка", "desc": "Ваша способность оценивать тактические ситуации позволяет вам действовать быстрее в бою. Вы можете получить бонус к броску инициативы равный вашему модификатору Интеллекта."}, {"lvl": 6, "name": "Всплеск мощи", "desc": "Вы можете запасать магическую энергию внутри себя, чтобы позднее усилить ею свои наносящие урон заклинания. В состоянии такого запаса эта энергия называется «Всплеском мощи».\nМаксимальное число ваших запасённых всплесков мощи равно вашему модификатору Интеллекта (минимум один). Когда вы завершаете продолжительный отдых, число всплесков в вашем запасе становится равным одному.\nКогда вы успешно отменяете заклинание с использованием заклинаний рассеивание магии [dispel magic] или контрзаклинание [counterspell], вы получаете один всплеск мощи, так как вы забираете магию из заклинания, которое отменили.\nЕсли вы заканчиваете короткий отдых не имея запасённых всплесков мощи, вы получаете один в свой запас. Один раз за ход, когда вы наносите урон существу или предмету заклинанием волшебника, вы можете потратить один всплеск мощи чтобы нанести дополнительный урон цели силовым полем. Дополнительный урон равен половине вашего уровня волшебника."}, {"lvl": 10, "name": "Стойкая магия", "desc": "Магия, которую вы поддерживаете, позволяет вам более эффективно защищаться. Пока вы поддерживаете концентрацию на заклинании, вы получаете бонус +2 к КД и всем спасброскам."}, {"lvl": 14, "name": "Отражающий покров", "desc": "Ваше магическое отражение наделяется смертоносной магией. Когда вы используете своё умение «Магическое отражение», вы можете испустить разряды магической энергии. До трёх существ по вашему выбору, которых вы можете видеть в пределах 60 футов, получают урон силовым полем, равный половине вашего уровня волшебника каждое."}]};
+    CLASSES_DATA['Волшебник'].subclasses.push({ name: 'Военная магия', src: 'XGtE', desc: 'Заклинания и защита в бою.' });
+    let omen = null;
+    let maxRoll = false;
+    function inSchool(ch, name, lvl = 2) { return isWiz(ch) && ch.subclass === name && ch.level >= lvl; }
+    const ofSchool = (sp, root) => (sp?.school || '').toLowerCase().includes(root);
+    const wardMax = (ch) => Math.max(0, 2 * ch.level + modOf(ch.abilities.int));
+    const halfLvl = (ch) => Math.floor(ch.level / 2);
+
+    function wardAbsorb(dmg) {
+      const ch = curChar();
+      const w = ch.wiz?.ward;
+      if (!inSchool(ch, 'Школа Ограждения') || !w || w.hp <= 0 || !dmg) return dmg;
+      const take = Math.min(w.hp, dmg);
+      w.hp -= take;
+      showToast('Магическая защита', `Поглощено ${take}, у защиты осталось ${w.hp}.`);
+      return dmg - take;
+    }
+    // Заклинание ограждения создаёт защиту или восстанавливает её
+    function feedWard(ch, sp, circle) {
+      if (!inSchool(ch, 'Школа Ограждения') || !circle || !ofSchool(sp, 'огражд')) return;
+      const w = ch.wiz?.ward;
+      ch.wiz = { ...ch.wiz, ward: { hp: w ? Math.min(wardMax(ch), w.hp + 2 * circle) : wardMax(ch) } };
+      saveState(); renderAll();
+    }
+
+    const schoolD20 = rollD20Check;
+    rollD20Check = function (label, mod, modeOverride) {
+      const ch = curChar();
+      const wit = label === 'Инициатива' && inSchool(ch, 'Военная магия') ? modOf(ch.abilities.int) : 0;
+      return schoolD20(label, mod + wit, modeOverride);
+    };
+    const schoolAdv = moonAdv;
+    moonAdv = (label) => schoolAdv(label) || (inSchool(curChar(), 'Школа Ограждения', 14) && !!curChar().wiz?.vsSpell && label.startsWith('Спасбросок'));
+    const schoolResist = resistInfo;
+    resistInfo = (ch) => inSchool(ch, 'Школа Ограждения', 14) ? ['Урон от заклинаний (пополам)', 0.5] : schoolResist(ch);
+    const durable = (ch) => inSchool(ch, 'Военная магия', 10) && !!ch.wiz?.conc;
+    const schoolAC = computeAC;
+    computeAC = (ch) => {
+      const r = schoolAC(ch);
+      return durable(ch) ? { ...r, ac: r.ac + 2, explain: `${r.explain.replace(/= \d+$/, '')}+ Стойкая магия (+2) = ${r.ac + 2}` } : r;
+    };
+    const schoolAura = auraBonus;
+    auraBonus = (ch) => schoolAura(ch) + (durable(ch) ? 2 : 0);
+
+    // Окно сотворения
+    document.getElementById('focusRow').insertAdjacentHTML('beforebegin', '<label id="overRow" class="hidden items-center gap-1.5 text-xs"><input id="overBox" type="checkbox" /> <span></span></label>');
+    const schoolOpen = openCast;
+    openCast = function (sp, crit, hit = false) {
+      const ch = curChar();
+      const on = !hit && Number(sp.level) >= 1 && Number(sp.level) <= 5 && inSchool(ch, 'Школа Воплощения', 14);
+      const row = document.getElementById('overRow');
+      row.classList.toggle('hidden', !on);
+      row.classList.toggle('flex', on);
+      document.getElementById('overBox').checked = false;
+      const used = ch.wiz?.over || 0;
+      row.querySelector('span').textContent = `Перегрузка: максимальный урон${used ? ` (цена: ${used + 1}к12 некротикой за каждый круг)` : ' (первый раз без вреда)'}`;
+      schoolOpen(sp, crit, hit);
+    };
+    function schoolBonus() {
+      const ch = curChar();
+      const sp = ch.spells.find(x => x.id === casting.id);
+      if (!inSchool(ch, 'Школа Воплощения', 10) || !ofSchool(sp, 'воплощ')) return 0;
+      showToast('Усиленное воплощение', `+${modOf(ch.abilities.int)} к урону`);
+      return modOf(ch.abilities.int);
+    }
+    let overCircle = 0;
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#cast_go')) return;
+      const c = casting.hit ? 0 : currentCircle();
+      overCircle = document.getElementById('overBox').checked && !document.getElementById('overRow').classList.contains('hidden') && c >= 1 && c <= 5 ? c : 0;
+      maxRoll = !!overCircle;
+    }, true);
+    document.getElementById('cast_go').addEventListener('click', () => {
+      maxRoll = false;
+      if (casting.hit) return;
+      const ch = curChar();
+      const sp = ch.spells.find(x => x.id === casting.id);
+      const circle = currentCircle();
+      if (overCircle) {
+        const used = ch.wiz?.over || 0;
+        ch.wiz = { ...ch.wiz, over: used + 1 };
+        if (used) {
+          let dmg = rollFormula('Перегрузка: некротический урон по вам', `${(used + 1) * overCircle}d12`);
+          const temp = Math.min(ch.hpTemp || 0, dmg);
+          ch.hpTemp = (ch.hpTemp || 0) - temp;
+          ch.hpCurrent = Math.max(0, ch.hpCurrent - (dmg - temp));
+          resultLine('Перегрузка', `Вы получили ${dmg} урона`);
+        }
+        saveState(); renderAll();
+      }
+      if (inSchool(ch, 'Школа Воплощения') && circle && ofSchool(sp, 'воплощ')) resultLine('Построение заклинаний', `Защитить существ: ${1 + circle}`);
+      feedWard(ch, sp, circle);
+      if (inSchool(ch, 'Школа Прорицания', 6) && circle >= 2 && ofSchool(sp, 'прориц')) {
+        const list = ch.spellSlots.map((x, i) => [i, `${i + 1} круг`, x.used]).filter(x => x[0] < Math.min(5, circle - 1) && x[2] > 0);
+        if (list.length) palOpen('Эксперт прорицания', `<select id="expertSlot" class="w-full ${selCls}">${options(list)}</select>${palButton('ok', 'Восстановить ячейку')}`, () => {
+          ch.spellSlots[document.getElementById('expertSlot').value].used--;
+          palClose(); saveState(); renderAll();
+        });
+      }
+    });
+    document.getElementById('spellsListContainer').addEventListener('click', (e) => {
+      const id = e.target.closest('[data-ritual]')?.dataset.ritual;
+      const sp = id && curChar().spells.find(x => x.id === id);
+      if (sp) feedWard(curChar(), sp, Number(sp.level));
+    });
+
+    const schoolRender = renderAll;
+    renderAll = function () {
+      schoolRender();
+      const ch = curChar();
+      if (!isWiz(ch) || ch.level < 2 || !SCHOOLS[ch.subclass]) return;
+      const b = (k, t, on) => `<button type="button" data-school="${k}" class="px-2.5 py-1 rounded-lg border font-semibold ${on ? 'bg-sky-500/20 border-sky-500/50 text-sky-500' : 'border-slate-300 dark:border-obsidian-700'}">${t}</button>`;
+      const w = ch.wiz || {};
+      let bar = '';
+      if (inSchool(ch, 'Школа Ограждения')) {
+        const hp = w.ward ? Math.min(w.ward.hp, wardMax(ch)) : 0;
+        document.getElementById('artCards').insertAdjacentHTML('beforeend', artCard('Магическая защита', w.ward
+          ? `<div class="flex flex-wrap items-center gap-2"><b>Хиты защиты:</b>${b('wDown', '−')}<b>${hp} / ${wardMax(ch)}</b>${b('wUp', '+')}${ch.level >= 6 ? b('project', 'Проекция защиты') : ''}</div>`
+          : `<div>Не создана. Появится, когда сотворите заклинание ограждения 1+ круга. Максимум хитов: ${wardMax(ch)}.</div>`));
+        if (ch.level >= 10) bar += b('counter', 'Проверка контрзаклинания');
+        if (ch.level >= 14) bar += b('vsSpell', 'Спасбросок от заклинания', w.vsSpell);
+      }
+      if (inSchool(ch, 'Школа Прорицания')) {
+        bar += `<span class="w-full">Знамение: ${(w.omens || []).map((n, i) => b('omen:' + i, `🎲 ${n}`)).join(' ') || 'кости появятся после длинного отдыха'}</span>`;
+        if (ch.level >= 10) bar += b('eye', 'Третий глаз');
+      }
+      if (inSchool(ch, 'Военная магия')) {
+        bar += b('defAC', 'Отражение: +2 КД') + b('defSave', 'Отражение: +4 к спасброску');
+        if (ch.level >= 6) bar += b('surge', `Всплеск мощи (${w.surges || 0})`) + b('gain', '+1 всплеск');
+        if (ch.level >= 10) bar += b('conc', 'Концентрация: +2 КД и спасброски', w.conc);
+      }
+      document.getElementById('barbBar').insertAdjacentHTML('beforeend', bar);
+    };
+    function onSchool(e) {
+      const raw = e.target.closest('[data-school]')?.dataset.school;
+      if (!raw) return;
+      const [k, i] = raw.split(':');
+      const ch = curChar();
+      const w = ch.wiz = ch.wiz || {};
+      if (k === 'wDown') w.ward.hp = Math.max(0, Math.min(w.ward.hp, wardMax(ch)) - 1);
+      if (k === 'wUp') w.ward.hp = Math.min(wardMax(ch), w.ward.hp + 1);
+      if (k === 'project') {
+        return palOpen('Проекция защиты', `<label class="block">Урон по другому существу<input id="projDmg" type="number" min="1" class="w-full ${selCls}" /></label>${palButton('ok', 'Поглотить защитой')}`, () => {
+          const dmg = Math.max(0, Math.floor(Number(document.getElementById('projDmg').value) || 0));
+          const take = Math.min(w.ward.hp, dmg);
+          w.ward.hp -= take;
+          palClose(); saveState(); renderAll();
+          showToast('Проекция защиты', `Поглощено ${take}, существо получает ${dmg - take}.`);
+        });
+      }
+      if (k === 'counter') rollD20Check('Проверка: контрзаклинание', modOf(ch.abilities.int) + profBonusOf(ch.level));
+      if (k === 'vsSpell') w.vsSpell = !w.vsSpell;
+      if (k === 'omen') {
+        omen = w.omens.splice(i, 1)[0];
+        showToast('Знамение', `Следующий бросок к20 будет равен ${omen}.`);
+      }
+      if (k === 'eye') {
+        return palOpen('Третий глаз', ['Большое понимание', 'Видеть невидимое', 'Тёмное зрение', 'Эфирный взгляд'].map(x => palButton(x, x)).join(''), (x) => {
+          palClose();
+          if (spendCounter(ch, 'Третий глаз')) showToast('Третий глаз', x);
+        });
+      }
+      const blast = ch.level >= 14 ? ` Трём существам по ${halfLvl(ch)} урона силой.` : '';
+      if (k === 'defAC') showToast('Магическое отражение', `+2 КД против этой атаки. Дальше только заговоры.${blast}`);
+      if (k === 'defSave') showToast('Магическое отражение', `+4 к этому спасброску. Дальше только заговоры.${blast}`);
+      if (k === 'surge') {
+        if (!w.surges) return showToast('Всплеск мощи', 'Запас пуст.', 'error');
+        w.surges--;
+        showToast('Всплеск мощи', `+${halfLvl(ch)} урона силовым полем.`);
+      }
+      if (k === 'gain') w.surges = Math.min(intMin(ch), (w.surges || 0) + 1);
+      if (k === 'conc') w.conc = !w.conc;
+      saveState(); renderAll();
+    }
+    ['barbBar', 'artCards'].forEach(id => document.getElementById(id).addEventListener('click', onSchool));
+    ['btnShortRest', 'btnLongRest'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+      const ch = curChar();
+      if (!isWiz(ch) || !SCHOOLS[ch.subclass]) return;
+      const w = ch.wiz = ch.wiz || {};
+      w.conc = w.vsSpell = false;
+      if (id === 'btnShortRest') {
+        if (inSchool(ch, 'Военная магия', 6) && !w.surges) w.surges = 1;
+      } else {
+        w.over = 0;
+        delete w.ward;
+        if (inSchool(ch, 'Военная магия', 6)) w.surges = 1;
+        if (inSchool(ch, 'Школа Прорицания')) w.omens = Array.from({ length: ch.level >= 14 ? 3 : 2 }, () => rollDie(20));
+      }
+      saveState(); renderAll();
+    }));
+
+    // Повышение уровня
+    document.getElementById('lu_wiz').insertAdjacentHTML('afterend', '<div id="lu_school" class="space-y-2 text-xs"></div>');
+    function renderLuSchool() {
+      const ch = curChar();
+      const next = ch.level + 1;
+      const list = isWiz(ch) ? (SCHOOLS[luPath()] || []).filter(f => f.lvl === next) : [];
+      document.getElementById('lu_school').innerHTML = list.map(f => `<div class="${box}"><div class="font-bold">${f.name}</div><div class="whitespace-pre-line">${f.desc}</div></div>`).join('');
+    }
+    document.getElementById('btnLevelUp').addEventListener('click', renderLuSchool);
+    document.getElementById('lu_subclassGrid').addEventListener('click', renderLuSchool);
+    function schoolLevelUp(ch, next) {
+      if (!isWiz(ch)) return;
+      (SCHOOLS[ch.subclass] || []).filter(f => f.lvl === next).forEach(f => ch.classFeatures += `\n\n• ${f.name}: ${f.desc}`);
+      if (ch.subclass === 'Школа Прорицания' && next === 10) ch.counters.push({ id: uid(), name: 'Третий глаз', max: 1, used: 0, rest: 'short', color: state.customColors?.pip || DEFAULT_COLORS.pip });
+    }
 
     renderAll();
   </script>
