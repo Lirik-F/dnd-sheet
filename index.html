@@ -487,19 +487,19 @@
               <div class="grid grid-cols-4 gap-1.5 text-center">
                 <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
                   <div class="text-[9px] font-bold text-orange-700 dark:text-orange-400">ММ</div>
-                  <input id="c_cp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
+                  <input id="c_cp" type="text" title="Можно вписать +17 или -13" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
                 </div>
                 <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
                   <div class="text-[9px] font-bold text-slate-500 dark:text-slate-300">СМ</div>
-                  <input id="c_sp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
+                  <input id="c_sp" type="text" title="Можно вписать +17 или -13" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
                 </div>
                 <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
                   <div class="text-[9px] font-bold text-yellow-600 dark:text-yellow-400">ЗМ</div>
-                  <input id="c_gp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
+                  <input id="c_gp" type="text" title="Можно вписать +17 или -13" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
                 </div>
                 <div class="rounded-lg bg-slate-100 dark:bg-obsidian-850 p-1">
                   <div class="text-[9px] font-bold text-purple-600 dark:text-purple-300">ПМ</div>
-                  <input id="c_pp" type="number" min="0" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
+                  <input id="c_pp" type="text" title="Можно вписать +17 или -13" class="w-full bg-transparent text-xs font-bold text-center focus:outline-none" />
                 </div>
               </div>
               <textarea id="t_equipment" data-resize="equipment" placeholder="Снаряжение, предметы, припасы..." class="resizable-box w-full rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
@@ -3027,6 +3027,7 @@
         return;
       }
       box.innerHTML = ch.attacks.map(a => {
+        if (a.spellId) return linkedSpellRow(ch, a);
         const atkType = a.type || 'weapon';
         const atkStat = a.stat || 'manual';
         const isAutoHit = atkStat !== 'manual';
@@ -3071,7 +3072,7 @@
             <div class="sm:col-span-2 flex gap-1">
               <input data-atk="${a.id}" data-field="bonus" value="${isAutoHit ? computedHit : escapeHtml(a.bonus)}" ${isAutoHit ? 'readonly' : ''} placeholder="+5" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 ${isAutoHit ? 'bg-slate-200/70 dark:bg-obsidian-800 text-amber-600 dark:text-gold-400 font-bold' : 'bg-white dark:bg-obsidian-900'} px-2 py-1 text-xs font-mono text-center" />
               <button data-atk-roll="hit" data-atk-id="${a.id}" title="Бросить попадание" class="px-1.5 py-1 rounded-lg ui-accent-soft text-xs">🎲</button>
-              ${isBarb(ch) && /метат/i.test(a.props || '') ? `<button data-throw="${a.id}" title="Бросок оружия: попадание и урон" class="px-1.5 py-1 rounded-lg ui-accent-soft text-[10px] font-bold">Метнуть</button>` : ''}
+              ${canThrow(ch, a) ? `<button data-throw="${a.id}" title="Бросок оружия: попадание и урон" class="px-1.5 py-1 rounded-lg ui-accent-soft text-[10px] font-bold">Метнуть</button>` : ''}
             </div>
             <div class="sm:col-span-3 flex gap-1 items-center">
               <input data-atk="${a.id}" data-field="${(isVersatile && a.grip === '2h') ? 'versatileDamage' : 'damage'}" value="${escapeHtml(shownDmg)}" ${dmgHint} placeholder="${atkType === 'weapon' ? '1d8 рубящий' : '3d6 огнём'}" class="atk-input w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1 text-xs font-mono" />
@@ -3420,8 +3421,19 @@
     }
 
     ['cp','sp','gp','pp'].forEach(k => {
-      document.getElementById(`c_${k}`).addEventListener('input', (e) => {
-        curChar().coins[k] = parseInt(e.target.value || '0', 10); saveState();
+      document.getElementById(`c_${k}`).addEventListener('change', (e) => {
+        const ch = curChar();
+        const cur = ch.coins[k] || 0;
+        const text = e.target.value.replace(/−/g, '-').replace(/\s+/g, '');
+        let value = cur;
+        if (/^[+-]?\d+([+-]\d+)*$/.test(text) || text === '') {
+          const sum = (text.match(/[+-]?\d+/g) || ['0']).reduce((a, x) => a + Number(x), 0);
+          value = /^[+-]/.test(text) ? cur + sum : sum;
+          if (value < 0) { showToast('Монеты', `Не хватает: есть ${cur}.`, 'error'); value = cur; }
+        } else showToast('Монеты', 'Впишите число, например +17 или -13.', 'error');
+        e.target.value = value;
+        ch.coins[k] = value;
+        saveState();
       });
     });
 
@@ -3738,7 +3750,7 @@
       if (atkRoll) {
         const a = ch.attacks.find(x => x.id === atkRoll.dataset.atkId);
         if (!a) return;
-        const isPower = (hasFeat(ch, 'great_weapon_master') && ch.toggles?.gwm) || (hasFeat(ch, 'sharpshooter') && ch.toggles?.sharpshooter);
+        const isPower = powerAttack(ch, a);
         if (atkRoll.dataset.atkRoll === 'hit') {
           const baseMod = calcAttackHitBonus(ch, a);
           rollD20Check(`Атака: ${a.name}${isPower ? ' (−5)' : ''}`, baseMod + (isPower ? -5 : 0));
@@ -3967,10 +3979,7 @@
       saveState(); renderContacts(ch);
     });
 
-    document.getElementById('btnAddAttack').addEventListener('click', () => {
-      curChar().attacks.push({ id: uid(), name: 'Новое оружие', type: 'weapon', stat: 'str', hitBonus: 0, bonus: '+0', damage: '1d6', versatileDamage: '', grip: '1h', props: '', notes: '', expanded: false });
-      saveState(); renderAll();
-    });
+    document.getElementById('btnAddAttack').addEventListener('click', () => openWeaponPicker());
     document.getElementById('btnAddCounter').addEventListener('click', () => {
       curChar().counters.push({ id: uid(), name: 'Ресурс', max: 3, used: 0, rest: 'long', color: state.customColors?.pip || DEFAULT_COLORS.pip });
       saveState(); renderAll();
@@ -4783,7 +4792,7 @@
           let extraNote = '';
           const foStat = document.getElementById('lu_fo_stat')?.value;
           if (foStat) {
-            ch.abilities[foStat] = Math.min(20, (ch.abilities[foStat] || 10) + 1);
+            ch.abilities[foStat] = Math.max(ch.abilities[foStat] || 10, Math.min(20, (ch.abilities[foStat] || 10) + 1));
             extraNote += ` [+1 ${AB_NAMES[foStat]}]`;
           }
 
@@ -5176,7 +5185,7 @@
     const barbState = (ch) => (ch.barb ||= { rage: false, reckless: false, danger: false, dc: 10 });
     const noHeavy = (ch) => ch.armor?.type !== 'heavy';
     const raging = (ch) => isBarb(ch) && !!ch.barb?.rage && noHeavy(ch);
-    const isMelee = (a) => (a.type || 'weapon') === 'weapon' && !/боеприпасы/i.test(a.props || '');
+    const isMelee = (a) => (a.type || 'weapon') === 'weapon' && !/боеприпасы|дальнобойн/i.test(a.props || '');
     const skillName = (k) => ALL_SKILLS.find(s => s.key === k).name;
     let barbAtk = null;
 
@@ -5448,7 +5457,7 @@
       const bonus = raging(ch) && a.stat === 'str' && onPath(ch, 'Путь великана', 3) ? (ch.level >= 16 ? 4 : ch.level >= 9 ? 3 : 2) : 0;
       const hit = calcAttackHitBonus(ch, a);
       const crit = rollD20Check(`Бросок: ${a.name}`, hit) - hit === 20;
-      rollFormula(`Урон броска: ${a.name}`, a.damage, crit, (a.stat && a.stat !== 'manual' ? modOf(ch.abilities[a.stat]) : 0) + bonus);
+      rollFormula(`Урон броска: ${a.name}`, a.damage, crit, (a.stat && a.stat !== 'manual' ? modOf(ch.abilities[a.stat]) : 0) + bonus + weaponPlus(ch, onAttack(ch, a)));
     });
 
     // Выборы пути при повышении уровня
@@ -6054,7 +6063,7 @@
     const inCollege = (ch, name, lvl) => isBard(ch) && ch.subclass === 'Коллегия ' + name && ch.level >= lvl;
     let hasStyle = (ch, name) => ch.classFeatures.includes('Боевой стиль: ' + name);
     const bardDie = (lvl) => lvl >= 15 ? 12 : lvl >= 10 ? 10 : lvl >= 5 ? 8 : 6;
-    const isOneHandMelee = (a) => (a.type || 'weapon') === 'weapon' && !/боеприпасы|двуручн/i.test(a.props || '') && !(a.grip === '2h' && a.versatileDamage);
+    const isOneHandMelee = (a) => (a.type || 'weapon') === 'weapon' && !/боеприпасы|дальнобойн|двуручн/i.test(a.props || '') && !(a.grip === '2h' && a.versatileDamage);
 
     function canOffhand(ch, a) {
       return isOneHandMelee(a) && (hasFeat(ch, 'dual_wielder') || /л[её]гк/i.test(a.props || ''));
@@ -8051,7 +8060,7 @@
       if (key === 'dex' && !lvl) return profBonusOf(ch.level) * mult;
       return 0;
     }
-    function canSneak(ch, a) { return isRogue(ch) && (a.type || 'weapon') === 'weapon' && /фехтоваль|боеприпас/i.test(a.props || ''); }
+    function canSneak(ch, a) { return isRogue(ch) && (a.type || 'weapon') === 'weapon' && /фехтоваль|боеприпас|дальнобойн/i.test(a.props || ''); }
 
     const rogueAdv = moonAdv;
     moonAdv = (label) => {
@@ -9951,6 +9960,251 @@
       }
       if (next === 2 && ['Магия хронургии', 'Магия гравитургии'].includes(ch.subclass)) ch.classFeatures += `\n\n${DUNAMANCY}`;
     }
+
+    // ============================================================
+    // 34. ОБНОВЛЕНИЕ: окна, предел характеристик, стартовое золото
+    // ============================================================
+    // 5. Клик мимо окна = отмена
+    document.body.insertAdjacentHTML('beforeend', `
+      <div id="leaveModal" class="fixed inset-0 z-[60] hidden bg-black/60 flex items-center justify-center p-3">
+        <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-2xl max-w-sm w-full p-4 space-y-3 text-center text-sm">
+          <h3 class="font-bold">Закрыть без сохранения?</h3>
+          <button id="leaveYes" class="px-4 py-1.5 rounded-lg bg-red-600 text-white font-bold text-xs">Закрыть</button>
+          <button data-close="leaveModal" class="px-4 py-1.5 rounded-lg border border-slate-300 dark:border-obsidian-700 text-xs">Вернуться</button>
+        </div>
+      </div>`);
+    let leaving = null;
+    let downOn = null;
+    document.addEventListener('mousedown', (e) => { downOn = e.target; }, true);
+    document.addEventListener('click', (e) => {
+      const m = e.target;
+      // нажатие и отпускание должны быть на фоне, иначе это выделение текста
+      if (m !== downOn || !/Modal$/.test(m.id || '')) return;
+      if (m.id === 'creatorModal' || m.id === 'levelUpModal') {
+        leaving = m;
+        document.getElementById('leaveModal').classList.remove('hidden');
+      } else m.classList.add('hidden');
+    });
+    document.getElementById('leaveYes').addEventListener('click', () => {
+      document.getElementById('leaveModal').classList.add('hidden');
+      leaving?.classList.add('hidden');
+    });
+
+    // 6. Предел 20 и текущие значения на повышении уровня
+    const baseScore = (ch, k) => {
+      const b = ch.art?.boost?.[k];
+      return b ? b.orig + (ch.abilities[k] - b.set) : ch.abilities[k];
+    };
+    const scoreText = (ch, k, add) => {
+      const v = baseScore(ch, k);
+      return v + add > 20 ? `${AB_NAMES[k]}: ${v} (предел)` : `${AB_NAMES[k]}: ${v} → ${v + add}`;
+    };
+    function renderAsi() {
+      const ch = curChar();
+      const one = document.getElementById('lu_asi1');
+      const two = document.getElementById('lu_asi2');
+      [...one.options].forEach(o => {
+        o.disabled = baseScore(ch, o.value) >= 20;
+        o.textContent = scoreText(ch, o.value, 1);
+      });
+      if (one.selectedOptions[0]?.disabled) one.value = [...one.options].find(o => !o.disabled)?.value || one.value;
+      const first = baseScore(ch, one.value);
+      [...two.options].forEach(o => {
+        const same = o.value === 'none' || o.value === one.value;
+        const v = same ? first : baseScore(ch, o.value);
+        o.disabled = v + (same ? 2 : 1) > 20;
+        o.textContent = o.value === 'none'
+          ? (o.disabled ? 'Ещё +1 той же: выше 20 нельзя' : `Ещё +1 той же (${first} → ${first + 2})`)
+          : scoreText(ch, o.value, same ? 2 : 1);
+      });
+      if (two.selectedOptions[0]?.disabled) two.value = [...two.options].find(o => !o.disabled)?.value || two.value;
+    }
+    document.getElementById('btnLevelUp').addEventListener('click', () => {
+      document.getElementById('lu_asi2').value = 'none';
+      renderAsi();
+    });
+    ['lu_asi1', 'lu_asi2'].forEach(id => document.getElementById(id).addEventListener('change', renderAsi));
+
+    const limitFeatDetails = renderLuFeatDetails;
+    renderLuFeatDetails = function () {
+      limitFeatDetails();
+      const sel = document.getElementById('lu_fo_stat');
+      if (!sel || sel.tagName !== 'SELECT') return;
+      const ch = curChar();
+      [...sel.options].forEach(o => {
+        // «Устойчивый» даёт ещё и спасбросок, поэтому характеристику 20 выбрать можно
+        o.disabled = selectedFeatId !== 'resilient' && baseScore(ch, o.value) >= 20;
+        o.textContent = scoreText(ch, o.value, 1);
+      });
+      if (sel.selectedOptions[0]?.disabled) sel.value = [...sel.options].find(o => !o.disabled)?.value || sel.value;
+    };
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#btnLuConfirm') || document.getElementById('lu_asiSection').classList.contains('hidden')) return;
+      if (document.querySelector('input[name="lu_asiMode"]:checked').value !== 'asi') return;
+      if (!['lu_asi1', 'lu_asi2'].some(id => document.getElementById(id).selectedOptions[0]?.disabled)) return;
+      e.stopImmediatePropagation();
+      showToast('Предел характеристик', 'Нельзя поднять выше 20. Выберите другое или возьмите черту.', 'error');
+    }, true);
+
+    // 8. Со стартовым золотом состав наборов не показывается
+    function syncKitList() {
+      const gold = document.querySelector('input[name="cr_equipMode"]:checked').value === 'gold';
+      const chips = document.getElementById('cr_packBox').nextElementSibling;
+      if (chips?.classList.contains('kit-chips')) chips.classList.toggle('hidden', gold);
+    }
+    document.querySelectorAll('input[name="cr_equipMode"]').forEach(r => r.addEventListener('change', syncKitList));
+    document.getElementById('cr_class').addEventListener('change', syncKitList);
+    document.getElementById('btnOpenCreator').addEventListener('click', syncKitList);
+
+    // ============================================================
+    // 35. ОБНОВЛЕНИЕ: выбор оружия и свойства оружия
+    // ============================================================
+    // Дротик — дальнобойное оружие, хотя боеприпасов у него нет
+    function isRangedWeapon(a) { return /боеприпас|дальнобойн/i.test(a.props || '') || /^дротик/i.test(a.name || ''); }
+    // −5/+10: «Мастер большого оружия» — тяжёлое рукопашное, «Меткий стрелок» — дальнобойное
+    function powerAttack(ch, a) {
+      if ((a.type || 'weapon') !== 'weapon' || a.proficient === false) return false;
+      const ranged = isRangedWeapon(a);
+      return (hasFeat(ch, 'great_weapon_master') && !!ch.toggles?.gwm && !ranged && /тяж[её]л/i.test(a.props || '')) ||
+        (hasFeat(ch, 'sharpshooter') && !!ch.toggles?.sharpshooter && ranged);
+    }
+    // Метать оружие отдельной кнопкой нужно там, где это меняет расчёт
+    function canThrow(ch, a) {
+      return (a.type || 'weapon') === 'weapon' && /метат/i.test(a.props || '') && (isBarb(ch) || isPal(ch) || hasStyle(ch, 'Дуэлянт'));
+    }
+
+    const WEAPON_LIST = [...SIMPLE_WEAPONS, ...MARTIAL_WEAPONS];
+    const WEAPON_PROPS = ['Лёгкое', 'Фехтовальное', 'Тяжёлое', 'Двуручное', 'Универсальное', 'Досягаемость', 'Метательное', 'Боеприпасы', 'Дальнобойное', 'Перезарядка'];
+    const wField = 'w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 px-2 py-1.5';
+    document.body.insertAdjacentHTML('beforeend', `
+      <div id="weaponModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-3">
+        <div class="bg-white dark:bg-obsidian-900 border-2 ui-accent-border rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-4 space-y-3 text-sm">
+          <div class="flex justify-between"><h3 class="font-bold">Добавить в атаки</h3><button data-close="weaponModal">✕</button></div>
+          <select id="wp_kind" class="${wField}"><option value="weapon">Оружие</option><option value="spell">Заклинание</option></select>
+          <div id="wp_weaponBox" class="space-y-2">
+          <select id="wp_pick" class="${wField}"></select>
+          <div id="wp_info" class="text-xs"></div>
+          <div id="wp_custom" class="hidden space-y-2">
+            <input id="wp_name" placeholder="Название" class="${wField}" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="wp_dice" placeholder="Урон, например 1d8" class="${wField}" />
+              <input id="wp_type" placeholder="Вид: рубящий" class="${wField}" />
+              <input id="wp_two" placeholder="В двух руках, напр. 1d10" class="${wField}" />
+              <select id="wp_stat" class="${wField}"><option value="str">Сила</option><option value="dex">Ловкость</option><option value="con">Телосложение</option><option value="int">Интеллект</option><option value="wis">Мудрость</option><option value="cha">Харизма</option></select>
+            </div>
+            <div class="font-bold text-xs">Свойства</div>
+            <div class="flex flex-wrap gap-1.5 text-xs">${WEAPON_PROPS.map(x => `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-obsidian-700"><input type="checkbox" data-wprop="${x}" /> ${x}</label>`).join('')}</div>
+            <input id="wp_range" placeholder="Дистанция, например 20/60" class="${wField}" />
+          </div>
+          </div>
+          <div id="wp_spellBox" class="hidden space-y-2">
+            <select id="wp_spell" class="${wField}"></select>
+            <div id="wp_own" class="space-y-2">
+              <input id="wp_sname" placeholder="Название заклинания" class="${wField}" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="wp_sdmg" placeholder="Урон, например 3d6 огнём" class="${wField}" />
+                <select id="wp_sstat" class="${wField}"><option value="int">Интеллект</option><option value="wis">Мудрость</option><option value="cha">Харизма</option><option value="con">Телосложение</option><option value="str">Сила</option><option value="dex">Ловкость</option></select>
+              </div>
+              <input id="wp_sprops" placeholder="Свойства: дистанция, спасбросок..." class="${wField}" />
+              <div class="text-xs">Своё заклинание не тратит ячейки. Чтобы тратило, впишите его на вкладке «Заклинания» и выберите из списка.</div>
+            </div>
+          </div>
+          <button id="wp_ok" class="w-full py-1.5 rounded-lg ui-accent-btn font-bold text-xs">Добавить</button>
+        </div>
+      </div>`);
+    const wpEl = (id) => document.getElementById(id);
+    function wpRender() {
+      const own = wpEl('wp_pick').value === 'own';
+      wpEl('wp_custom').classList.toggle('hidden', !own);
+      const w = WEAPON_LIST[Number(wpEl('wp_pick').value)];
+      wpEl('wp_info').textContent = own ? '' : `${w.dice}${w.versatileDice ? ' / ' + w.versatileDice : ''} ${w.dmgType}. ${w.props}`;
+    }
+    function openWeaponPicker() {
+      const group = (label, list, from) => `<optgroup label="${label}">${list.map((w, i) => `<option value="${from + i}">${w.name}</option>`).join('')}</optgroup>`;
+      wpEl('wp_pick').innerHTML = '<option value="own">Своё оружие</option>' + group('Простое', SIMPLE_WEAPONS, 0) + group('Воинское', MARTIAL_WEAPONS, SIMPLE_WEAPONS.length);
+      wpEl('wp_pick').value = '0';
+      ['wp_name', 'wp_dice', 'wp_type', 'wp_two', 'wp_range'].forEach(id => wpEl(id).value = '');
+      document.querySelectorAll('[data-wprop]').forEach(x => x.checked = false);
+      wpEl('wp_stat').value = 'str';
+      wpRender();
+      const ch = curChar();
+      wpEl('wp_kind').value = 'weapon';
+      wpEl('wp_spell').innerHTML = '<option value="own">Своё заклинание</option>' + ch.spells.filter(x => x.name)
+        .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
+        .map(x => `<option value="${x.id}">${escapeHtml(x.name)} (${Number(x.level) ? x.level + ' круг' : 'заговор'})</option>`).join('');
+      ['wp_sname', 'wp_sdmg', 'wp_sprops'].forEach(id => wpEl(id).value = '');
+      wpEl('wp_sstat').value = magicStats(ch).key;
+      wpKind();
+      wpEl('weaponModal').classList.remove('hidden');
+    }
+    wpEl('wp_pick').addEventListener('change', wpRender);
+    function wpKind() {
+      const spell = wpEl('wp_kind').value === 'spell';
+      wpEl('wp_weaponBox').classList.toggle('hidden', spell);
+      wpEl('wp_spellBox').classList.toggle('hidden', !spell);
+      wpEl('wp_own').classList.toggle('hidden', wpEl('wp_spell').value !== 'own');
+    }
+    ['wp_kind', 'wp_spell'].forEach(id => wpEl(id).addEventListener('change', wpKind));
+    function addSpellRow() {
+      const ch = curChar();
+      const id = wpEl('wp_spell').value;
+      const base = { id: uid(), type: 'spell', hitBonus: 0, bonus: '+0', versatileDamage: '', grip: '1h', notes: '', expanded: false };
+      if (id === 'own') {
+        const name = wpEl('wp_sname').value.trim();
+        if (!name) return showToast('Своё заклинание', 'Впишите название.', 'error');
+        ch.attacks.push({ ...base, name, stat: wpEl('wp_sstat').value, damage: wpEl('wp_sdmg').value.trim(), props: wpEl('wp_sprops').value.trim() });
+      } else {
+        ch.attacks.push({ ...base, name: ch.spells.find(x => x.id === id).name, stat: 'manual', damage: '', props: '', spellId: id });
+      }
+      wpEl('weaponModal').classList.add('hidden');
+      saveState(); renderAll();
+    }
+    // Строка заклинания из списка: те же кнопки, что и на вкладке «Заклинания»
+    function linkedSpellRow(ch, a) {
+      const sp = ch.spells.find(x => x.id === a.spellId);
+      const del = `<button data-atk-del="${a.id}" title="Удалить" class="px-1.5 py-1 rounded-lg hover:bg-red-500/20 text-red-500 text-xs">✕</button>`;
+      const row = 'rounded-xl border border-slate-200 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2 flex flex-wrap items-center gap-2 text-xs';
+      if (!sp) return `<div class="${row}"><span class="flex-1">${escapeHtml(a.name)}: заклинания больше нет в списке.</span>${del}</div>`;
+      const info = [Number(sp.level) ? `${sp.level} круг` : 'заговор', sp.formula, sp.range].filter(Boolean).join(' · ');
+      return `<div class="${row}">
+        <div class="flex-1 min-w-[140px]"><div class="font-semibold">✦ ${escapeHtml(sp.name || 'Без названия')}</div><div class="text-slate-500 dark:text-slate-400">${escapeHtml(info)}</div></div>
+        <button type="button" data-sp-hit="${sp.id}" class="px-2.5 py-1 rounded-lg ui-accent-soft border font-semibold">🎲 Попадание ${fmtMod(magicStats(ch).atk)}</button>
+        <button type="button" data-sp-cast="${sp.id}" class="px-2.5 py-1 rounded-lg ui-accent-btn font-bold">Урон / сотворить</button>
+        <button type="button" data-sp-crit="${sp.id}" title="Критический урон" class="px-2 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 font-bold">x2</button>
+        ${del}
+      </div>`;
+    }
+    document.getElementById('attacksContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sp-hit], [data-sp-cast], [data-sp-crit]');
+      if (!btn) return;
+      const ch = curChar();
+      const { spHit, spCast, spCrit } = btn.dataset;
+      const sp = ch.spells.find(x => x.id === (spHit || spCast || spCrit));
+      if (!sp) return;
+      if (!spHit) return openCast(sp, !!spCrit);
+      const hasRays = (parseInt(sp.rays, 10) || 1) > 1 || (parseInt(sp.raysUp, 10) || 0) > 0;
+      if (Number(sp.level) && hasRays) return openCast(sp, false, true);
+      rollAttack(ch, sp, Number(sp.level) || 0);
+    });
+
+    wpEl('wp_ok').addEventListener('click', () => {
+      if (wpEl('wp_kind').value === 'spell') return addSpellRow();
+      let w = WEAPON_LIST[Number(wpEl('wp_pick').value)];
+      if (wpEl('wp_pick').value === 'own') {
+        const val = (id) => wpEl(id).value.trim();
+        if (!val('wp_name') || !val('wp_dice')) return showToast('Своё оружие', 'Заполните название и урон.', 'error');
+        const range = val('wp_range');
+        const props = [...document.querySelectorAll('[data-wprop]:checked')].map(x => x.dataset.wprop);
+        const withRange = props.map(x => range && ['Метательное', 'Боеприпасы', 'Дальнобойное'].includes(x) ? `${x} (${range})` : x);
+        w = { name: val('wp_name'), dice: val('wp_dice'), dmgType: val('wp_type'), versatileDice: val('wp_two'), stat: val('wp_stat'), props: withRange.join(', ') };
+      }
+      const dmg = (d) => d ? `${d} ${w.dmgType}`.trim() : '';
+      curChar().attacks.push({ id: uid(), name: w.name, type: 'weapon', stat: w.stat, hitBonus: 0, bonus: '+0', damage: dmg(w.dice), versatileDamage: dmg(w.versatileDice), grip: '1h',
+        props: w.name === 'Дротик' ? `Дальнобойное, ${w.props}` : w.props, notes: '', expanded: false });
+      wpEl('weaponModal').classList.add('hidden');
+      saveState(); renderAll();
+    });
 
     renderAll();
   </script>
