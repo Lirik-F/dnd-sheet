@@ -2593,7 +2593,7 @@
     function rollDie(sides) { return Math.floor(Math.random() * sides) + 1; }
 
     function rollD20Check(label, mod, modeOverride = null) {
-      const mode = originMode(label, bardMode(label, barbMode(label, modeOverride || rollMode)));
+      const mode = exhaustionMode(label, originMode(label, bardMode(label, barbMode(label, modeOverride || rollMode))));
       const r1 = rollDie(20);
       let r2 = null, chosen = r1;
       if (mode !== 'normal') {
@@ -2805,7 +2805,7 @@
       setVal('f_hitDiceTotal', ch.hitDiceTotal);
 
       const percLvl = ch.skillProf?.perception || 0;
-      const ppVal = 10 + modOf(ch.abilities.wis) + pb * percLvl + (ch.passivePerceptionBonus || 0) + (percLvl ? 0 : jack(ch));
+      const ppVal = 10 + modOf(ch.abilities.wis) + pb * percLvl + (ch.passivePerceptionBonus || 0) + (percLvl ? 0 : jack(ch)) - (exLevel(ch) ? 5 : 0);
       document.getElementById('passivePerceptionDisplay').textContent = ppVal;
 
       const textMap = {
@@ -3542,7 +3542,7 @@
 
     document.getElementById('btnRollDeathSave').addEventListener('click', () => {
       const ch = curChar();
-      const roll = rollDie(20);
+      const roll = exLevel(ch) >= 3 ? Math.min(rollDie(20), rollDie(20)) : rollDie(20);
       if (roll === 20) {
         ch.deathSuccess = 0; ch.deathFail = 0;
         if ((ch.hpCurrent || 0) === 0) {
@@ -4785,89 +4785,7 @@
         } else if (asiMode === 'custom') {
           ch.classFeatures += `\n\n=== Черта (пользовательская) ===\n• Взята своя черта.`;
         } else if (asiMode === 'feat') {
-          const f = FEATS_DATA.find(x => x.id === selectedFeatId);
-          if (!Array.isArray(ch.feats)) ch.feats = [];
-          ch.feats.push(f.id);
-
-          let extraNote = '';
-          const foStat = document.getElementById('lu_fo_stat')?.value;
-          if (foStat) {
-            ch.abilities[foStat] = Math.max(ch.abilities[foStat] || 10, Math.min(20, (ch.abilities[foStat] || 10) + 1));
-            extraNote += ` [+1 ${AB_NAMES[foStat]}]`;
-          }
-
-          if (f.id === 'alert') ch.initiativeBonus = (ch.initiativeBonus || 0) + 5;
-          if (f.id === 'observant') ch.passivePerceptionBonus = (ch.passivePerceptionBonus || 0) + 5;
-          if (f.id === 'tough') { ch.hpMax += nextLvl * 2; ch.hpCurrent += nextLvl * 2; }
-          if (f.id === 'mobile') {
-            ch.speed = String(ch.speed || '30 фт.').replace(/(\d+)/, (m) => parseInt(m, 10) + 10);
-          }
-          if (f.id === 'resilient' && foStat) ch.saveProf[foStat] = true;
-          if (f.id === 'lucky') addOrUpdateCounter(ch, 'Очки удачи (Везунчик)', 3, 'long');
-          if (f.id === 'martial_adept') {
-            addOrUpdateCounter(ch, 'Кость превосходства (к6)', 1, 'short');
-            const m1 = document.getElementById('lu_fo_man1')?.value;
-            const m2 = document.getElementById('lu_fo_man2')?.value;
-            extraNote += `\nВыбранные приёмы: ${m1}, ${m2}.`;
-          }
-          if (f.id === 'metamagic_adept') {
-            addOrUpdateCounter(ch, 'Единицы чародейства (Метамагия)', 2, 'long');
-            const mm1 = document.getElementById('lu_fo_mm1')?.value;
-            const mm2 = document.getElementById('lu_fo_mm2')?.value;
-            extraNote += `\nМетамагия: ${mm1}, ${mm2}.`;
-          }
-          if (f.id === 'fighting_initiate') {
-            const st = document.getElementById('lu_fo_style')?.value;
-            extraNote += `\nБоевой стиль: ${st}.`;
-            if (st === 'Оборона') {
-              if (!Array.isArray(ch.armor.extraSources)) ch.armor.extraSources = [];
-              ch.armor.extraSources.push({ id: uid(), name: 'Боевой стиль «Оборона» (только в доспехе)', mod: 1, enabled: true });
-            }
-          }
-          if (f.id === 'eldritch_adept') extraNote += `\nВоззвание: ${document.getElementById('lu_fo_inv')?.value}.`;
-          if (f.id === 'elemental_adept') extraNote += `\nСтихия: ${document.getElementById('lu_fo_elem')?.value}.`;
-          if (f.id === 'dual_wielder') {
-            if (!Array.isArray(ch.armor.extraSources)) ch.armor.extraSources = [];
-            ch.armor.extraSources.push({ id: uid(), name: 'Использование двух оружий', mod: 1, enabled: true });
-          }
-          if (f.id === 'tavern_brawler') {
-            ch.attacks.push({ id: uid(), name: 'Безоружный удар (Драчун)', type: 'weapon', stat: 'str', bonus: fmtMod(modOf(ch.abilities.str) + profBonusOf(nextLvl)), damage: '1d4 дробящий', versatileDamage: '', grip: '1h', props: 'Захват бонусным действием', notes: '', expanded: false });
-          }
-          if (f.id === 'lightly_armored') appendProfLine(ch, 'Броня (черта): лёгкие доспехи.');
-          if (f.id === 'moderately_armored') appendProfLine(ch, 'Броня (черта): средние доспехи и щиты.');
-          if (f.id === 'heavily_armored') appendProfLine(ch, 'Броня (черта): тяжёлые доспехи.');
-          if (f.id === 'gunner') appendProfLine(ch, 'Оружие (черта): огнестрельное оружие.');
-          if (f.id === 'poisoner') appendProfLine(ch, 'Инструменты (черта): набор отравителя.');
-          if (f.id === 'chef') appendProfLine(ch, 'Инструменты (черта): кухонная утварь.');
-          if (f.id === 'artificer_initiate') appendProfLine(ch, `Инструменты (черта): ${document.getElementById('lu_fo_tool')?.value}.`);
-          if (f.id === 'linguist') {
-            const l1 = document.getElementById('lu_fo_lang1')?.value;
-            const l2 = document.getElementById('lu_fo_lang2')?.value;
-            const l3 = document.getElementById('lu_fo_lang3')?.value;
-            appendProfLine(ch, `Языки (Языковед): ${l1}, ${l2}, ${l3}.`);
-          }
-          if (f.id === 'weapon_master') {
-            const w = [1,2,3,4].map(i => document.getElementById(`lu_fo_wp${i}`)?.value).join(', ');
-            appendProfLine(ch, `Оружие (Мастер оружия): ${w}.`);
-          }
-          if (f.id === 'skilled') {
-            const picks = [1,2,3].map(i => document.getElementById(`lu_fo_sk${i}`)?.value || '');
-            const tools = [];
-            picks.forEach(p => {
-              if (p.startsWith('skill:')) ch.skillProf[p.slice(6)] = Math.max(1, ch.skillProf[p.slice(6)] || 0);
-              else if (p.startsWith('tool:')) tools.push(p.slice(5));
-            });
-            if (tools.length) appendProfLine(ch, `Инструменты (Одарённый): ${tools.join(', ')}.`);
-          }
-          if (f.id === 'skill_expert') {
-            const pKey = document.getElementById('lu_fo_se_prof')?.value;
-            const eKey = document.getElementById('lu_fo_se_exp')?.value;
-            if (pKey) ch.skillProf[pKey] = Math.max(1, ch.skillProf[pKey] || 0);
-            if (eKey) ch.skillProf[eKey] = 2;
-          }
-
-          ch.classFeatures += `\n\n• Черта (${f.src}): ${f.name}${extraNote}\n${f.desc}`;
-          if (f.reminder) ch.classFeatures += `\n[Напоминание: ${f.reminder}]`;
+          applyFeat(ch, nextLvl);
         }
       }
 
@@ -5393,7 +5311,7 @@
       const st = ch.barb;
       if (!st || st.rage || !(st.rageTemp || st.frenzy)) return;
       if (st.rageTemp) ch.hpTemp = 0;
-      if (st.frenzy) st.exhaustion = Math.min(6, (st.exhaustion || 0) + 1);
+      if (st.frenzy) addExhaustion(ch);
       st.rageTemp = st.frenzy = false;
       saveState();
     }
@@ -5410,10 +5328,6 @@
       if (onPath(ch, 'Путь берсерка', 10)) html += btn('fear', 'Пугающее присутствие');
       if (totem(ch, 14) === 'Лось' && raging(ch)) html += btn('elk', 'Натиск лося');
       if (onPath(ch, 'Путь бушующего в бою', 3)) html += btn('spikes', 'Надеть шипованный доспех');
-      const ex = ch.barb?.exhaustion || 0;
-      if (onPath(ch, 'Путь берсерка', 3) || ex) {
-        html += `<span class="inline-flex items-center gap-1.5" title="Эффекты степеней складываются">Истощение: ${btn('exDown', '−')}<b>${ex}</b>${btn('exUp', '+')}<span class="opacity-70">${EXHAUSTION[ex]}</span></span>`;
-      }
       bar.insertAdjacentHTML('beforeend', html);
       const speed = (parseInt(ch.speed, 10) || 0) + (ch.level >= 5 && noHeavy(ch) ? 10 : 0);
       if (totem(ch, 3) === 'Лось' && raging(ch)) document.getElementById('barbSpeed').textContent = `с бонусом: ${speed + 15} фт.`;
@@ -9810,7 +9724,7 @@
         bar += b('shift', 'Хроно-сдвиг');
         if (ch.level >= 6) bar += b('stasis', 'Кратковременный стазис');
         if (ch.level >= 10) bar += b('abey', 'Сжатие магии');
-        if (ch.level >= 14) bar += b('future', 'Вероятное будущее') + `<span class="w-full">Истощение от него: ${w.exh || 0} ${b('rest1', '−1 после длинного отдыха')}</span>`;
+        if (ch.level >= 14) bar += b('future', 'Вероятное будущее');
       }
       if (inSchool(ch, 'Магия гравитургии')) {
         bar += b('weight', 'Управление тяжестью');
@@ -9855,7 +9769,7 @@
       }
       if (k === 'stasis') use('Кратковременный стазис', `Спасбросок Телосложения, Сл ${dc}.`);
       if (k === 'abey') use('Сжатие магии', 'Заклинание до 4 круга заключено в бусину на 1 час.');
-      if (k === 'future') { w.exh = (w.exh || 0) + 1; showToast('Вероятное будущее', `Бросок решён вами. Истощение: ${w.exh}.`); }
+      if (k === 'future') { addExhaustion(ch); showToast('Вероятное будущее', 'Бросок решён вами. Получена степень истощения.'); }
       if (k === 'rest1') w.exh = Math.max(0, (w.exh || 0) - 1);
       if (k === 'weight') showToast('Управление тяжестью', `Вес вдвое больше или меньше, 1 минута. Несогласный: спасбросок Телосложения, Сл ${dc}.`);
       if (k === 'attract') {
@@ -10205,6 +10119,354 @@
       wpEl('weaponModal').classList.add('hidden');
       saveState(); renderAll();
     });
+
+    // ============================================================
+    // 36. ОБНОВЛЕНИЕ: истощение и скорости
+    // ============================================================
+    function exLevel(ch) { return ch.exhaustion?.on ? ch.exhaustion.level || 0 : 0; }
+    function addExhaustion(ch) {
+      ch.exhaustion = { on: true, level: Math.min(6, (ch.exhaustion?.level || 0) + 1) };
+    }
+    function exhaustionMode(label, mode) {
+      const lvl = exLevel(curChar());
+      // спутники (гончая, гомункул и т. п.) не устают вместе с персонажем
+      if (!lvl || /гонче|гомункул|защитник|баллиста|танцующ/i.test(label)) return mode;
+      if (/^(Атака|Спасбросок|Бросок:)/.test(label) && lvl < 3) return mode;
+      return mode === 'adv' ? 'normal' : 'dis';
+    }
+    const EX_TEXT = ['нет', 'помеха на проверки характеристик', 'скорость вдвое меньше', 'помеха на атаки и спасброски', 'максимум хитов вдвое меньше', 'скорость 0', 'смерть'];
+    const exSpeed = (ch, v) => exLevel(ch) >= 5 ? 0 : exLevel(ch) >= 2 ? Math.floor(v / 2) : v;
+
+    document.getElementById('f_inspiration').closest('label').insertAdjacentHTML('afterend',
+      '<label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1 rounded-xl border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850"><input id="f_exOn" type="checkbox" class="w-4 h-4 rounded" /><span class="text-xs font-semibold">Истощение</span></label><span id="exBar" class="inline-flex items-center gap-1.5 text-xs"></span>');
+    document.getElementById('f_hpMax').parentElement.insertAdjacentHTML('beforeend', '<span id="exHp" class="text-red-500 font-semibold"></span>');
+
+    const SPEEDS = { swim: 'Плавание', climb: 'Лазание', fly: 'Полёт' };
+    document.getElementById('barbSpeed').insertAdjacentHTML('afterend', '<button type="button" id="btnSpeeds" class="text-[10px] text-amber-600 dark:text-gold-400 hover:underline">Другие ▾</button>');
+    document.getElementById('f_speed').closest('.grid.md\\:grid-cols-12').insertAdjacentHTML('afterend', `
+      <div id="speedPanel" class="hidden fantasy-border rounded-2xl border border-slate-200 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-3 space-y-2">
+        <div class="grid grid-cols-3 gap-2">${Object.entries(SPEEDS).map(([k, n]) => `<label class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">${n}<input id="sp_${k}" type="text" placeholder="—" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 px-2 py-1 text-sm font-bold text-center" /></label>`).join('')}</div>
+        <div id="speedNote" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
+      </div>`);
+
+    // Скорости, которые дают умения: [значение, источник]
+    function autoSpeeds(ch, walk) {
+      const out = { swim: [], climb: [], fly: [] };
+      const add = (k, v, why) => out[k].push([v, why]);
+      const b = ch.barb || {}, so = ch.sorc || {};
+      if (isBarb(ch)) {
+        if (ch.subclass === 'Путь буревестника' && ch.level >= 6 && stormEnv(ch) === 'Море') add('swim', 30, 'Душа бури');
+        if (beastOn(ch) && ch.level >= 6 && b.adapt === ADAPT[0]) add('swim', walk, 'Душа зверя');
+        if (beastOn(ch) && ch.level >= 6 && b.adapt === ADAPT[1]) add('climb', walk, 'Душа зверя');
+        if (totem(ch, 14) === 'Орёл' && raging(ch)) add('fly', walk, 'Тотем орла');
+      }
+      if (isSorc(ch)) {
+        if (so.wings && ch.level >= 14 && ch.subclass === 'Наследие драконьей крови') add('fly', walk, 'Крылья дракона');
+        if (so.wings && ch.level >= 14 && ch.subclass === 'Божественная душа') add('fly', 30, 'Неземные крылья');
+        if (ch.subclass === 'Штормовое колдовство' && ch.level >= 18) add('fly', 60, 'Душа ветра');
+        if (so.reveal?.swim) add('swim', 2 * walk, 'Откровение во плоти');
+        if (so.reveal?.fly) add('fly', walk, 'Откровение во плоти');
+      }
+      if (oath(ch, 'Клятва Мести', 20) && ch.pal?.angel) add('fly', 60, 'Мстящий ангел');
+      return out;
+    }
+    function renderSpeeds() {
+      const ch = curChar();
+      const bonus = document.getElementById('barbSpeed').textContent.match(/\d+/);
+      const walk = bonus ? Number(bonus[0]) : parseInt(ch.speed, 10) || 0;
+      const auto = autoSpeeds(ch, walk);
+      const notes = [];
+      const lvl = exLevel(ch);
+      if (lvl >= 2) notes.push(`Ходьба с истощением: ${exSpeed(ch, walk)} фт.`);
+      Object.entries(SPEEDS).forEach(([k, name]) => {
+        const best = Math.max(0, ...auto[k].map(x => x[0]));
+        const own = ch.speeds?.[k];
+        setVal('sp_' + k, own ?? (best ? `${best} фт.` : ''));
+        if (auto[k].length) notes.push(`${name}: ${auto[k].map(([v, why]) => `${why} ${v} фт.`).join(', ')}`);
+        const cur = parseInt(own ?? best, 10) || 0;
+        if (lvl >= 2 && cur) notes.push(`${name} с истощением: ${exSpeed(ch, cur)} фт.`);
+      });
+      document.getElementById('speedNote').textContent = notes.join(' · ') || 'Впишите значение, если оно есть. Умения заполняют поля сами.';
+    }
+    Object.keys(SPEEDS).forEach(k => document.getElementById('sp_' + k).addEventListener('input', (e) => {
+      const ch = curChar();
+      ch.speeds = { ...ch.speeds, [k]: e.target.value };
+      // пустое поле возвращает автоматическое значение
+      if (!e.target.value.trim()) delete ch.speeds[k];
+      saveState();
+    }));
+    Object.keys(SPEEDS).forEach(k => document.getElementById('sp_' + k).addEventListener('change', () => renderAll()));
+    document.getElementById('btnSpeeds').addEventListener('click', () => document.getElementById('speedPanel').classList.toggle('hidden'));
+    document.getElementById('f_speed').addEventListener('input', renderSpeeds);
+
+    const exRender = renderAll;
+    renderAll = function () {
+      const ch = curChar();
+      // перенос старых счётчиков в общий
+      const old = (ch.barb?.exhaustion || 0) + (ch.wiz?.exh || 0);
+      if (old) {
+        ch.exhaustion = { on: true, level: Math.min(6, (ch.exhaustion?.level || 0) + old) };
+        if (ch.barb) ch.barb.exhaustion = 0;
+        if (ch.wiz) ch.wiz.exh = 0;
+        saveState();
+      }
+      const lvl = exLevel(ch);
+      const half = Math.floor(ch.hpMax / 2);
+      if (lvl >= 4 && ch.hpCurrent > half) { ch.hpCurrent = half; saveState(); }
+      exRender();
+      document.getElementById('f_exOn').checked = !!ch.exhaustion?.on;
+      document.getElementById('exHp').textContent = lvl >= 4 ? `→ ${half}` : '';
+      const step = (d, t) => `<button type="button" data-ex="${d}" class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-obsidian-800 font-bold">${t}</button>`;
+      document.getElementById('exBar').innerHTML = ch.exhaustion?.on
+        ? `${step(-1, '−')}<b class="${lvl >= 6 ? 'text-red-500' : ''}">${lvl}</b>${step(1, '+')}<span class="${lvl ? 'text-red-500' : 'opacity-70'}">${EX_TEXT[lvl]}${lvl > 1 ? ' (и всё, что выше по списку)' : ''}</span>` : '';
+      renderSpeeds();
+    };
+    document.getElementById('f_exOn').addEventListener('change', (e) => {
+      const ch = curChar();
+      ch.exhaustion = { level: ch.exhaustion?.level || 0, on: e.target.checked };
+      saveState(); renderAll();
+    });
+    document.getElementById('exBar').addEventListener('click', (e) => {
+      const d = e.target.closest('[data-ex]')?.dataset.ex;
+      if (!d) return;
+      const ch = curChar();
+      ch.exhaustion.level = Math.max(0, Math.min(6, exLevel(ch) + Number(d)));
+      if (ch.exhaustion.level === 6) showToast('Истощение', 'Шестая степень: персонаж умирает.', 'fail');
+      saveState(); renderAll();
+    });
+    // Длинный отдых снимает одну степень (до восстановления хитов)
+    document.getElementById('btnLongRest').parentElement.addEventListener('click', (e) => {
+      const ch = curChar();
+      if (!e.target.closest('#btnLongRest') || !exLevel(ch)) return;
+      ch.exhaustion.level--;
+      saveState();
+    }, true);
+
+    // ============================================================
+    // 37. ОБНОВЛЕНИЕ: описания наборов
+    // ============================================================
+    const SET_INFO = {
+      'Игральные кости': 'Набор костей для азартных игр. 1 см.',
+      'Игральные карты': 'Колода карт для игр и фокусов. 5 см.',
+      'Драконьи шахматы': 'Доска и фигуры стратегической игры. 1 зм, ½ фнт.',
+      'Трехдраконовая ставка': 'Карты и жетоны для игры на ставки с драконами. 1 зм.',
+      'Барабан': 'Ударный инструмент: ритм и сигналы. 6 зм, 3 фнт.',
+      'Виола': 'Струнный смычковый инструмент. 30 зм, 1 фнт.',
+      'Волынка': 'Духовой инструмент с мехом, звучит громко и протяжно. 30 зм, 6 фнт.',
+      'Лютня': 'Струнный щипковый инструмент, частый спутник бардов. 35 зм, 2 фнт.',
+      'Лира': 'Небольшой щипковый инструмент в форме рамы. 30 зм, 2 фнт.',
+      'Рожок': 'Духовой инструмент для сигналов и мелодий. 3 зм, 2 фнт.',
+      'Свирель': 'Несколько трубок разной длины, соединённых в ряд. 12 зм, 2 фнт.',
+      'Флейта': 'Лёгкий духовой инструмент. 2 зм, 1 фнт.',
+      'Цимбалы': 'Струны на деревянном корпусе, по ним бьют молоточками. 25 зм, 10 фнт.',
+      'Шарманка': 'Инструмент, на котором играют, вращая ручку. 2 зм, 1 фнт.'
+    };
+    const kitByName = (name) => KITS.find(k => k[1].test(name));
+
+    // 2. Описание под выбором инструмента в предыстории
+    function describeChoices() {
+      document.querySelectorAll('#cr_bgOptions select').forEach(sel => {
+        const kit = kitByName(sel.value);
+        const text = kit ? `В наборе: ${kit[2]}.` : SET_INFO[sel.value] || '';
+        let el = sel.parentElement.querySelector('.set-info');
+        if (!el) sel.parentElement.insertAdjacentHTML('beforeend', '<div class="set-info mt-0.5 text-[10px] text-slate-500 dark:text-slate-400"></div>');
+        sel.parentElement.querySelector('.set-info').textContent = text;
+      });
+    }
+    ['cr_bg', 'cr_bgOptions'].forEach(id => document.getElementById(id).addEventListener('change', describeChoices));
+    document.getElementById('btnOpenCreator').addEventListener('click', describeChoices);
+
+    // 3. Свои описания наборов (для каждого персонажа)
+    const kitLines = (ch, kit) => ch.kits?.[kit[0]] || kit[2].split(', ');
+    document.body.insertAdjacentHTML('beforeend', `
+      <div id="kitModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-3">
+        <div class="bg-white dark:bg-obsidian-900 border-2 ui-accent-border rounded-2xl max-w-md w-full p-4 space-y-3 text-sm">
+          <div class="flex justify-between"><h3 id="kitTitle" class="font-bold"></h3><button data-close="kitModal">✕</button></div>
+          <div class="text-xs">Каждый предмет с новой строки.</div>
+          <textarea id="kitText" rows="10" class="w-full rounded-lg border border-slate-300 dark:border-obsidian-700 bg-slate-50 dark:bg-obsidian-850 p-2"></textarea>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button id="kitReset" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-obsidian-700 text-xs">Вернуть стандарт</button>
+            <button id="kitSave" class="px-4 py-1.5 rounded-lg ui-accent-btn font-bold text-xs">Сохранить</button>
+          </div>
+        </div>
+      </div>`);
+    let editKit = null;
+    // срабатывает после вашего обработчика, который уже открыл подсказку
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-kit]');
+      const tip = document.getElementById('kitTip');
+      if (!btn || !tip || btn.closest('#creatorModal')) return;
+      const kit = KITS[btn.dataset.kit];
+      tip.querySelector('ul').innerHTML = kitLines(curChar(), kit).map(x => `<li>${escapeHtml(x)}</li>`).join('');
+      tip.insertAdjacentHTML('beforeend', '<button type="button" class="mt-2 ui-accent-soft border rounded-lg px-2 py-0.5 text-[11px] font-semibold">✎ Изменить</button>');
+      tip.lastElementChild.addEventListener('click', () => {
+        editKit = kit;
+        document.getElementById('kitTitle').textContent = kit[0];
+        document.getElementById('kitText').value = kitLines(curChar(), kit).join('\n');
+        hideKitTip();
+        document.getElementById('kitModal').classList.remove('hidden');
+      });
+    });
+    document.getElementById('kitSave').addEventListener('click', () => {
+      const ch = curChar();
+      ch.kits = { ...ch.kits, [editKit[0]]: document.getElementById('kitText').value.split('\n').map(x => x.trim()).filter(Boolean) };
+      document.getElementById('kitModal').classList.add('hidden');
+      saveState();
+    });
+    document.getElementById('kitReset').addEventListener('click', () => {
+      document.getElementById('kitText').value = editKit[2].split(', ').join('\n');
+      const ch = curChar();
+      if (ch.kits) delete ch.kits[editKit[0]];
+      saveState();
+    });
+
+    // ============================================================
+    // 38. ЧЕРТА НА 1 УРОВНЕ
+    // ============================================================
+    function applyFeat(ch, nextLvl) {
+          const f = FEATS_DATA.find(x => x.id === selectedFeatId);
+          if (!Array.isArray(ch.feats)) ch.feats = [];
+          ch.feats.push(f.id);
+
+          let extraNote = '';
+          const foStat = document.getElementById('lu_fo_stat')?.value;
+          if (foStat) {
+            ch.abilities[foStat] = Math.max(ch.abilities[foStat] || 10, Math.min(20, (ch.abilities[foStat] || 10) + 1));
+            extraNote += ` [+1 ${AB_NAMES[foStat]}]`;
+          }
+
+          if (f.id === 'alert') ch.initiativeBonus = (ch.initiativeBonus || 0) + 5;
+          if (f.id === 'observant') ch.passivePerceptionBonus = (ch.passivePerceptionBonus || 0) + 5;
+          if (f.id === 'tough') { ch.hpMax += nextLvl * 2; ch.hpCurrent += nextLvl * 2; }
+          if (f.id === 'mobile') {
+            ch.speed = String(ch.speed || '30 фт.').replace(/(\d+)/, (m) => parseInt(m, 10) + 10);
+          }
+          if (f.id === 'resilient' && foStat) ch.saveProf[foStat] = true;
+          if (f.id === 'lucky') addOrUpdateCounter(ch, 'Очки удачи (Везунчик)', 3, 'long');
+          if (f.id === 'martial_adept') {
+            addOrUpdateCounter(ch, 'Кость превосходства (к6)', 1, 'short');
+            const m1 = document.getElementById('lu_fo_man1')?.value;
+            const m2 = document.getElementById('lu_fo_man2')?.value;
+            extraNote += `\nВыбранные приёмы: ${m1}, ${m2}.`;
+          }
+          if (f.id === 'metamagic_adept') {
+            addOrUpdateCounter(ch, 'Единицы чародейства (Метамагия)', 2, 'long');
+            const mm1 = document.getElementById('lu_fo_mm1')?.value;
+            const mm2 = document.getElementById('lu_fo_mm2')?.value;
+            extraNote += `\nМетамагия: ${mm1}, ${mm2}.`;
+          }
+          if (f.id === 'fighting_initiate') {
+            const st = document.getElementById('lu_fo_style')?.value;
+            extraNote += `\nБоевой стиль: ${st}.`;
+            if (st === 'Оборона') {
+              if (!Array.isArray(ch.armor.extraSources)) ch.armor.extraSources = [];
+              ch.armor.extraSources.push({ id: uid(), name: 'Боевой стиль «Оборона» (только в доспехе)', mod: 1, enabled: true });
+            }
+          }
+          if (f.id === 'eldritch_adept') extraNote += `\nВоззвание: ${document.getElementById('lu_fo_inv')?.value}.`;
+          if (f.id === 'elemental_adept') extraNote += `\nСтихия: ${document.getElementById('lu_fo_elem')?.value}.`;
+          if (f.id === 'dual_wielder') {
+            if (!Array.isArray(ch.armor.extraSources)) ch.armor.extraSources = [];
+            ch.armor.extraSources.push({ id: uid(), name: 'Использование двух оружий', mod: 1, enabled: true });
+          }
+          if (f.id === 'tavern_brawler') {
+            ch.attacks.push({ id: uid(), name: 'Безоружный удар (Драчун)', type: 'weapon', stat: 'str', bonus: fmtMod(modOf(ch.abilities.str) + profBonusOf(nextLvl)), damage: '1d4 дробящий', versatileDamage: '', grip: '1h', props: 'Захват бонусным действием', notes: '', expanded: false });
+          }
+          if (f.id === 'lightly_armored') appendProfLine(ch, 'Броня (черта): лёгкие доспехи.');
+          if (f.id === 'moderately_armored') appendProfLine(ch, 'Броня (черта): средние доспехи и щиты.');
+          if (f.id === 'heavily_armored') appendProfLine(ch, 'Броня (черта): тяжёлые доспехи.');
+          if (f.id === 'gunner') appendProfLine(ch, 'Оружие (черта): огнестрельное оружие.');
+          if (f.id === 'poisoner') appendProfLine(ch, 'Инструменты (черта): набор отравителя.');
+          if (f.id === 'chef') appendProfLine(ch, 'Инструменты (черта): кухонная утварь.');
+          if (f.id === 'artificer_initiate') appendProfLine(ch, `Инструменты (черта): ${document.getElementById('lu_fo_tool')?.value}.`);
+          if (f.id === 'linguist') {
+            const l1 = document.getElementById('lu_fo_lang1')?.value;
+            const l2 = document.getElementById('lu_fo_lang2')?.value;
+            const l3 = document.getElementById('lu_fo_lang3')?.value;
+            appendProfLine(ch, `Языки (Языковед): ${l1}, ${l2}, ${l3}.`);
+          }
+          if (f.id === 'weapon_master') {
+            const w = [1,2,3,4].map(i => document.getElementById(`lu_fo_wp${i}`)?.value).join(', ');
+            appendProfLine(ch, `Оружие (Мастер оружия): ${w}.`);
+          }
+          if (f.id === 'skilled') {
+            const picks = [1,2,3].map(i => document.getElementById(`lu_fo_sk${i}`)?.value || '');
+            const tools = [];
+            picks.forEach(p => {
+              if (p.startsWith('skill:')) ch.skillProf[p.slice(6)] = Math.max(1, ch.skillProf[p.slice(6)] || 0);
+              else if (p.startsWith('tool:')) tools.push(p.slice(5));
+            });
+            if (tools.length) appendProfLine(ch, `Инструменты (Одарённый): ${tools.join(', ')}.`);
+          }
+          if (f.id === 'skill_expert') {
+            const pKey = document.getElementById('lu_fo_se_prof')?.value;
+            const eKey = document.getElementById('lu_fo_se_exp')?.value;
+            if (pKey) ch.skillProf[pKey] = Math.max(1, ch.skillProf[pKey] || 0);
+            if (eKey) ch.skillProf[eKey] = 2;
+          }
+
+          ch.classFeatures += `\n\n• Черта (${f.src}): ${f.name}${extraNote}\n${f.desc}`;
+          if (f.reminder) ch.classFeatures += `\n[Напоминание: ${f.reminder}]`;
+    }
+
+    document.getElementById('f_xp').parentElement.insertAdjacentHTML('afterend',
+      '<button type="button" id="btnFirstFeat" class="hidden rounded-xl ui-accent-soft border px-3 py-1 text-xs font-semibold">+ Черта на 1 уровне</button>');
+    document.getElementById('btnLuConfirm').insertAdjacentHTML('afterend',
+      '<button type="button" id="btnFeatConfirm" class="hidden px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow">Взять черту</button>');
+
+    // Окно повышения уровня показывает только выбор черты
+    function setFeatMode(on) {
+      const asi = document.getElementById('lu_asiSection');
+      [...document.getElementById('lu_body').children].forEach(el => { if (el !== asi) el.style.display = on ? 'none' : ''; });
+      [asi.children[0], asi.children[1]].forEach(el => el.style.display = on ? 'none' : '');
+      document.getElementById('btnLuConfirm').style.display = on ? 'none' : '';
+      document.getElementById('btnFeatConfirm').classList.toggle('hidden', !on);
+    }
+    document.getElementById('btnFirstFeat').addEventListener('click', () => {
+      selectedFeatId = null;
+      document.getElementById('lu_title').textContent = 'Черта на 1 уровне';
+      document.getElementById('lu_asiSection').classList.remove('hidden');
+      document.getElementById('lu_featDetailsBox').classList.add('hidden');
+      document.getElementById('lu_featSearch').value = '';
+      setFeatMode(true);
+      const radio = document.querySelector('input[name="lu_asiMode"][value="feat"]');
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change'));
+      document.getElementById('levelUpModal').classList.remove('hidden');
+    });
+    document.getElementById('btnLevelUp').addEventListener('click', () => {
+      setFeatMode(false);
+      const radio = document.querySelector('input[name="lu_asiMode"][value="asi"]');
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change'));
+    }, true);
+
+    document.getElementById('btnFeatConfirm').addEventListener('click', () => {
+      const ch = curChar();
+      const f = FEATS_DATA.find(x => x.id === selectedFeatId);
+      if (!f) return showToast('Выберите черту', 'Выберите черту из списка.', 'error');
+      if (hasFeat(ch, f.id)) return showToast('Черта уже взята', 'Эта черта уже есть у персонажа.', 'error');
+      const chk = f.check(ch);
+      if (!chk.ok) return showToast('Недоступная черта', chk.reason, 'error');
+      const mm = [document.getElementById('lu_fo_mm1')?.value, document.getElementById('lu_fo_mm2')?.value];
+      if (f.id === 'metamagic_adept' && mm[0] === mm[1]) return showToast('Метамагия', 'Выберите два разных варианта.', 'error');
+      const oldCon = modOf(ch.abilities.con);
+      applyFeat(ch, ch.level);
+      const gain = (modOf(ch.abilities.con) - oldCon) * ch.level;
+      ch.hpMax += gain;
+      ch.hpCurrent += gain;
+      document.getElementById('levelUpModal').classList.add('hidden');
+      saveState(); renderAll();
+      showToast('Черта получена', f.name);
+    });
+
+    const featRender = renderAll;
+    renderAll = function () {
+      featRender();
+      const ch = curChar();
+      const show = ch.level === 1 && !(ch.feats || []).length;
+      document.getElementById('btnFirstFeat').classList.toggle('hidden', !show);
+    };
 
     renderAll();
   </script>
